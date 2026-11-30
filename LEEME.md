@@ -4,7 +4,7 @@ Biblioteca digital de las Sagradas Escrituras en hebreo y español.
 Proyecto y dirección de contenido: **Moreh Gabriel ben Eliyah**
 Autoridad rabínica: **Rab Eliyah ben Eleazar**
 
-Versión 0.19.0. Incluye el módulo «Yo aprendo hebreo con la Torá».
+Versión 0.20.0. Incluye el módulo «Yo aprendo hebreo con la Torá».
 
 ---
 
@@ -430,3 +430,19 @@ El Moreh y la avispa interactúan como un equipo.
 **Besorá.** Corregido el error que mostraba nombres de íconos en inglés («user», «scroll», «cal», «tree», «help»); nueva sección «Leer la Besorá» (evangelios y Hechos); botón «Estudiar con el Moreh» en cada tema. Auditoría de idioma en 75 pantallas: sin inglés en la interfaz (salvo el nombre propio «Open Scriptures»).
 
 **Diseño.** Capa común de componentes: áreas táctiles de 40 px, cabecera sin desbordes, transiciones discretas que respetan «reducir movimiento», adaptación a tablet. Auditoría en 390 y 820 px: de 8 pantallas con problemas a 1 (interruptores con área táctil ampliada invisible).
+
+## 29. Academia «Yo aprendo hebreo con la Torá» (versión 0.20)
+
+Portada propia (`#academia`, también desde la barra inferior «Aprender») con nivel, experiencia, racha, lecciones, palabras aprendidas, verbos, partidas, constancias, desafío del día, juego recomendado según tus resultados y repaso pendiente. El curso por mundos se conserva y comparte el progreso (experiencia, racha y nivel).
+
+**Aprendo la Torá jugando** (`#juegos`): 14 juegos funcionales con niveles adaptativos (sube tras 3 aciertos seguidos, baja tras 2 errores), puntuación, explicación y enlace a la fuente: Encuentra la letra (incluye letras parecidas y finales), Escucha y reconoce (voz hebrea del teléfono; si no hay, versión escrita avisada), Construye la palabra, Coloca el nikud, Une palabra y significado, Descubre la raíz (con su familia), Conjuga el verbo (formas atestiguadas de PEALIM), Completa el versículo (Torá), Ordena las palabras, ¿Qué significa?, Memoria hebrea, El desafío del Moreh (familia de una raíz), Carrera del conocimiento (60 s y récord personal) y Detecta el error.
+
+**Desafíos de la Torá** (`#desafios-tora`): 51 preguntas verificadas con referencia y explicación, en siete modalidades (alternativa, verdadero o falso, respuesta escrita, ordenar 18 acontecimientos, identificar personajes por la explicación de su nombre en el texto, parashiot, períodos históricos) y un bloque de hebreo bíblico (raíces, binyanim, gramática y análisis morfológico).
+
+**Historia de Israel** (`#historia-biblica`): línea de tiempo con cronología bíblica y fechas aproximadas; mapa esquemático del mundo bíblico (28 lugares, ríos y costas simplificados, tres niveles de acercamiento, viaje de Avraham y ruta tradicional del éxodo marcada como propuesta incierta); 27 personajes con su nombre hebreo, apariciones y, solo cuando el texto la da, la explicación del nombre.
+
+**Explora la Torá** (`#explora-tora`): los 187 capítulos de la Torá, versículo por versículo, con palabras tocables (análisis, raíz y ficha), traducción opcional, audio y pregunta de comprensión; registro de capítulos leídos.
+
+**Además:** vocabulario por 15 temas con listas personales; academia de raíces (60 más frecuentes); Escucha y pronuncia (velocidad normal y lenta, grabación de la propia voz para comparar de oído; no hay evaluación automática); El Moreh me enseña (fortalezas, temas débiles y prueba personalizada); pruebas de 15 preguntas por nivel con constancia interna al 80 % (no es un título oficial); 12 logros; repaso espaciado de errores (10 min, 1, 3, 7 y 21 días).
+
+**Pruebas realizadas:** los 14 juegos, las 7 modalidades, el bloque de hebreo bíblico, las pruebas inicial y avanzada y el desafío del día, resueltos automáticamente con clics reales (todos con el resultado máximo); respuestas incorrectas con corrección y paso al repaso; carrera con récord; lectura completa de Bereshit 1; mapa; persistencia tras recargar.

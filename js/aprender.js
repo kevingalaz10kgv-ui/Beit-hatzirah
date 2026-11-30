@@ -750,6 +750,8 @@
   EXT.act['lx-parasha'] = () => { const it = EXT._parashaItems; if (it && it.length) startSession({ mode: 'parasha', items: it, poolItems: it, color: '#B8892F', title: 'Hebreo de la parashá' }); };
 
   /* ---------- Registro de rutas ---------- */
+  // progreso compartido con la Academia (experiencia, racha, repaso e insignias en un solo lugar)
+  EXT.learnApi = { get: S, save, touchStreak, levelOf, srsUpdate, award, BADGES };
   Object.assign(EXT.routes, {
     'aprender': vAprender, 'leccion': vLeccion, 'repaso': vRepaso, 'contrarreloj': vContrarreloj,
     'nivel-hebreo': vNivel, 'prueba-nivel': vPrueba, 'mis-palabras': vMisPalabras, 'perfil-hebreo': vPerfil, 'parasha-hebreo': vParashaHebreo, 'vocabparasha': vParashaHebreo
