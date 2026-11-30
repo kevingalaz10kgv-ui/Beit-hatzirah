@@ -466,3 +466,5 @@ Biblioteca de literatura judía antigua (`#sefarim`, en el menú). Ocho libros c
 **Herramientas.** Lector (capítulos, tamaño de letra y modo nocturno de la app, favoritos, notas, historial, continuar leyendo, copiar y compartir); 19 paralelos con la Biblia clasificados (cita explícita, reescritura, alusión, semejanza temática), cada uno con ambos textos; clasificación canónica explicada; buscador en fichas, textos, manuscritos hebreos de Ben Sirá y fragmentos de Qumrán.
 
 **El Moreh** consulta la biblioteca a través del índice único (8 fichas, 19 paralelos y 117 capítulos). Evaluación: 74 de 74, incluidas las consultas sobre Jubileos y el calendario, y sobre los Vigilantes y Génesis 6.
+
+**Actualización 0.21.1:** por decisión de la dirección, se retiraron de Sefarim Jitzonim el Libro de Enoc (1 Enoc) y el Libro de los Jubileos, con sus fichas, sus fragmentos de Qumrán y sus paralelos. La biblioteca queda con seis libros: 1 y 2 Macabeos, Ben Sirá, Tobías, Judit y Baruc; 13 paralelos con la Biblia; 6 manuscritos de Qumrán (Tobit y Ben Sirá).

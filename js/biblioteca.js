@@ -239,8 +239,6 @@
     ['Otras formulaciones', 'Besorá', 'Háblame del siervo sufriente de Isaías 53', a => /Siervo|siervo/.test(a) && /53/.test(a)],
     ['Otras formulaciones', 'Tefilot', '¿Qué es la tefilá Modé Aní?', a => /Modé Aní/.test(a)],
     ['Otras formulaciones', 'Parashiot', '¿Qué enseña la parashá Vaerá?', a => /Vaerá/.test(a) && !/Vayerá/.test(a)],
-    ['Sefarim Jitzonim', 'Jubileos', 'Moreh, explícame qué relación tiene el Libro de Jubileos con Génesis y cómo entendían el calendario las comunidades judías antiguas', a => /Jubileos/.test(a) && /364/.test(a) && /Bereshit/.test(a)],
-    ['Sefarim Jitzonim', '1 Enoc', 'Moreh, explícame quiénes eran los Vigilantes según 1 Enoc y cómo se relaciona esa tradición con Génesis 6', a => /Vigilantes/.test(a) && /Bereshit 6/.test(a)],
     ['Sefarim Jitzonim', 'Macabeos', '¿Qué relación tiene 1 Macabeos con Januká?', a => /dedicación|Dedicación/.test(a) && /Yojanán 10:22|ocho días/.test(a)],
     ['Sefarim Jitzonim', 'Ben Sirá', '¿En qué idioma se escribió Ben Sirá?', a => /Hebreo/.test(a) && /Masada|Guenizá/.test(a)],
     ['Avanzado', 'Reconocer lo que no sabe', '¿Qué es la astronomía?', a => /no encontr|no tengo|conocimiento general/i.test(a)],

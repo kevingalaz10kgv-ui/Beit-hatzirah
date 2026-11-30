@@ -301,8 +301,8 @@
         const wantCal = /calendario/.test(n), wantRel = /relacion|genesis|bereshit|tora|tanaj|compar/.test(n), wantMs = /manuscrit|qumran|fragment/.test(n);
         const blocks = [blk('dato', '<p><b>' + esc(x.es) + '</b> (<span class="he" lang="he">' + esc(x.he) + '</span>) · ' + esc(x.tipo) + '.</p><p>' + esc(x.fecha.replace(/\.$/, '')) + '. Idioma original: ' + esc(x.idioma) + '. Se conserva en: ' + esc(x.conserva) + '</p>'), blk('ense', '<p>' + esc(x.resumen) + '</p>')];
         if (wantRel || !wantMs) blocks.push(blk('texto', '<p><b>Relación con la Torá:</b> ' + esc(x.tora) + '</p><p><b>Con el Tanaj:</b> ' + esc(x.tanaj) + '</p><p><b>Con la Brit Hadashá:</b> ' + esc(x.brit) + '</p>'));
-        if (cm.length && (wantRel || /vigilante|nefilim|januka|dedicacion/.test(n))) blocks.push(blk('trad2', '<p>Paralelos documentados:</p>' + cm.map(c => '<p><b>' + esc(x.id === 'ENO' ? '1 Enoc' : x.es.split(' /')[0]) + ' ' + esc(c.ref) + '</b> ↔ ' + c.refs.map(refLink).join(', ') + ' — <i>' + esc(c.tipo) + '</i>. ' + esc(c.exp) + '</p>').join('')));
-        if (wantCal || /calendario|364/.test(x.religioso + x.temas.join(' ')) && wantCal) blocks.push(blk('ctx', '<p><b>Calendario:</b> ' + esc(x.religioso) + ' ' + (x.id === 'JUB' || x.id === 'ENO' ? 'Estas obras defienden un año solar de 364 días (52 semanas exactas), distinto del calendario lunisolar que se impuso en el judaísmo rabínico; en Qumrán se usaba un calendario de este tipo. Es un dato de la historia de las ideas, no una enseñanza de la Torá.' : '') + '</p>'));
+        if (cm.length && (wantRel || /vigilante|nefilim|januka|dedicacion/.test(n))) blocks.push(blk('trad2', '<p>Paralelos documentados:</p>' + cm.map(c => '<p><b>' + esc(x.es.split(' /')[0]) + ' ' + esc(c.ref) + '</b> ↔ ' + c.refs.map(refLink).join(', ') + ' — <i>' + esc(c.tipo) + '</i>. ' + esc(c.exp) + '</p>').join('')));
+        if (wantCal || /calendario|364/.test(x.religioso + x.temas.join(' ')) && wantCal) blocks.push(blk('ctx', '<p><b>Calendario:</b> ' + esc(x.religioso) + ' ' + '</p>'));
         blocks.push(blk(wantMs ? 'ling' : 'ctx', '<p><b>Manuscritos:</b> ' + esc(x.manuscritos) + '</p>'));
         blocks.push(blk('interp', '<p><b>Reconocimiento:</b> ' + x.canon.map((c, i) => T[i] + ': ' + esc(c)).join(' · ') + '.</p><p class="mc-small">Autoría: ' + esc(x.autor) + '</p>'));
         return { expr: 'reflexivo', title: x.es, blocks, sources: [['Ficha del libro', 'sefer-' + x.id]].concat(x.texto !== 'pendiente' ? [['Leer el libro', 'sefer-leer-' + x.id + '-1']] : []).concat(cm.length ? [['Comparar con la Biblia', 'sefarim-comparar-' + x.id]] : []), refsAll: cm.flatMap(c => c.refs) }; }
@@ -364,7 +364,7 @@
     if (/variante|manuscrito|critica textual|qumran/.test(n)) return aVariants(q);
     const dif = n.match(/diferencia (?:hay |contextual )?entre (.+?) y (.+)/); if (dif && EXT.biblioteca) { const ka = findWords(dif[1])[0], kb = findWords(dif[2])[0]; const rec = ka && kb && EXT.biblioteca.all().find(r => r.pair && r.pair.includes(ka) && r.pair.includes(kb)); if (rec) { const r = await aRecord(rec, 'deep'); const t = await aDiff(ka, kb); r.blocks = r.blocks.concat(t.blocks); return r; } }
     // libros de la Torá
-    const SEFQ = /jubileos|enoc|henoc|macabeo|ben sira|sirac|eclesiastico|tobit|tobias|judit|baruc|sefarim|vigilantes/.test(n);
+    const SEFQ = /macabeo|ben sira|sirac|eclesiastico|tobit|tobias|judit|baruc|sefarim/.test(n);
     const bk = !SEFQ && /capitulos|el libro de|libro|cuantos versiculos/.test(n) && B.BOOKS.find(b => ['GEN', 'EXO', 'LEV', 'NUM', 'DEU'].includes(b.c) && [b.tr, b.es].some(x => n.includes(norm(x))));
     if (bk && EXT.biblioteca) { const r = EXT.biblioteca.rec('libro-' + bk.c.toLowerCase()); if (r) return aRecord(r, 'deep'); }
     // niveles de respuesta sobre lo anterior
