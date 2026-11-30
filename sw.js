@@ -1,6 +1,6 @@
 importScripts('js/vdd-core.js');
 /* Service Worker de Beit Hatzirah: funcionamiento sin conexión */
-const VERSION = 'bh-0.20.0';
+const VERSION = 'bh-0.20.1';
 const LIBROS = 'bh-libros-3'; // cambia este nombre cuando se actualicen los textos bíblicos
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/books.js', 'js/aprender.js', 'js/pealim.js', 'js/audio.js', 'js/besora.js', 'js/tefilot.js', 'js/diccionario.js', 'js/avispa-arte.js', 'js/moreh.js', 'js/moreh-chat.js', 'js/moreh-indice.js', 'js/biblioteca.js', 'js/analizador.js', 'js/academia.js', 'js/vdd-core.js', 'js/versiculo.js', 'js/academia-hebreo.js', 'data/academia.json', 'data/versiculo.json', 'data/calendario-extra.json', 'data/biblioteca.json', 'img/moreh/body.webp', 'img/moreh/head.webp', 'img/moreh/arm.webp', 'img/moreh/avatar.webp', 'js/imagen.js', 'js/app.js',

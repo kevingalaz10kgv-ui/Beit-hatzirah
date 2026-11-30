@@ -446,3 +446,11 @@ Portada propia (`#academia`, también desde la barra inferior «Aprender») con 
 **Además:** vocabulario por 15 temas con listas personales; academia de raíces (60 más frecuentes); Escucha y pronuncia (velocidad normal y lenta, grabación de la propia voz para comparar de oído; no hay evaluación automática); El Moreh me enseña (fortalezas, temas débiles y prueba personalizada); pruebas de 15 preguntas por nivel con constancia interna al 80 % (no es un título oficial); 12 logros; repaso espaciado de errores (10 min, 1, 3, 7 y 21 días).
 
 **Pruebas realizadas:** los 14 juegos, las 7 modalidades, el bloque de hebreo bíblico, las pruebas inicial y avanzada y el desafío del día, resueltos automáticamente con clics reales (todos con el resultado máximo); respuestas incorrectas con corrección y paso al repaso; carrera con récord; lectura completa de Bereshit 1; mapa; persistencia tras recargar.
+
+## 30. Nikud en la Brit Hadashá
+
+El texto hebreo de la Brit Hadashá (traducción de Franz Delitzsch) tiene ahora nikud, tomado de la edición vocalizada de Delitzsch (1885) del proyecto HebrewNewTestament/HebDelitzsch (módulo SWORD en GitHub; la traducción de 1885 es de dominio público; el repositorio no incluye un archivo de licencia propio).
+
+Método: el texto existente no se cambió. Para cada versículo se alinearon las palabras con la edición vocalizada y se copiaron los signos vocálicos (vocales, shevá, daguesh, puntos de la shin) solo sobre las palabras con consonantes idénticas en la misma posición. No se copiaron signos de puntuación (maqaf, sof pasuq) ni se generó ninguna vocalización. Verificación automática: sin los signos agregados, cada versículo es idéntico carácter por carácter al texto anterior.
+
+Resultado: 7.167 versículos vocalizados por completo; 777 con vocalización parcial (la edición vocalizada sigue una revisión distinta en algunas palabras, que quedan sin vocales); 1 sin vocalizar (1 Pedro 3:11); 12 versículos sin texto hebreo en la app. Palabras vocalizadas: 108.456 de 109.612 (98,95 %). La lista de versículos parciales está en `data/nikud-brit.json`.

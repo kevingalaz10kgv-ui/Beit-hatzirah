@@ -2,7 +2,7 @@
    Aplicación principal (JavaScript sin dependencias). */
 (function () {
   'use strict';
-  const VERSION = '0.20.0';
+  const VERSION = '0.20.1';
   const EMBED = window.__BH_EMBED || null;
   const LOGO = (EMBED && EMBED.logo) || 'img/logo.webp';
   const LOGO_SM = (EMBED && (EMBED.logoSm || EMBED.logo)) || 'img/logo-sm.webp';
@@ -1004,7 +1004,7 @@
     'v-compare': async el => {
       const [b, c, v] = el.dataset.id.split('-'); sheet('<h4>Comparar versiones: ' + esc(refOfId(el.dataset.id)) + '</h4><div class="loading">Cargando…</div>');
       const base = await getBook(b); const cell = base.c[c - 1][v - 1]; let h = '';
-      if (cell[1] && cell[1] !== '^') h += '<div class="cmp"><span>' + (BY[b].nt ? 'Hebreo (traducción de Delitzsch, sin vocales)' : 'Hebreo (Códice de Leningrado)') + '</span><p class="he" lang="he">' + esc(heb(cell[1])) + '</p></div>';
+      if (cell[1] && cell[1] !== '^') h += '<div class="cmp"><span>' + (BY[b].nt ? 'Hebreo (traducción de Delitzsch, con nikud)' : 'Hebreo (Códice de Leningrado)') + '</span><p class="he" lang="he">' + esc(heb(cell[1])) + '</p></div>';
       for (const k of Object.keys(VERS)) { let t = ''; if (k === 'rv') t = cell[0]; else { try { const e = await getEs(k, b); t = (e.c[c - 1] || [])[v - 1] || ''; } catch (x) { } } const save = prefs.ver; prefs.ver = k; const txt = t && t !== '^' ? es(t, true) : '<span class="muted">No figura en esta traducción.</span>'; prefs.ver = save; h += '<div class="cmp"><span>' + esc(VERS[k].name) + '</span><p>' + txt + '</p></div>'; }
       sheet('<h4>Comparar versiones: ' + esc(refOfId(el.dataset.id)) + '</h4>' + h + '<p class="muted" style="font-size:.8rem">Los nombres se muestran según la configuración de Beit Hatzirah (YAH, Yahshúa, Elohim…).</p>');
     },
