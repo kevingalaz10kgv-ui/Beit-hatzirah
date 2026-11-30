@@ -231,6 +231,14 @@
     ['Prueba J', 'Poesía', 'Analiza el Salmo 1', a => /inclusio/i.test(a) && /paralelismo/i.test(a)],
     ['Prueba K', 'Crítica textual', '¿Qué variantes hay en Deuteronomio 32:8?', a => /Qumrán/.test(a)],
     ['Prueba L', 'Capítulo completo', 'Estudia el capítulo Génesis 1', a => /Vocabulario/.test(a) && /binyán/.test(a) && /Estructura/.test(a)],
+    ['Documento maestro', 'Diccionario', '¿Qué significa realmente la palabra hebrea Jesed?', a => /חֶסֶד/.test(a) && /(lealtad|leal|bondad)/i.test(a)],
+    ['Documento maestro', 'Escrituras', '¿Dónde aparece por primera vez la palabra Elohim?', a => /Bereshit 1:1/.test(a)],
+    ['Documento maestro', 'Gramática', '¿Cuáles son los siete binyanim?', a => /Qal/.test(a) && /Hitpael/.test(a)],
+    ['Documento maestro', 'Versículo', 'Explícame Génesis 1:1 palabra por palabra', a => /Qal/.test(a) && /(ראשית|רֵאשִׁית)/.test(a)],
+    ['Otras formulaciones', 'Sinónimos', '¿Qué es la Pascua?', a => /Pésaj/.test(a)],
+    ['Otras formulaciones', 'Besorá', 'Háblame del siervo sufriente de Isaías 53', a => /Siervo|siervo/.test(a) && /53/.test(a)],
+    ['Otras formulaciones', 'Tefilot', '¿Qué es la tefilá Modé Aní?', a => /Modé Aní/.test(a)],
+    ['Otras formulaciones', 'Parashiot', '¿Qué enseña la parashá Vaerá?', a => /Vaerá/.test(a) && !/Vayerá/.test(a)],
     ['Avanzado', 'Reconocer lo que no sabe', '¿Qué es la astronomía?', a => /no encontr|no tengo|conocimiento general/i.test(a)],
     ['Avanzado', 'Reconocer lo que no sabe', '¿Cuál es la capital de Australia?', a => /no encontr|no tengo|conocimiento general/i.test(a)],
     ['Avanzado', 'Reconocer lo que no sabe', '¿Quién ganó el mundial de fútbol de 1978?', a => /no encontr|no tengo|conocimiento general/i.test(a)]
@@ -242,7 +250,7 @@
     const out = document.getElementById('ev-out'); out.innerHTML = '<div class="loading">Evaluando…</div>'; const res = [];
     for (const [lvl, area, q, ok] of TESTS) { let a = null, txt = ''; try { a = await EXT.morehChat.respond(q); const d = document.createElement('div'); d.innerHTML = (a.title || '') + ' ' + (a.blocks || []).map(b => b.html).join(' ') + ' ' + (a.sources || []).map(s => s[0]).join(' '); txt = d.textContent; } catch (e) { txt = 'ERROR ' + e.message; } res.push([lvl, area, q, ok(txt), txt.slice(0, 160)]); }
     const pass = res.filter(r => r[3]).length; window.__evalResult = { pass, total: res.length, res }; B.Store.set('moreh:eval', { pass, total: res.length, fecha: new Date().toLocaleDateString('es') });
-    out.innerHTML = '<h3>Resultado: ' + pass + ' de ' + res.length + ' correctas</h3>' + ['Fácil', 'Intermedio', 'Avanzado', 'Prueba A', 'Prueba B', 'Prueba C', 'Prueba D', 'Prueba E', 'Prueba F', 'Prueba G', 'Prueba H', 'Prueba I', 'Prueba J', 'Prueba K', 'Prueba L'].map(l => '<h4 class="bb-h">' + l + '</h4>' + res.filter(r => r[0] === l).map(r => '<div class="ev-r ' + (r[3] ? 'ok' : 'bad') + '"><b>' + (r[3] ? '✓' : '✗') + ' ' + esc(r[1]) + ':</b> ' + esc(r[2]) + '<small>' + esc(r[4]) + '…</small></div>').join('')).join('');
+    out.innerHTML = '<h3>Resultado: ' + pass + ' de ' + res.length + ' correctas</h3>' + ['Fácil', 'Intermedio', 'Avanzado', 'Prueba A', 'Prueba B', 'Prueba C', 'Prueba D', 'Prueba E', 'Prueba F', 'Prueba G', 'Prueba H', 'Prueba I', 'Prueba J', 'Prueba K', 'Prueba L', 'Documento maestro', 'Otras formulaciones'].map(l => '<h4 class="bb-h">' + l + '</h4>' + res.filter(r => r[0] === l).map(r => '<div class="ev-r ' + (r[3] ? 'ok' : 'bad') + '"><b>' + (r[3] ? '✓' : '✗') + ' ' + esc(r[1]) + ':</b> ' + esc(r[2]) + '<small>' + esc(r[4]) + '…</small></div>').join('')).join('');
   }
 
   /* ---------- Palabras fundamentales ---------- */

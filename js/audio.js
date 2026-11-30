@@ -105,11 +105,13 @@
     stop(); B.toast('Fin del capítulo');
   }
 
+  // estado de solo lectura (diagnóstico y pruebas): velocidad real y posición del audio
+  EXT.audioState = () => ({ mode: P.mode, v: P.v, rate: P.audio ? P.audio.playbackRate : prefs().rate, t: P.audio ? P.audio.currentTime : null, pitch: P.audio ? P.audio.preservesPitch : null });
   /* ---------- Motor de grabaciones reales ---------- */
   function recVerseAt(t, rec) { let i = 0; while (i + 1 < rec.t.length && rec.t[i + 1] <= t + 0.05) i++; return i; }
   function setupRecording(rec) {
     if (P.audio) { P.audio.pause(); P.audio = null; }
-    const a = new Audio(rec.src); a.preload = 'metadata'; a.playbackRate = prefs().rate; a.volume = prefs().vol;
+    const a = new Audio(rec.src); a.preload = 'metadata'; a.preservesPitch = true; a.playbackRate = prefs().rate; a.volume = prefs().vol;
     a.addEventListener('timeupdate', () => {
       if (P.audio !== a) return; const pr = prefs(); const i = recVerseAt(a.currentTime, rec);
       const end = rec.t[P.v + 1] !== undefined ? rec.t[P.v + 1] : a.duration;
@@ -130,7 +132,7 @@
     const item = rec.v[i];
     if (!item) return afterVerseFile();
     if (P.audio) { P.audio.onended = null; P.audio.pause(); }
-    const a = new Audio(item.s); a.playbackRate = prefs().rate; a.volume = prefs().vol; P.audio = a;
+    const a = new Audio(item.s); a.preservesPitch = true; a.playbackRate = prefs().rate; a.volume = prefs().vol; P.audio = a;
     a.onended = () => { if (P.audio === a) afterVerseFile(); };
     a.ontimeupdate = () => { if (P.audio === a) updateProgress(); };
     a.play().then(() => { P.playing = true; renderPlayer(); }).catch(() => { B.toast('No se pudo reproducir el audio de este pasuq'); stop(); });
@@ -294,7 +296,7 @@
       '<div class="au-prog" data-act="au-seek" role="slider" aria-label="Progreso del capítulo" tabindex="0"><i id="au-bar"></i></div>' +
       '<div class="au-row1">' + (EXT.moreh ? EXT.moreh.inline('still', 30, 'simple', 'au-wsp') : '') + '<span id="au-vn"></span><a id="au-il" class="au-il" href="#">Analizar palabras</a><span id="au-time"></span></div>' +
       '<div class="au-ctrls"><button data-act="au-prev" aria-label="Versículo anterior">⏮</button><button id="au-play" class="au-main" data-act="au-toggle" aria-label="Reproducir">▶</button><button data-act="au-next" aria-label="Versículo siguiente">⏭</button></div>' +
-      '<div class="au-row2"><div class="au-rates" role="group" aria-label="Velocidad">' + [0.75, 1, 1.25, 1.5].map(r => '<button data-act="au-rate" data-r="' + r + '">' + r + 'x</button>').join('') + '</div>' +
+      '<div class="au-row2"><div class="au-rates" role="group" aria-label="Velocidad">' + [0.3, 0.5, 0.75, 1, 1.25, 1.5].map(r => '<button data-act="au-rate" data-r="' + r + '" aria-label="Velocidad ' + String(r).replace('.', ',') + '">' + String(r).replace('.', ',') + '×</button>').join('') + '</div>' +
       '<label class="au-vol"><span aria-hidden="true">🔊</span><input type="range" min="0" max="1" step="0.1" value="' + pr.vol + '" data-act="au-vol" aria-label="Volumen de la voz"></label></div>' +
       '<div class="au-row3"><button id="au-rep" data-act="au-repeat"></button><button id="au-single" data-act="au-single"></button></div>' +
       '<p class="au-src" id="au-src"></p></div>';
@@ -321,7 +323,13 @@
       f = has ? f.filter(x => x.id !== id) : [{ id, type: 'v', t: Date.now() }].concat(f); B.Store.set('favs', f);
       el.textContent = has ? '☆' : '★'; el.setAttribute('aria-pressed', !has); B.toast(has ? 'Quitado de favoritos' : 'Guardado en favoritos');
     },
-    'au-rate': el => { setPref('rate', +el.dataset.r); if (P.audio) P.audio.playbackRate = +el.dataset.r; renderPlayer(); if (P.playing && P.mode === 'tts') seekVerse(P.v, true); },
+    'au-rate': el => {
+      const r = +el.dataset.r; setPref('rate', r);
+      // grabaciones: se cambia la velocidad real sin perder la posición y conservando el tono
+      if (P.audio) { try { P.audio.preservesPitch = true; P.audio.webkitPreservesPitch = true; P.audio.playbackRate = r; } catch (e) { } if (Math.abs(P.audio.playbackRate - r) > 0.01) B.toast('Este navegador no permite ' + String(r).replace('.', ',') + '× con grabaciones; se usa ' + String(P.audio.playbackRate).replace('.', ',') + '×'); }
+      renderPlayer(); if (P.playing && P.mode === 'tts') seekVerse(P.v, true);
+      B.toast('Velocidad ' + String(r).replace('.', ',') + '×');
+    },
     'au-repeat': () => { const order = ['none', 'verse', 'chapter']; setPref('repeat', order[(order.indexOf(prefs().repeat) + 1) % 3]); renderPlayer(); },
     'au-single': () => { setPref('single', !prefs().single); renderPlayer(); },
     'au-lang': el => { const was = P.playing; stop(); if (P.audio) { P.audio.pause(); P.audio = null; } setPref('lang', el.dataset.l); render(P.b, P.c, P.v + 1).then(() => { if (was) play(P.v); }); },

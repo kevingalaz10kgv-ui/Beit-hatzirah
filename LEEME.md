@@ -4,7 +4,7 @@ Biblioteca digital de las Sagradas Escrituras en hebreo y español.
 Proyecto y dirección de contenido: **Moreh Gabriel ben Eliyah**
 Autoridad rabínica: **Rab Eliyah ben Eleazar**
 
-Versión 0.18.0. Incluye el módulo «Yo aprendo hebreo con la Torá».
+Versión 0.19.0. Incluye el módulo «Yo aprendo hebreo con la Torá».
 
 ---
 
@@ -414,3 +414,19 @@ El Moreh y la avispa interactúan como un equipo.
 **Notificaciones.** El service worker recibe avisos Web Push, muestra la notificación con el versículo del día (una por día), abre la pantalla de esa fecha al tocarla y no muestra nada si el usuario la desactivó. Respaldo sin servidor: sincronización periódica (Chrome Android instalado) y aviso al abrir la app. El envío a todos los usuarios a las 09:00 locales requiere el servidor de `herramientas/notificaciones` (guía incluida; 20 pruebas locales correctas).
 
 **Administración** (`#versiculo-admin`): calendario mensual de publicación, programación de fechas, creación y edición de entradas con validación (referencia y palabra hebrea presente en el versículo), vista previa de la notificación, exportación de `versiculo.json` y estadísticas del servidor.
+
+## 28. Moreh conectado a toda la app, Audio libro 0,3×/0,5×, arameo bíblico y Besorá (versión 0.19)
+
+**Auditoría del Moreh.** 603 preguntas generadas desde el contenido real (biblioteca, parashiot, Besorá, tefilot, fiestas, diccionario, verbos, versículos). Antes: 67 fallas (9 «no encontré», 58 respuestas sobre otro tema; Besorá 34 de 35). Causa: una cadena fija de reglas en la que ganaba la primera coincidencia, aunque hubiera un contenido más pertinente. Después: 15 casos, todos ambigüedades reales de transliteración; 0 «no encontré».
+
+**Índice único de conocimiento** (`js/moreh-indice.js`): más de 11.000 contenidos de 13 fuentes (biblioteca, temas, preguntas difíciles, profecías y Alef-Tav de Besorá, parashiot, tefilot, mensajes, versículo del día, estudios, nombres divinos, expresiones, curso y léxico). Puntuación por relevancia con peso a títulos y nombres exactos, cobertura de la pregunta, hebreo con y sin nikud, transliteración y sinónimos. Se construye desde los archivos de datos: el contenido nuevo entra solo. Las reglas especializadas (raíz, gematría, apariciones, diferencias, paradigma, análisis palabra por palabra) siguen decidiendo cuando la pregunta lo pide. Sin coincidencia clara, el Moreh ofrece una respuesta parcial con lo más cercano y sus fuentes.
+
+**Conversación.** Copiar, Guardar (página «Respuestas guardadas»), Compartir y Profundizar en cada respuesta; palabras hebreas pulsables hacia el análisis y el diccionario; aviso «Consultando la biblioteca de Beit Hatzirah…»; fuente indicada. Evaluación: 70 de 70 (incluidos los ejemplos del documento maestro y otras formulaciones).
+
+**Audio libro.** Velocidades 0,3×, 0,5×, 0,75×, 1×, 1,25× y 1,5×, reales: medidas con una grabación (0,5× avanza 2,00 s en 4 s; 0,3×, 1,49 s en 5 s); tono conservado; sin reinicio al cambiar; la voz del dispositivo recibe la velocidad real y retoma en el mismo versículo; preferencia recordada.
+
+**PEALIM.** Los 1.534 verbos hebreos con formas en el Tanaj ya estaban (100 %). Se agregaron 186 verbos del arameo bíblico en sección aparte (`#pealim-arameo`), con los nombres arameos de sus raíces (Peal, Pael, Afel…). Total: 1.720. Las fichas hebreas enlazan al laboratorio y al Moreh. No hay verbos del hebreo moderno (sin fuente con licencia).
+
+**Besorá.** Corregido el error que mostraba nombres de íconos en inglés («user», «scroll», «cal», «tree», «help»); nueva sección «Leer la Besorá» (evangelios y Hechos); botón «Estudiar con el Moreh» en cada tema. Auditoría de idioma en 75 pantallas: sin inglés en la interfaz (salvo el nombre propio «Open Scriptures»).
+
+**Diseño.** Capa común de componentes: áreas táctiles de 40 px, cabecera sin desbordes, transiciones discretas que respetan «reducir movimiento», adaptación a tablet. Auditoría en 390 y 820 px: de 8 pantallas con problemas a 1 (interruptores con área táctil ampliada invisible).

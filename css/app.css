@@ -1133,3 +1133,50 @@ main>*{animation:pagein .28s ease-out both}
 .vdd-toast{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:58;display:grid;padding:12px 16px;border-radius:16px;background:var(--nav);border:1px solid var(--dorado);box-shadow:0 12px 30px rgba(0,0,0,.25);text-decoration:none;color:var(--text);transform:translateY(20px);opacity:0;transition:all .35s}.vdd-toast.on{transform:none;opacity:1}.vdd-toast span{font-size:.85rem;color:var(--muted)}
 .vdd-notif{display:grid;gap:2px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin:10px 0}.vdd-notif small{color:var(--muted);font-size:.72rem}
 input[type="time"]{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+/* ===== Besorá: lectura (0.19) ===== */
+.bs-read{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+.bs-book{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid color-mix(in srgb,var(--dorado) 35%,transparent);text-decoration:none;color:var(--text)}.bs-book b{display:block;font-size:1rem}.bs-book small{color:var(--muted);font-size:.8rem}
+.bs-note{font-size:.84rem;color:var(--muted);margin:6px 0 14px}
+.bs-ci svg{width:26px;height:26px}
+.mc-from{font-size:.75rem;color:var(--muted);margin:0 0 4px}
+.au-rates{display:flex;flex-wrap:wrap;gap:4px}.au-rates button{min-width:44px;min-height:36px}
+/* ===== Conversación del Moreh (0.19) ===== */
+.mc-hw{color:inherit;text-decoration:underline dotted color-mix(in srgb,var(--dorado) 70%,transparent);text-underline-offset:4px}
+.mc-thinking{font-size:.85rem;color:var(--muted);animation:mcpulse 1.4s ease-in-out infinite}@keyframes mcpulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.mc-thinking{animation:none}}
+.mc-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.mc-tool{min-height:34px}
+.mc-saved .mc-msg{margin:12px 0}.mc-q{font-weight:600;color:var(--accent);margin:0 0 6px}
+.mc-b h4.mc-title{font-family:var(--serif,Georgia),serif;font-size:1.12rem;margin:2px 0 8px}
+.mc-b .mc-blk{line-height:1.6}
+
+/* =====================================================================
+   SISTEMA DE DISEÑO — capa común de componentes (0.19)
+   Tokens de radio, espacio y sombra; áreas táctiles de 40 px como mínimo;
+   cabecera que no se desborda; transiciones discretas; adaptación a tablet.
+   ===================================================================== */
+:root{--r-sm:10px;--r-md:14px;--r-lg:20px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--tap:40px;--ease:cubic-bezier(.2,.7,.2,1)}
+/* áreas táctiles */
+.btn,.chip,[role=tab],.mc-tool,.vdd-tools .btn,.au-rates button,.seg>*{min-height:var(--tap)}
+.chip{display:inline-flex;align-items:center}
+.icon-btn{min-width:var(--tap);min-height:var(--tap)}
+.switch{position:relative}.switch::before{content:"";position:absolute;inset:-8px -4px}
+.mo-px{width:var(--tap);height:var(--tap);display:grid;place-items:center;top:2px;right:2px}
+/* cabecera: el título cede espacio; en pantallas angostas con muchos íconos se oculta el logo pequeño */
+.top .wrap{gap:4px;padding-left:10px;padding-right:10px}
+.top h1>button{min-height:var(--tap);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:430px){.top .wrap:has(.icon-btn~.icon-btn~.icon-btn~.icon-btn) .hdr-logo{display:none}}
+/* formularios en una fila que se adaptan */
+.lab-in{flex-wrap:wrap}.lab-in input{min-width:140px}
+/* tarjetas y bloques: radios y sombras coherentes */
+.an-form,.il-sum,.vdd-card,.pl-tool,.bs-book{border-radius:var(--r-lg)}
+.rows .row{min-height:52px}
+/* jerarquía tipográfica */
+.h-sec,.group-title h3{letter-spacing:.06em}
+h2{font-family:var(--serif)}
+/* transición discreta al cambiar de pantalla */
+@keyframes bhViewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#view>.wrap,#view>.vdd,#view>main{animation:bhViewIn .26s var(--ease) both}
+@media (prefers-reduced-motion:reduce){#view>.wrap,#view>.vdd,#view>main{animation:none}}
+/* tablets y pantallas grandes */
+@media (min-width:900px){.wrap{max-width:760px}.bs-cards,.pl-tools{grid-template-columns:repeat(3,1fr)}.bs-read{grid-template-columns:repeat(3,1fr)}}
+.ver-btn,.bs-say{min-height:var(--tap);min-width:var(--tap)}

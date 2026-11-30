@@ -71,7 +71,7 @@
     return out;
   }
   const STOP = new Set('que cual cuales como donde cuando quien significa significado palabra raiz raices pronuncia pronunciar aparece aparecen primera vez veces diferencia entre esta este estas estos para sobre acerca dice habla hablan explicame explica dime quiero saber puedes podrias moreh tanaj biblia torah tora hebreo hebrea version versiculo versiculos capitulo parasha parashat semana cuantas otros otras relacion tiene tienen hay existen existe mas sencilla sencillo forma manera simple enseñame ensename ayudame estudiar estudiemos juntos letras letra concepto tema temas encontramos encuentro referencias cruzadas contexto valor numerico gematria hazme preguntas vez primer primero aparecio usa usan dice decir significan'.split(' '));
-  function findParasha(q) { const n = loose(q); return D.PAR.find(p => n.split(' ').includes(loose(p.tr)) || n.includes(loose(p.tr)) && loose(p.tr).length > 4) || null; }
+  function findParasha(q) { const nn = norm(q).split(' '); const ex = D.PAR.find(p => norm(p.tr).split(' ').every(w => nn.includes(w))); if (ex) return ex; const n = loose(q); return D.PAR.find(p => n.split(' ').includes(loose(p.tr)) || n.includes(loose(p.tr)) && loose(p.tr).length > 4) || null; }
   function findMoed(q) { const n = loose(q); return D.MO.find(m => n.includes(loose(m.tr)) || (m.id && n.includes(loose(m.id)))) || null; }
   function findTefila(q) {
     const n = norm(q); const qs = new Set(n.split(' ').filter(w => w.length > 2 && !['del', 'las', 'los', 'una', 'que', 'como'].includes(w))); let best = null, bs = 0;
@@ -279,6 +279,38 @@
     return { expr: 'reflexivo', title: 'Variantes textuales', blocks: hit.slice(0, 3).map(r => blk('trad2', '<p><b>' + esc(r.t) + ':</b> ' + esc(r.sencillo) + '</p>')).concat([blk('dato', '<p class="mc-small">Las variantes se presentan con su testimonio y grado de certeza; ninguna reconstrucción se presenta como el texto original indiscutible.</p>')]), sources: [['Crítica textual', 'bibcat-critica']] };
   }
 
+  /* ---------- Respuesta a partir del índice único ---------- */
+  const KBT = { bib: 'Biblioteca del Moreh', tema: 'Besorá', faq: 'Besorá · preguntas difíciles', prof: 'Besorá · profecías', aleftav: 'Besorá', par: 'Parashiot', tef: 'Tefilot', msg: 'Mensaje diario', vdd: 'Versículo del día', est: 'Estudios', nombre: 'Nombres divinos', idiom: 'Expresiones', unidad: 'Curso de hebreo', lex: 'Diccionario' };
+  async function answerDoc(d, q, n) {
+    const x = d.data; const R = l => (l || []).map(refLink).join(', ');
+    switch (d.type) {
+      case 'bib': return aRecord(x, /profund|detall|complet/.test(n) ? 'deep' : '');
+      case 'tema': return aTopic(x);
+      case 'faq': return { expr: 'reflexivo', title: x.q, blocks: [blk('ense', '<p>' + esc(x.b) + '</p>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '')), blk('texto', '<p>En el Tanaj: ' + R(x.rt) + '.</p>' + ((x.ra || []).length ? '<p>En el Brit Hadashá: ' + R(x.ra) + '.</p>' : '')), (x.con || []).length ? blk('ling', '<p>' + x.con.map(esc).join('<br>') + '</p>') : null, x.obj ? blk('interp', '<p><b>Objeción frecuente:</b> ' + esc(x.obj) + '</p><p><b>Cómo responder:</b> ' + esc(x.resp || '') + '</p>') : null].filter(Boolean), sources: [['Abrir en Besorá', d.route]], refsAll: (x.rt || []).concat(x.ra || []), short: x.b };
+      case 'prof': { const T = { explicito: 'cumplimiento explícito', mesianica: 'interpretación mesiánica', tipologia: 'tipología', parcial: 'cumplimiento parcial', futuro: 'expectativa futura' }; return { expr: 'reflexivo', title: x.t, blocks: [blk('texto', '<p>Tanaj: ' + refLink(x.ta) + '</p>' + await verseBlock(x.ta, true)), blk('trad', '<p>Brit Hadashá: ' + refLink(x.ap) + '</p>' + await verseBlock(x.ap, false)), blk('ctx', '<p>' + esc(x.ctx) + '</p>'), blk('interp', '<p>' + esc(x.rel) + '</p><p class="mc-small">Indicador: ' + esc(T[x.tipo] || x.tipo) + '.</p>')], sources: [['Las profecías del Mashíaj', 'besora-profecias']], refsAll: [x.ta, x.ap] }; }
+      case 'par': { const r = await aParasha(x, /relacion|otros pasajes|relaciona|haftar/.test(n) ? 'rel' : ''); if (/significa/.test(n)) { const wk = findWords(x.he).filter(k => D.LX[k][3]).slice(0, 1); if (wk.length) { const w = await aMeaning(wk[0]); r.blocks.push(blk('ling', '<p>Como palabra: ' + w.blocks[0].html.replace(/<\/?p>/g, '') + '</p>')); } } return r; }
+      case 'tef': return aTefila(x);
+      case 'msg': case 'vdd': return { expr: 'reflexivo', title: x.titulo || (x.refLabel + ' — ' + x.tema), blocks: [blk('texto', await verseBlock(x.ref, true)), x.contexto ? blk('ctx', '<p>' + esc(x.contexto) + '</p>') : null, blk('ense', '<p>' + esc(x.reflexion) + '</p>')].filter(Boolean), sources: [[KBT[d.type], d.route], ['Abrir el versículo', B.refRoute(x.ref)]] };
+      case 'nombre': return { expr: 'reflexivo', title: x.tr + ' (' + x.he + ')', blocks: [blk('ling', '<p><b class="he" lang="he">' + esc(x.he) + '</b> — ' + esc(x.tr) + ': «' + esc(x.sig) + '».</p>'), blk('ense', '<p>' + esc(x.exp) + '</p>')], sources: [['Nombres divinos', 'dicnombres']] };
+      case 'idiom': return { expr: 'entusiasmado', title: x.tr, blocks: [blk('ling', '<p><b class="he" lang="he">' + esc(x.he) + '</b> (' + esc(x.tr) + '): ' + esc(x.es) + '.</p>'), x.ref ? blk('texto', await verseBlock(x.ref, true)) : null].filter(Boolean), sources: [['Expresiones idiomáticas', 'dicexpr']] };
+      case 'unidad': return { expr: 'entusiasmado', title: 'Unidad: ' + x.name, blocks: [blk('dato', '<p>En el curso «Yo aprendo hebreo con la Torá», la unidad <b>' + esc(x.name) + '</b>: ' + esc(x.intro || '') + '</p>')], sources: [['Abrir la lección', d.route]] };
+      case 'est': return { expr: 'reflexivo', title: d.title, blocks: [blk('ense', '<p>' + esc((x.resumen || x.intro || x.desc || '').toString().slice(0, 600)) + '</p>')], sources: [['Abrir los estudios', 'estudios']] };
+      case 'aleftav': return { expr: 'sorprendido', title: d.title, blocks: [blk('ling', '<p>אֵת es el marcador del complemento directo determinado (función gramatical). Aparece 10.979 veces en el Tanaj según el análisis morfológico.</p>'), blk('interp', '<p>La lectura simbólica de אֵת como «Alef-Tav» (primera y última letra) es una interpretación; Besorá la presenta separada de la gramática.</p>')], sources: [['El misterio del Alef-Tav en Besorá', d.route]] };
+      case 'lex': return aMeaning(x.k);
+    }
+    return null;
+  }
+  function related(R, top) { return R.filter(r => r !== top && r.s >= 6 && r.d.type !== 'lex').slice(0, 3).map(r => [r.d.title.slice(0, 60), r.d.type === 'bib' ? 'explícame ' + r.d.title : r.d.title]); }
+  function partial(R) {
+    const H = R.filter(r => r.s >= 5).slice(0, 6); if (!H.length) return null;
+    return { expr: 'pensativo', title: 'Lo más cercano en Beit Hatzirah', blocks: [blk('dato', '<p>No encontré una respuesta exacta a esa pregunta, pero estos contenidos de Beit Hatzirah están relacionados:</p><div class="rows">' + H.map(r => '<a class="row" href="#' + r.d.route + '"><span class="t"><b>' + esc(r.d.title) + '</b><span>' + esc(KBT[r.d.type] || '') + '</span></span></a>').join('') + '</div><p class="mc-small">Puedes abrir cualquiera o reformular la pregunta.</p>')], follow: H.filter(r => r.d.type !== 'lex').slice(0, 3).map(r => [r.d.title.slice(0, 50), r.d.type === 'bib' ? 'explícame ' + r.d.title : r.d.title]) };
+  }
+
+  function vGuardadas() {
+    const F = B.Store.get('moreh:fav', []) || [];
+    B.view().innerHTML = B.top('Respuestas guardadas', { back: 'moreh' }) + '<div class="wrap mc-saved">' + (F.length ? F.map((x, i) => '<article class="mc-msg m"><div class="mc-b">' + (x.q ? '<p class="mc-q">' + esc(x.q) + '</p>' : '') + x.html.replace(/<div class="mc-tools">[\s\S]*?<\/div>/, '') + '<div class="mc-tools"><button class="mc-tool" data-act="mc-unfav" data-i="' + i + '">Quitar</button></div></div></article>').join('') : '<div class="empty"><p>Todavía no guardaste respuestas. En la conversación, toca «☆ Guardar» debajo de una respuesta.</p></div>') + '</div>';
+  }
+
   /* ---------- Preguntas para comprobar lo aprendido ---------- */
   async function parashaWords(p) {
     const MO = await B.getJSON('morph/' + p.lec.b + '.json'); const cnt = {};
@@ -346,7 +378,7 @@
     // conexiones, español-hebreo y verbos
     if (/conexion|relaciones de|como se conecta/.test(n)) { const wk = findWords(q.replace(/conexion(es)?/gi, ''))[0] || C.word; if (wk) return aConnections(wk); }
     const sh = n.match(/como se dice (.+?) en hebreo|(?:^|\s)(.+?) en hebreo$|traduce (.+?) al hebreo/); if (sh) { const r = await aEsHe((sh[1] || sh[2] || sh[3]).replace(/^(el|la|los|las|un|una) /, '')); if (r) return r; }
-    if (/(el )?verbo|conjuga/.test(n)) { const wk = findWords(q.replace(/verbo|conjuga\w*/gi, ''))[0] || C.word; if (wk && D.PI.some(v => v.id === wk)) return aVerb(wk); }
+    if (/(el )?verbo|conjuga/.test(n)) { const hv = (q.match(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA]*/) || [])[0]; const pv = hv && D.PI.find(v => plain(v.he) === plain(hv)); if (pv) return aVerb(pv.id); const wk = findWords(q.replace(/verbo|conjuga\w*/gi, ''))[0] || C.word; if (wk && D.PI.some(v => v.id === wk)) return aVerb(wk); }
     if (/hazme preguntas|ponme a prueba|evaluame|examiname|comprobar si aprendi|preguntame/.test(n)) { const p = findParasha(q); CH.quiz = await makeQuiz(p ? { parasha: p.n } : C.parasha ? { parasha: C.parasha } : null); return Object.assign(quizMsg(CH.quiz), { intro: 'Muy bien. Te haré ' + CH.quiz.qs.length + ' preguntas.' }); }
     if (/por que .*(equivocad|incorrect|mal|error)|explicame (mi )?error/.test(n)) {
       const w = CH.lastWrong; if (!w) return { expr: 'comprensivo', blocks: [blk('dato', '<p>Todavía no tengo una respuesta tuya equivocada para explicar. Pídeme «hazme preguntas» y te explico cada error.</p>')] };
@@ -357,6 +389,16 @@
     if (/ensena(me)? (las )?letras|alfabeto|alef ?bet/.test(n)) return { expr: 'entusiasmado', blocks: [blk('dato', '<p>El alef-bet tiene 22 letras, todas consonantes; las vocales se indican con el nikud. Te las presento una por una, con su sonido, su valor y un ejemplo de la Torá.</p>')], sources: [['Aprende con el Moreh: el alfabeto', 'aprende-alfabeto'], ['Curso «Yo aprendo hebreo»', 'aprender']] };
     if (/ayudame a (leer|estudiar)|palabra por palabra/.test(n)) { if (/palabra/.test(n) && ctxWord() && !/versiculo|leer/.test(n)) return aMeaning(ctxWord()); return { expr: 'entusiasmado', blocks: [blk('dato', '<p>Leamos juntos el versículo palabra por palabra: el texto, la transliteración, el significado y los prefijos de cada palabra.</p>')], sources: [['Comenzar la lectura', 'aprende-leer']] }; }
     if (/mashiaj|mesias/.test(n) && /tanaj|profec|dice|anuncia|antiguo/.test(n)) return aMashiaj();
+    // índice único: el contenido más pertinente de toda la app
+    if (EXT.kb) {
+      const R = await EXT.kb.search(q); CH._kb = R; const top = EXT.kb.strong(R);
+      const wordIntent = /raiz|pronunci|primera vez|primera aparicion|aparece|cuantas veces|conexion|gematr|verbo|conjug|diferencia|paradigma|analiza|palabra por palabra/.test(n);
+      const refOnly = findRef(q) && !/^(como|por que|que significa|que relacion)/.test(n) && n.replace(/(explicame|explica|que dice|analiza|contexto de|el contexto de|cual es|capitulo|versiculo|referencias cruzadas( de| para)?)/g, '').replace(/[a-z]+ \d+( \d+)?/, '').trim().split(' ').filter(w => w && !STOP.has(w)).length <= 1;
+      const when = /cuando|fecha|siglo|cronolog|epoca/.test(n) && R.find(r => r.d.data && r.d.data.cron && r.s >= (R[0] ? R[0].s * .4 : 0));
+      const pick = when || top;
+      const defer = (wordIntent && !(pick && pick.phrase)) || /en hebreo|al hebreo|se dice/.test(n) || (/bendic|oracion|tefil|rezar|bracha/.test(n) && pick && pick.d.type !== 'tef');
+      if (pick && !refOnly && !defer && !(pick.d.type === 'lex' && /[\u05D0-\u05EA]/.test(q))) { const top = pick; const a = await answerDoc(top.d, q, n); if (a) { a.kbSource = KBT[top.d.type]; const rl = related(R, top); if (rl.length) a.follow = (a.follow || []).concat(rl).slice(0, 4); return a; } }
+    }
     // parashá
     const par = findParasha(q);
     if (/parash/.test(n) || (par && /significa|que es|que ensena|ensena/.test(n) && !findRef(q))) {
@@ -389,7 +431,9 @@
     if (wk) { if (/raiz|shoresh/.test(n)) return aRoot(wk); if (/pronunci|se dice|se lee/.test(n)) return aPron(wk); if (/primera vez|primera aparicion|primer lugar/.test(n)) return aFirst(wk); if (/donde (mas )?aparece|cuantas veces|apariciones|donde se encuentra/.test(n)) return aOcc(wk); return aMeaning(wk); }
     const tops = findTopics(q); if (tops.length) return aTopic(tops[0]);
     if (ctxWord() && /raiz|pronuncia|aparece/.test(n)) return aRoot(ctxWord());
-    if (!/[\u05D0-\u05EA]/.test(q) && !findWords(q, true).length && !findTopics(q).length) return aGeneral(q);
+    const P0 = CH._kb ? partial(CH._kb) : null; const top0 = CH._kb && CH._kb[0];
+    if (!/[\u05D0-\u05EA]/.test(q) && !findWords(q, true).length && !findTopics(q).length && !(top0 && top0.s >= 9)) return aGeneral(q);
+    if (P0) return P0;
     return { expr: 'comprensivo', blocks: [blk('dato', '<p>No encontré información suficiente en Beit Hatzirah para responder eso. Puedo ayudarte con palabras hebreas (significado, raíz, pronunciación, apariciones), versículos y capítulos, parashiot, fiestas, tefilot, gematría, profecías y los estudios de Besorá. Prueba con otras palabras o usa la búsqueda global.</p>')], sources: [['Búsqueda global', 'buscar-todo']], follow: [['¿Qué significa shalom?', '¿qué significa shalom?'], ['Parashá de esta semana', '¿qué enseña la parashá de esta semana?'], ['Hazme preguntas', 'hazme preguntas']] };
   }
   async function thisWeek() { const w = await B.weekInfo(); return w && w.list && w.list[0] ? D.PAR.find(x => +x.n === +w.list[0].n) : D.PAR[0]; }
@@ -408,12 +452,18 @@
     return c;
   }
   function render(a) {
-    return (a.intro ? '<p>' + esc(a.intro) + '</p>' : '') + (a.title ? '<h4 class="mc-title">' + esc(a.title) + '</h4>' : '') +
+    return (a.kbSource ? '<p class="mc-from">📚 Consultado en: ' + esc(a.kbSource) + '</p>' : '') + (a.intro ? '<p>' + esc(a.intro) + '</p>' : '') + (a.title ? '<h4 class="mc-title">' + esc(a.title) + '</h4>' : '') +
       a.blocks.map(b => '<div class="mc-blk t-' + b.type + '"><span class="mc-type">' + TYPES[b.type] + '</span>' + b.html + '</div>').join('') +
       ((a.sources || []).length ? '<div class="mc-src"><span>Ver fuente en Beit Hatzirah:</span>' + a.sources.map(([l, r]) => '<a class="btn" href="#' + r + '">' + esc(l) + '</a>').join('') + '</div>' : '') +
-      '<div class="mc-tools">' + (a.say || a.blocks.length ? '<button class="mc-tool" data-act="mc-say">🔊 Escuchar</button>' : '') + (a.hePron ? '<button class="mc-tool" data-act="mc-sayhe" data-h="' + esc(a.hePron) + '">🔊 En hebreo</button>' : '') + '</div>' +
+      '<div class="mc-tools">' + (a.say || a.blocks.length ? '<button class="mc-tool" data-act="mc-say">🔊 Escuchar</button>' : '') + (a.hePron ? '<button class="mc-tool" data-act="mc-sayhe" data-h="' + esc(a.hePron) + '">🔊 En hebreo</button>' : '') + (a.blocks.length ? '<button class="mc-tool" data-act="mc-copy">Copiar</button><button class="mc-tool" data-act="mc-fav">☆ Guardar</button><button class="mc-tool" data-act="mc-share">Compartir</button><button class="mc-tool" data-act="mc-ask" data-q="profundiza más">Profundizar</button>' : '') + '</div>' +
       ((a.follow || []).length ? '<div class="mc-follow">' + a.follow.map(([l, qq]) => '<button class="chip" data-act="mc-ask" data-q="' + esc(qq) + '">' + esc(l) + '</button>').join('') + '</div>' : '');
   }
+  function linkHebrew(root) {
+    const W = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes = []; let n;
+    while ((n = W.nextNode())) { if (/[\u05D0-\u05EA]/.test(n.textContent) && !n.parentElement.closest('a,button,textarea,.mc-tools,.mc-follow,th')) nodes.push(n); }
+    nodes.forEach(t => { const f = document.createDocumentFragment(); t.textContent.split(/([\u05D0-\u05EA][\u0591-\u05C7\u05D0-\u05EA\u05F3\u05F4]*)/).forEach((part, i) => { if (i % 2) { const a = document.createElement('a'); a.className = 'mc-hw'; a.href = '#analizador-' + encodeURIComponent(part.replace(/[\u0591-\u05AF\u05BD\u05C0]/g, '')); a.textContent = part; a.title = 'Ver análisis y diccionario'; f.appendChild(a); } else if (part) f.appendChild(document.createTextNode(part)); }); t.replaceWith(f); });
+  }
+  EXT.morehLinkHebrew = linkHebrew;
   function chip(l, a) {
     if (a === 'tour') return '<button class="chip" data-act="mo-tourstart">' + esc(l) + '</button>';
     if (a.startsWith('go:')) return '<a class="chip" href="#' + a.slice(3) + '">' + esc(l) + '</a>';
@@ -430,7 +480,7 @@
       '<div class="mc-quick"><a class="chip" href="#aprende-alfabeto">Aprende con el Moreh</a><button class="chip" data-act="mc-ask" data-q="quiero estudiar la parashá de esta semana">Estudiemos juntos</button><button class="chip" data-act="mc-ask" data-q="hazme preguntas">Hazme preguntas</button><button class="chip" data-act="mo-tourstart">Recorrido guiado</button><a class="chip" href="#camino">Mi camino</a><button class="chip" data-act="mo-hide">Ocultar al Moreh</button></div>' +
       '<div class="mc-log" id="mc-log" aria-live="polite">' + (H.length ? H.map(m => bubble(m.w, m.h)).join('') : bubble('m', '<p>' + esc(M().msgFor(c)) + '</p>')) + '</div>' +
       '<div class="mc-sug">' + sug.concat([['¿Qué significa Bereshit?', 'ask:¿qué significa Bereshit?'], ['¿Qué dice el Tanaj sobre el Mashíaj?', 'ask:¿qué dice el Tanaj sobre el Mashíaj?'], ['Contexto de Génesis 1', 'ask:¿cuál es el contexto de Génesis 1?']]).slice(0, 6).map(([l, a]) => chip(l, a)).join('') + '</div>' +
-      '<div class="mc-lvl"><span>Nivel:</span>' + ['principiante', 'intermedio', 'avanzado'].map(l => '<button class="chip" data-act="mc-lvl" data-l="' + l + '" aria-pressed="' + (((B.Store.get('moreh', {}) || {}).nivel || 'intermedio') === l) + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join('') + '</div>' +
+      '<div class="mc-lvl"><a class="chip" href="#moreh-guardadas">★ Guardadas</a><span>Nivel:</span>' + ['principiante', 'intermedio', 'avanzado'].map(l => '<button class="chip" data-act="mc-lvl" data-l="' + l + '" aria-pressed="' + (((B.Store.get('moreh', {}) || {}).nivel || 'intermedio') === l) + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join('') + '</div>' +
       '<form class="mc-form" onsubmit="return false"><input id="mc-q" type="text" placeholder="Pregúntale al Moreh…" aria-label="Tu pregunta" autocomplete="off"><button class="btn solid" data-act="mc-send">Enviar</button></form></div>';
     const log = document.getElementById('mc-log'); log.scrollTop = log.scrollHeight;
     const inp = document.getElementById('mc-q'); const head = document.querySelector('.mc-head');
@@ -439,7 +489,7 @@
   async function ask(q) {
     q = (q || '').trim(); if (!q) return; const log = document.getElementById('mc-log'); const head = document.querySelector('.mc-head'); if (!log) return;
     const H = hist(); const uh = '<p>' + esc(q) + '</p>'; H.push({ w: 'u', h: uh }); log.insertAdjacentHTML('beforeend', bubble('u', uh));
-    log.insertAdjacentHTML('beforeend', '<div class="mc-msg m mc-think">' + M().avatar(36, '', 'pensativo', false) + '<div class="mc-b"><p>…</p></div></div>'); log.scrollTop = log.scrollHeight;
+    log.insertAdjacentHTML('beforeend', '<div class="mc-msg m mc-think">' + M().avatar(36, '', 'pensativo', false) + '<div class="mc-b"><p class="mc-thinking">Consultando la biblioteca de Beit Hatzirah…</p></div></div>'); log.scrollTop = log.scrollHeight;
     M().expr(head, 'pensativo'); head.classList.add('w-attn');
     let a; try { a = await respond(q); } catch (e) { a = { expr: 'comprensivo', blocks: [blk('dato', '<p>No pude consultar esa información en este momento.</p>')] }; }
     const lvl = (B.Store.get('moreh', {}) || {}).nivel || 'intermedio';
@@ -452,7 +502,7 @@
     log.querySelector('.mc-think') && log.querySelector('.mc-think').remove();
     if (a.ctx) { Object.assign(CH.ctx, a.ctx); B.Store.set('moreh:ctx', CH.ctx); } CH.last = a;
     const html = render(a); H.push({ w: 'm', h: html }); saveHist(H);
-    log.insertAdjacentHTML('beforeend', bubble('m', html)); const last = log.lastElementChild; M().expr(last, a.expr || 'sonriente');
+    log.insertAdjacentHTML('beforeend', bubble('m', html)); const last = log.lastElementChild; try { linkHebrew(last.querySelector('.mc-b')); } catch (e) { } M().expr(last, a.expr || 'sonriente');
     M().expr(head, a.expr || 'sonriente'); head.classList.remove('w-attn'); M().talk(head, true); setTimeout(() => M().talk(head, false), Math.min(3500, 900 + (a.say || '').length * 30));
     last.scrollIntoView({ block: 'start', behavior: 'smooth' });
     if (a.go) setTimeout(() => B.go(a.go), 1600);
@@ -512,6 +562,10 @@
     'mc-say': el => { const b = el.closest('.mc-b'); if (b) speakES(b.innerText.replace(/Ver fuente en Beit Hatzirah:[\s\S]*/, '').replace(/(Texto bíblico|Traducción|Análisis lingüístico|Contexto|Interpretación|Enseñanza de Beit Hatzirah|Dato de Beit Hatzirah)\n/g, '')); },
     'mc-sayhe': el => { if (EXT.speak) EXT.speak(el.dataset.h); },
     'mc-lvl': el => { const p = B.Store.get('moreh', {}) || {}; p.nivel = el.dataset.l; B.Store.set('moreh', p); document.querySelectorAll('[data-act=mc-lvl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === p.nivel)); B.toast('Nivel ' + p.nivel + ': adaptaré la profundidad de mis respuestas'); },
+    'mc-unfav': el => { const F = B.Store.get('moreh:fav', []) || []; F.splice(+el.dataset.i, 1); B.Store.set('moreh:fav', F); vGuardadas(); },
+    'mc-copy': async el => { const m = el.closest('.mc-b'); const t = m ? m.innerText.replace(/\n?(🔊 Escuchar|🔊 En hebreo|Copiar|☆ Guardar|★ Guardada|Compartir|Profundizar)\n?/g, '\n').trim() : ''; try { await navigator.clipboard.writeText(t + '\n\n— Moreh Gabriel ben Eliyah · Beit Hatzirah'); B.toast('Respuesta copiada'); } catch (e) { B.toast('No se pudo copiar en este navegador'); } },
+    'mc-fav': el => { const m = el.closest('.mc-msg'); const prev = m && m.previousElementSibling; const q = prev && prev.classList.contains('u') ? prev.innerText.trim() : ''; const F = B.Store.get('moreh:fav', []) || []; const html = m.querySelector('.mc-b').innerHTML; F.unshift({ q, html, t: Date.now() }); B.Store.set('moreh:fav', F.slice(0, 100)); el.textContent = '★ Guardada'; el.disabled = true; B.toast('Guardada en «Respuestas guardadas» del Moreh'); },
+    'mc-share': async el => { const m = el.closest('.mc-b'); const t = (m ? m.innerText.replace(/\n?(🔊 Escuchar|🔊 En hebreo|Copiar|☆ Guardar|★ Guardada|Compartir|Profundizar)\n?/g, '\n').trim() : '').slice(0, 3500) + '\n\n— Moreh Gabriel ben Eliyah · Beit Hatzirah'; if (navigator.share) { try { await navigator.share({ title: 'Estudio con el Moreh', text: t }); } catch (e) { } } else { try { await navigator.clipboard.writeText(t); B.toast('Copiado para compartir'); } catch (e) { } } },
     'mc-confirm': el => {
       const d = el.dataset.do; el.parentNode.querySelectorAll('button').forEach(b => b.disabled = true);
       if (d === 'save') { const L = D.LX[el.dataset.k]; if (EXT.saveWord) EXT.saveWord({ id: 'lx-' + el.dataset.k, he: L[0], tr: pron(el.dataset.k), es: L[3] || L[4] }); B.toast('Palabra guardada en tus palabras para repasar'); }
@@ -535,7 +589,7 @@
     'st-done': el => { const s = B.Store.get('studied', {}) || {}; s[el.dataset.n] = Date.now(); B.Store.set('studied', s); M().celebrate('Parashá estudiada. ¡Kol hakavod! (Muy bien hecho.)'); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'mc-q') { e.preventDefault(); const q = e.target.value; e.target.value = ''; ask(q); } });
-  Object.assign(EXT.routes, { moreh: vChat, estudiemos: vEstudiemos });
+  Object.assign(EXT.routes, { moreh: vChat, estudiemos: vEstudiemos, 'moreh-guardadas': vGuardadas }); EXT.tabs['moreh-guardadas'] = '';
   EXT.tabs.moreh = ''; EXT.tabs.estudiemos = '';
   EXT.morehChat = { respond: q => respond(q) };
   const prevLeave = EXT.leave;

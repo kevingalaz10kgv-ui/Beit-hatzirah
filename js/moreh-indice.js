@@ -1,0 +1,86 @@
+/* BEIT HATZIRAH — Índice único de conocimiento del Moreh.
+   Reúne en un solo índice los contenidos de todos los módulos y los busca por relevancia (no por el orden de
+   reglas). Se construye automáticamente desde los archivos de datos: lo que se agregue a un módulo entra solo.
+   - Normaliza español (sin tildes), hebreo (sin nikud, letras finales unificadas) y transliteraciones.
+   - Puntúa con ponderación tipo IDF: títulos y nombres pesan más que el texto; las coincidencias exactas,
+     mucho más; amplía la consulta con sinónimos (Pascua → Pésaj, Mesías → Mashíaj…). */
+(function () {
+  'use strict';
+  const EXT = window.BH_EXT;
+  let B = null;
+  const prevInit = EXT.init;
+  EXT.init = api => { if (prevInit) prevInit(api); B = api; };
+  const FIN = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+  const heb = s => (s || '').replace(/[^\u05D0-\u05EA ]/g, '').replace(/[ךםןףץ]/g, c => FIN[c]).trim();
+  const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u0591-\u05C7]/g, '').replace(/[^a-z0-9\u05D0-\u05EA ]+/g, ' ').replace(/[ךםןףץ]/g, c => FIN[c]).replace(/\s+/g, ' ').trim();
+  const loose = s => norm(s).replace(/ch|kh/g, 'j').replace(/[h'ʼ]/g, '').replace(/(.)\1/g, '$1');
+  const STOP = new Set('que es son el la los las un una de del en y o a al por para con como cual cuales donde cuando quien quienes significa significado realmente palabra hebrea hebreo explicame explica dime sobre acerca habla tiene hay me mi su sus lo le se su esta este estas estos ese esa eso cuantos cuantas porque por que cual era fue ser estar moreh puedes podrias quiero saber ensename'.split(' '));
+  const SYN = { pascua: 'pesaj', pentecostes: 'shavuot', tabernaculos: 'sukot', cabanas: 'sukot', expiacion: 'kipur', perdon: 'kipur', trompetas: 'teruah', mesias: 'mashiaj', cristo: 'mashiaj', jesus: 'yahshua', dios: 'elohim', sabado: 'shabat', misericordia: 'jesed', ley: 'tora', torah: 'tora', alianza: 'berit', pacto: 'berit', arrepentimiento: 'teshuva', redencion: 'gueula', santidad: 'kedusha', justicia: 'tzedaka', sabiduria: 'jojma', espiritu: 'ruaj', alma: 'nefesh', paz: 'shalom', fe: 'emuna', verdad: 'emet', reino: 'maljut', oracion: 'tefila', gloria: 'kavod', luz: 'or', vida: 'jayim', tabernaculo: 'mishkan', santuario: 'mishkan', genesis: 'bereshit', exodo: 'shemot', levitico: 'vayikra', numeros: 'bamidbar', deuteronomio: 'devarim', salmos: 'tehilim', salmo: 'tehilim', isaias: 'yeshayahu', jeremias: 'yirmeyahu', ezequiel: 'yejezkel', hanuka: 'januka', hanukkah: 'januka', chanuka: 'januka', abraham: 'avraham', isaac: 'yitzjak', jacob: 'yaakov', jose: 'yosef', moises: 'moshe', noe: 'noaj', eva: 'java', adan: 'adam' };
+  const tok = s => norm(s).split(' ').filter(w => w && !STOP.has(w));
+  let IDX = null, BUILDING = null;
+  async function build() {
+    if (IDX) return IDX; if (BUILDING) return BUILDING;
+    BUILDING = (async () => {
+      const g = n => B.getJSON(n).catch(() => null);
+      const [BIB, BS, PAR, TF, MSG, VDD, EST, DIC, AP, LX] = await Promise.all(['biblioteca.json', 'besora.json', 'parashiot.json', 'tefilot.json', 'mensajes.json', 'versiculo.json', 'estudios.json', 'diccionario.json', 'aprender.json', 'lexico.json'].map(g));
+      const docs = []; const add = (type, id, title, aliases, text, route, data, w) => docs.push({ type, id, title, aliases: (aliases || []).filter(Boolean), text: text || '', route, data, w: w || 1 });
+      (BIB ? BIB.registros.concat((B.Store.get('biblioteca:local', []) || [])) : []).forEach(r => add('bib', r.id, r.t.replace(/\s*\([^)]*[\u05D0-\u05EA][^)]*\)/, ''), [r.tr, r.he && heb(r.he), r.cat !== 'semantica' && !r.he ? (r.t.match(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA]*/) || [])[0] : null], [r.directa, r.sencillo].concat(r.profundo || []).join(' '), 'bib-' + r.id, r, 1.1));
+      if (BS) {
+        BS.temas.forEach(t => add('tema', t.id, t.t, [], [t.b, t.d].join(' '), 'besora-tema-' + t.id, t, 1.2));
+        BS.faq.forEach((f, i) => add('faq', 'faq' + i, f.q, [], [f.b, f.d, f.obj].join(' '), 'besora-faq-' + i, f, 1.2));
+        BS.profecias.forEach((p, i) => add('prof', 'prof' + i, p.t, [p.tema], [p.ctx, p.rel].join(' '), 'besora-profecias', p, 1));
+        if (BS.aleftav) add('aleftav', 'aleftav', 'El misterio del Alef-Tav (אֵת)', ['alef tav', 'את'], JSON.stringify(BS.aleftav).slice(0, 2000), 'besora-aleftav', BS.aleftav, 1);
+      }
+      (PAR || []).forEach(p => add('par', String(p.n), 'Parashá ' + p.tr, [p.tr, heb(p.he), p.sig], [p.res, (p.temas || []).join(' '), (p.per || []).join(' ')].join(' '), 'parasha-' + p.n, p, 1.2));
+      (TF ? TF.tefilot : []).forEach(t => add('tef', t.id, t.es, [heb(t.he)], [t.explic, (t.tags || []).join(' '), t.momento].join(' '), 'tefilot-t-' + t.id, t, 1.1));
+      (MSG || []).forEach((m, i) => add('msg', 'msg' + i, m.titulo, [], m.reflexion, 'mensaje', m, 0.8));
+      (VDD ? VDD.entradas : []).forEach(e => add('vdd', e.id, e.refLabel + ' — ' + e.tema, [], [e.contexto, e.reflexion].join(' '), 'versiculo-hoy', e, 0.7));
+      (EST ? (EST.publicaciones || []).concat(EST.estudios || []) : []).forEach((e, i) => add('est', 'est' + i, e.titulo || e.t || '', [], JSON.stringify(e).slice(0, 1500), 'estudios', e, 1));
+      if (DIC) { (DIC.nombres || []).forEach((x, i) => add('nombre', 'n' + i, x.tr + ' — ' + x.sig, [heb(x.he), x.tr], x.exp, 'dicnombres', x, 1.2)); (DIC.idiom || []).forEach((x, i) => add('idiom', 'i' + i, x.tr + ' — ' + x.es, [heb(x.he), x.tr], x.es, 'dicexpr', x, 1)); }
+      (AP ? AP.worlds : []).forEach(w => w.units.forEach(u => add('unidad', u.id, u.name, [], u.intro || '', 'leccion-' + u.id + '-l', u, 0.6)));
+      Object.entries(LX || {}).forEach(([k, L]) => add('lex', k, (L[3] || L[4] || ''), [heb(L[0]), L[1], EXT.translit ? EXT.translit(L[0]) : ''], '', 'dic-' + k, { k, L }, L[3] ? 0.75 : 0.45));
+      // índices invertidos
+      const post = new Map(), alias = new Map(), df = new Map();
+      docs.forEach((d, i) => {
+        const tt = new Set(tok(d.title)), xt = new Set(tok(d.text)); d._t = tt; d._x = xt; d._title = norm(d.title);
+        new Set([...tt, ...xt]).forEach(w => { df.set(w, (df.get(w) || 0) + 1); if (!post.has(w)) post.set(w, []); post.get(w).push(i); });
+        d.aliases.forEach(a => { [norm(a), loose(a), heb(a)].filter(x => x && x.length > 1).forEach(x => { if (!alias.has(x)) alias.set(x, []); alias.get(x).push(i); }); });
+      });
+      IDX = { docs, post, alias, df, N: docs.length }; return IDX;
+    })();
+    return BUILDING;
+  }
+  // devuelve los contenidos más relevantes de toda la app para una pregunta
+  const LEAD = /^(que es|que son|que era|que eran|que fue|que significa|que significan|que dice|que ensena|quien es|quien fue|quienes son|cual es|cuales son|explicame|explica|hablame de|dime que es|como es|como se dice)\s+/;
+  async function search(q, opt) {
+    opt = opt || {}; const I = await build(); const n = norm(q); const words = tok(q).filter(w => !/^\d+$/.test(w));
+    const exp = words.concat(words.map(w => SYN[w]).filter(Boolean)); const core = exp.join(' ');
+    const qcore = n.replace(LEAD, '').replace(/^(la tefila|la oracion|la bendicion|el verbo|la palabra|la parasha|el estudio)\s+/, '').trim();
+    const sc = new Map(); const bump = (i, v) => sc.set(i, (sc.get(i) || 0) + v);
+    const idf = w => Math.log(1 + I.N / (1 + (I.df.get(w) || 0)));
+    exp.forEach(w => { (I.post.get(w) || []).forEach(i => { const d = I.docs[i]; bump(i, idf(w) * (d._t.has(w) ? 3 : 1)); }); });
+    const grams = new Set(); exp.forEach((w, i) => { grams.add(w); if (exp[i + 1]) grams.add(w + ' ' + exp[i + 1]); if (exp[i + 2]) grams.add(w + ' ' + exp[i + 1] + ' ' + exp[i + 2]); }); grams.add(core); grams.add(qcore);
+    const hebq = (q.match(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA\u05BE]*/g) || []).map(heb);
+    hebq.forEach(h => { grams.add(h); ['ו', 'ה', 'ב', 'ל', 'מ', 'כ', 'ש'].forEach(p => { if (h.length > 2 && h.startsWith(p)) grams.add(h.slice(1)); }); });
+    const aliasHit = new Map();
+    grams.forEach(gm => { [gm, loose(gm)].forEach(x => (I.alias.get(x) || []).forEach(i => { const isHe = hebq.includes(x); const exact = x === qcore || x === loose(qcore) || x === core || isHe; const v = (isHe ? 30 : exact ? 16 : 7) * (1 + (x.split(' ').length - 1) * .4); if (v > (aliasHit.get(i) || 0)) aliasHit.set(i, v); })); });
+    aliasHit.forEach((v, i) => bump(i, v));
+    const qt = new Set(words.concat(hebq));
+    const res = [...sc.entries()].map(([i, s]) => {
+      const d = I.docs[i]; let v = s; let phrase = false;
+      if (d._title === qcore) { v += 30; phrase = true; } else if (d._title.length > 3 && (d._title.startsWith(qcore + ' ') || (qcore.length > 4 && d._title.includes(qcore) && qcore.length / d._title.length > .45))) { v += 11; phrase = true; } else if (d._title.length > 6 && n.includes(d._title)) { v += 12; phrase = true; }
+      // cobertura: qué parte de la pregunta explica este contenido
+      const own = new Set([...d._t, ...d._x, ...d.aliases.flatMap(a => [norm(a), ...norm(a).split(' '), heb(a)])]); const cov = qt.size ? [...qt].filter(w => own.has(w) || own.has(SYN[w])).length / qt.size : 1;
+      const freq = d.type === 'lex' ? Math.log10((d.data.L[5] || 0) + 1) * 1.5 : 0;
+      return { d, s: (v + freq) * d.w * (.45 + cov * .75), phrase, cov };
+    });
+    res.sort((a, b) => b.s - a.s); return res.slice(0, opt.limit || 8);
+  }
+  // ¿hay un contenido claramente más pertinente que el resto? (se prefiere un contenido con título coincidente a una palabra suelta del léxico)
+  function strong(R) {
+    if (!R.length) return null; let [a, b] = R;
+    if (a.d.type === 'lex') { const alt = R.find(r => r.d.type !== 'lex' && r.phrase && r.s >= a.s * .6); if (alt) return alt; }
+    if (a.s >= 12 && (!b || a.s >= b.s * 1.2 || a.phrase && !b.phrase)) return a; if (a.s >= 24) return a; return null;
+  }
+  EXT.kb = { search, strong, build, norm, heb, stats: async () => { const I = await build(); const c = {}; I.docs.forEach(d => { c[d.type] = (c[d.type] || 0) + 1; }); return { total: I.N, porTipo: c }; } };
+})();
