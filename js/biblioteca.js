@@ -239,6 +239,10 @@
     ['Otras formulaciones', 'Besorá', 'Háblame del siervo sufriente de Isaías 53', a => /Siervo|siervo/.test(a) && /53/.test(a)],
     ['Otras formulaciones', 'Tefilot', '¿Qué es la tefilá Modé Aní?', a => /Modé Aní/.test(a)],
     ['Otras formulaciones', 'Parashiot', '¿Qué enseña la parashá Vaerá?', a => /Vaerá/.test(a) && !/Vayerá/.test(a)],
+    ['Sefarim Jitzonim', 'Jubileos', 'Moreh, explícame qué relación tiene el Libro de Jubileos con Génesis y cómo entendían el calendario las comunidades judías antiguas', a => /Jubileos/.test(a) && /364/.test(a) && /Bereshit/.test(a)],
+    ['Sefarim Jitzonim', '1 Enoc', 'Moreh, explícame quiénes eran los Vigilantes según 1 Enoc y cómo se relaciona esa tradición con Génesis 6', a => /Vigilantes/.test(a) && /Bereshit 6/.test(a)],
+    ['Sefarim Jitzonim', 'Macabeos', '¿Qué relación tiene 1 Macabeos con Januká?', a => /dedicación|Dedicación/.test(a) && /Yojanán 10:22|ocho días/.test(a)],
+    ['Sefarim Jitzonim', 'Ben Sirá', '¿En qué idioma se escribió Ben Sirá?', a => /Hebreo/.test(a) && /Masada|Guenizá/.test(a)],
     ['Avanzado', 'Reconocer lo que no sabe', '¿Qué es la astronomía?', a => /no encontr|no tengo|conocimiento general/i.test(a)],
     ['Avanzado', 'Reconocer lo que no sabe', '¿Cuál es la capital de Australia?', a => /no encontr|no tengo|conocimiento general/i.test(a)],
     ['Avanzado', 'Reconocer lo que no sabe', '¿Quién ganó el mundial de fútbol de 1978?', a => /no encontr|no tengo|conocimiento general/i.test(a)]
@@ -250,7 +254,7 @@
     const out = document.getElementById('ev-out'); out.innerHTML = '<div class="loading">Evaluando…</div>'; const res = [];
     for (const [lvl, area, q, ok] of TESTS) { let a = null, txt = ''; try { a = await EXT.morehChat.respond(q); const d = document.createElement('div'); d.innerHTML = (a.title || '') + ' ' + (a.blocks || []).map(b => b.html).join(' ') + ' ' + (a.sources || []).map(s => s[0]).join(' '); txt = d.textContent; } catch (e) { txt = 'ERROR ' + e.message; } res.push([lvl, area, q, ok(txt), txt.slice(0, 160)]); }
     const pass = res.filter(r => r[3]).length; window.__evalResult = { pass, total: res.length, res }; B.Store.set('moreh:eval', { pass, total: res.length, fecha: new Date().toLocaleDateString('es') });
-    out.innerHTML = '<h3>Resultado: ' + pass + ' de ' + res.length + ' correctas</h3>' + ['Fácil', 'Intermedio', 'Avanzado', 'Prueba A', 'Prueba B', 'Prueba C', 'Prueba D', 'Prueba E', 'Prueba F', 'Prueba G', 'Prueba H', 'Prueba I', 'Prueba J', 'Prueba K', 'Prueba L', 'Documento maestro', 'Otras formulaciones'].map(l => '<h4 class="bb-h">' + l + '</h4>' + res.filter(r => r[0] === l).map(r => '<div class="ev-r ' + (r[3] ? 'ok' : 'bad') + '"><b>' + (r[3] ? '✓' : '✗') + ' ' + esc(r[1]) + ':</b> ' + esc(r[2]) + '<small>' + esc(r[4]) + '…</small></div>').join('')).join('');
+    out.innerHTML = '<h3>Resultado: ' + pass + ' de ' + res.length + ' correctas</h3>' + ['Fácil', 'Intermedio', 'Avanzado', 'Prueba A', 'Prueba B', 'Prueba C', 'Prueba D', 'Prueba E', 'Prueba F', 'Prueba G', 'Prueba H', 'Prueba I', 'Prueba J', 'Prueba K', 'Prueba L', 'Documento maestro', 'Otras formulaciones', 'Sefarim Jitzonim'].map(l => '<h4 class="bb-h">' + l + '</h4>' + res.filter(r => r[0] === l).map(r => '<div class="ev-r ' + (r[3] ? 'ok' : 'bad') + '"><b>' + (r[3] ? '✓' : '✗') + ' ' + esc(r[1]) + ':</b> ' + esc(r[2]) + '<small>' + esc(r[4]) + '…</small></div>').join('')).join('');
   }
 
   /* ---------- Palabras fundamentales ---------- */

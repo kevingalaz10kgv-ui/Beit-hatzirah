@@ -454,3 +454,15 @@ El texto hebreo de la Brit Hadashá (traducción de Franz Delitzsch) tiene ahora
 Método: el texto existente no se cambió. Para cada versículo se alinearon las palabras con la edición vocalizada y se copiaron los signos vocálicos (vocales, shevá, daguesh, puntos de la shin) solo sobre las palabras con consonantes idénticas en la misma posición. No se copiaron signos de puntuación (maqaf, sof pasuq) ni se generó ninguna vocalización. Verificación automática: sin los signos agregados, cada versículo es idéntico carácter por carácter al texto anterior.
 
 Resultado: 7.167 versículos vocalizados por completo; 777 con vocalización parcial (la edición vocalizada sigue una revisión distinta en algunas palabras, que quedan sin vocales); 1 sin vocalizar (1 Pedro 3:11); 12 versículos sin texto hebreo en la app. Palabras vocalizadas: 108.456 de 109.612 (98,95 %). La lista de versículos parciales está en `data/nikud-brit.json`.
+
+## 31. סְפָרִים חִיצוֹנִים — Sefarim Jitzonim (versión 0.21)
+
+Biblioteca de literatura judía antigua (`#sefarim`, en el menú). Ocho libros con ficha académica completa: datos generales, resumen, contexto histórico, religioso y cultural, estructura, temas, personajes y lugares, manuscritos y arqueología, relación con la Torá, el Tanaj, el Segundo Templo y la Brit Hadashá, reconocimiento en cinco cánones (judío, católico, protestante, ortodoxo y etíope), edición utilizada y bibliografía.
+
+**Textos.** 1 y 2 Macabeos, Ben Sirá, Tobías, Judit y Baruc: texto completo en español de la Santa Biblia libre para el mundo (dominio público; corpus BibleNLP/ebible), 3.560 versículos; 49 versículos que esa edición no incluye se marcan como ausentes. Ben Sirá: manuscritos hebreos A–F de la Guenizá, Masada, 2Q18 y 11QPsa en la transcripción de F. M. Rey y E. D. Reymond (2024, CC BY-SA 4.0), con testimonio en 46 de 51 capítulos; los corchetes marcan reconstrucción editorial. 1 Enoc y Jubileos: texto completo pendiente (no hay traducción española de dominio público verificada); se muestran sus fragmentos originales.
+
+**Qumrán.** 31 manuscritos (1.730 líneas) de Qumran-Digital (Academia de Ciencias de Gotinga, CC BY-SA 4.0): 1 Enoc en arameo (4Q201–212), Jubileos en hebreo (4Q216–224, 1Q17–18, 2Q19–20, 3Q5, 11Q12), Tobit en arameo y hebreo (4Q196–200) y Ben Sirá (2Q18). Palabras hebreas enlazadas al analizador y al diccionario. No se reproducen imágenes de manuscritos (condiciones de uso de la Autoridad de Antigüedades de Israel); se indica dónde consultarlas.
+
+**Herramientas.** Lector (capítulos, tamaño de letra y modo nocturno de la app, favoritos, notas, historial, continuar leyendo, copiar y compartir); 19 paralelos con la Biblia clasificados (cita explícita, reescritura, alusión, semejanza temática), cada uno con ambos textos; clasificación canónica explicada; buscador en fichas, textos, manuscritos hebreos de Ben Sirá y fragmentos de Qumrán.
+
+**El Moreh** consulta la biblioteca a través del índice único (8 fichas, 19 paralelos y 117 capítulos). Evaluación: 74 de 74, incluidas las consultas sobre Jubileos y el calendario, y sobre los Vigilantes y Génesis 6.

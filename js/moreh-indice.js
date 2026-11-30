@@ -38,6 +38,13 @@
       (EST ? (EST.publicaciones || []).concat(EST.estudios || []) : []).forEach((e, i) => add('est', 'est' + i, e.titulo || e.t || '', [], JSON.stringify(e).slice(0, 1500), 'estudios', e, 1));
       if (DIC) { (DIC.nombres || []).forEach((x, i) => add('nombre', 'n' + i, x.tr + ' — ' + x.sig, [heb(x.he), x.tr], x.exp, 'dicnombres', x, 1.2)); (DIC.idiom || []).forEach((x, i) => add('idiom', 'i' + i, x.tr + ' — ' + x.es, [heb(x.he), x.tr], x.es, 'dicexpr', x, 1)); }
       (AP ? AP.worlds : []).forEach(w => w.units.forEach(u => add('unidad', u.id, u.name, [], u.intro || '', 'leccion-' + u.id + '-l', u, 0.6)));
+      // Sefarim Jitzonim: fichas, paralelos y capítulos con texto
+      const SF = await g('sefarim.json'); const SHORT = { '1MA': '1 Macabeos', '2MA': '2 Macabeos', SIR: 'Ben Sirá', ENO: '1 Enoc', JUB: 'Jubileos', TOB: 'Tobías', JDT: 'Judit', BAR: 'Baruc' };
+      if (SF) {
+        SF.libros.forEach(b => add('sefer', b.id, b.es, [SHORT[b.id], b.he && heb(b.he), b.alt.split(/[,;]/)[0]], [b.tipo, b.resumen, b.contexto, b.religioso, b.temas.join(' '), b.personajes.join(' '), b.lugares.join(' '), b.tora, b.tanaj, b.brit, b.manuscritos].join(' '), 'sefer-' + b.id, b, 1.3));
+        SF.cmp.forEach((c, i) => add('sefcmp', 'sc' + i, SHORT[c.libro] + ' ' + c.ref + ' y ' + c.refs.map(r => B.refLabel(r)).join(', '), [], c.exp + ' ' + c.tipo, 'sefarim-comparar-' + c.libro, Object.assign({ short: SHORT[c.libro] }, c), 1.1));
+        for (const id of ['1MA', '2MA', 'SIR', 'TOB', 'JDT', 'BAR']) { const T = await g('sefarim/' + id + '.json'); if (T) T.c.forEach((ch, i) => add('sefch', id + '-' + (i + 1), SHORT[id] + ' ' + (i + 1), [SHORT[id] + ' ' + (i + 1)], ch.slice(0, 12).join(' '), 'sefer-leer-' + id + '-' + (i + 1), { id, c: i + 1, short: SHORT[id], vs: ch }, 0.9)); }
+      }
       Object.entries(LX || {}).forEach(([k, L]) => add('lex', k, (L[3] || L[4] || ''), [heb(L[0]), L[1], EXT.translit ? EXT.translit(L[0]) : ''], '', 'dic-' + k, { k, L }, L[3] ? 0.75 : 0.45));
       // índices invertidos
       const post = new Map(), alias = new Map(), df = new Map();

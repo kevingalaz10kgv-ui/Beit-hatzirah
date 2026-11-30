@@ -280,7 +280,7 @@
   }
 
   /* ---------- Respuesta a partir del índice único ---------- */
-  const KBT = { bib: 'Biblioteca del Moreh', tema: 'Besorá', faq: 'Besorá · preguntas difíciles', prof: 'Besorá · profecías', aleftav: 'Besorá', par: 'Parashiot', tef: 'Tefilot', msg: 'Mensaje diario', vdd: 'Versículo del día', est: 'Estudios', nombre: 'Nombres divinos', idiom: 'Expresiones', unidad: 'Curso de hebreo', lex: 'Diccionario' };
+  const KBT = { sefer: 'Sefarim Jitzonim', sefcmp: 'Sefarim Jitzonim · paralelos', sefch: 'Sefarim Jitzonim · lector', bib: 'Biblioteca del Moreh', tema: 'Besorá', faq: 'Besorá · preguntas difíciles', prof: 'Besorá · profecías', aleftav: 'Besorá', par: 'Parashiot', tef: 'Tefilot', msg: 'Mensaje diario', vdd: 'Versículo del día', est: 'Estudios', nombre: 'Nombres divinos', idiom: 'Expresiones', unidad: 'Curso de hebreo', lex: 'Diccionario' };
   async function answerDoc(d, q, n) {
     const x = d.data; const R = l => (l || []).map(refLink).join(', ');
     switch (d.type) {
@@ -297,6 +297,18 @@
       case 'est': return { expr: 'reflexivo', title: d.title, blocks: [blk('ense', '<p>' + esc((x.resumen || x.intro || x.desc || '').toString().slice(0, 600)) + '</p>')], sources: [['Abrir los estudios', 'estudios']] };
       case 'aleftav': return { expr: 'sorprendido', title: d.title, blocks: [blk('ling', '<p>אֵת es el marcador del complemento directo determinado (función gramatical). Aparece 10.979 veces en el Tanaj según el análisis morfológico.</p>'), blk('interp', '<p>La lectura simbólica de אֵת como «Alef-Tav» (primera y última letra) es una interpretación; Besorá la presenta separada de la gramática.</p>')], sources: [['El misterio del Alef-Tav en Besorá', d.route]] };
       case 'lex': return aMeaning(x.k);
+      case 'sefer': { const S = EXT.sefarimData ? await EXT.sefarimData() : null; const cm = S ? S.cmp.filter(c => c.libro === x.id) : []; const T = ['judío', 'católico', 'protestante', 'ortodoxo', 'etíope'];
+        const wantCal = /calendario/.test(n), wantRel = /relacion|genesis|bereshit|tora|tanaj|compar/.test(n), wantMs = /manuscrit|qumran|fragment/.test(n);
+        const blocks = [blk('dato', '<p><b>' + esc(x.es) + '</b> (<span class="he" lang="he">' + esc(x.he) + '</span>) · ' + esc(x.tipo) + '.</p><p>' + esc(x.fecha.replace(/\.$/, '')) + '. Idioma original: ' + esc(x.idioma) + '. Se conserva en: ' + esc(x.conserva) + '</p>'), blk('ense', '<p>' + esc(x.resumen) + '</p>')];
+        if (wantRel || !wantMs) blocks.push(blk('texto', '<p><b>Relación con la Torá:</b> ' + esc(x.tora) + '</p><p><b>Con el Tanaj:</b> ' + esc(x.tanaj) + '</p><p><b>Con la Brit Hadashá:</b> ' + esc(x.brit) + '</p>'));
+        if (cm.length && (wantRel || /vigilante|nefilim|januka|dedicacion/.test(n))) blocks.push(blk('trad2', '<p>Paralelos documentados:</p>' + cm.map(c => '<p><b>' + esc(x.id === 'ENO' ? '1 Enoc' : x.es.split(' /')[0]) + ' ' + esc(c.ref) + '</b> ↔ ' + c.refs.map(refLink).join(', ') + ' — <i>' + esc(c.tipo) + '</i>. ' + esc(c.exp) + '</p>').join('')));
+        if (wantCal || /calendario|364/.test(x.religioso + x.temas.join(' ')) && wantCal) blocks.push(blk('ctx', '<p><b>Calendario:</b> ' + esc(x.religioso) + ' ' + (x.id === 'JUB' || x.id === 'ENO' ? 'Estas obras defienden un año solar de 364 días (52 semanas exactas), distinto del calendario lunisolar que se impuso en el judaísmo rabínico; en Qumrán se usaba un calendario de este tipo. Es un dato de la historia de las ideas, no una enseñanza de la Torá.' : '') + '</p>'));
+        blocks.push(blk(wantMs ? 'ling' : 'ctx', '<p><b>Manuscritos:</b> ' + esc(x.manuscritos) + '</p>'));
+        blocks.push(blk('interp', '<p><b>Reconocimiento:</b> ' + x.canon.map((c, i) => T[i] + ': ' + esc(c)).join(' · ') + '.</p><p class="mc-small">Autoría: ' + esc(x.autor) + '</p>'));
+        return { expr: 'reflexivo', title: x.es, blocks, sources: [['Ficha del libro', 'sefer-' + x.id]].concat(x.texto !== 'pendiente' ? [['Leer el libro', 'sefer-leer-' + x.id + '-1']] : []).concat(cm.length ? [['Comparar con la Biblia', 'sefarim-comparar-' + x.id]] : []), refsAll: cm.flatMap(c => c.refs) }; }
+      case 'sefcmp': { const T = EXT.sefarimText ? await EXT.sefarimText(x.libro) : null; const [cc, vv] = x.ref.split(':').map(Number); const st = T && T.c[cc - 1] && T.c[cc - 1][vv - 1];
+        return { expr: 'reflexivo', title: d.title, blocks: [st ? blk('trad', '<p><b>' + esc(x.short) + ' ' + esc(x.ref) + ':</b> «' + esc(B.es(st)) + '»</p>') : blk('dato', '<p>' + esc(x.short) + ' ' + esc(x.ref) + ' (texto pendiente en la biblioteca).</p>'), blk('texto', await verseBlock(x.refs[0], true)), blk('interp', '<p><b>' + esc(x.tipo) + ':</b> ' + esc(x.exp) + '</p><p class="mc-small">Una semejanza no demuestra por sí misma dependencia literaria.</p>')], sources: [['Todos los paralelos', d.route]] }; }
+      case 'sefch': { const vs = x.vs.map((t, i) => [i + 1, t]).filter(v => v[1]); return { expr: 'explicativo', title: x.short + ' ' + x.c, blocks: [blk('trad', vs.slice(0, 4).map(([i, t]) => '<p><sup>' + i + '</sup> ' + esc(B.es(t)) + '</p>').join('') + '<p class="mc-small">' + vs.length + ' versículos. Texto: Santa Biblia libre para el mundo (dominio público).</p>')], sources: [['Leer el capítulo completo', d.route], ['Ficha del libro', 'sefer-' + x.id]] }; }
     }
     return null;
   }
@@ -334,6 +346,7 @@
 
   /* ---------- Interpretar la pregunta ---------- */
   async function respond(q) {
+    if (EXT.biblioteca && EXT.biblioteca.data) { try { await EXT.biblioteca.data(); } catch (e) { } }
     await data(); const n = norm(q); const C = CH.ctx;
     const ctxWord = () => C.word || null;
     // clases completas («Estudiemos juntos» por temas)
@@ -351,7 +364,8 @@
     if (/variante|manuscrito|critica textual|qumran/.test(n)) return aVariants(q);
     const dif = n.match(/diferencia (?:hay |contextual )?entre (.+?) y (.+)/); if (dif && EXT.biblioteca) { const ka = findWords(dif[1])[0], kb = findWords(dif[2])[0]; const rec = ka && kb && EXT.biblioteca.all().find(r => r.pair && r.pair.includes(ka) && r.pair.includes(kb)); if (rec) { const r = await aRecord(rec, 'deep'); const t = await aDiff(ka, kb); r.blocks = r.blocks.concat(t.blocks); return r; } }
     // libros de la Torá
-    const bk = /capitulos|el libro de|libro|cuantos versiculos/.test(n) && B.BOOKS.find(b => ['GEN', 'EXO', 'LEV', 'NUM', 'DEU'].includes(b.c) && [b.tr, b.es].some(x => n.includes(norm(x))));
+    const SEFQ = /jubileos|enoc|henoc|macabeo|ben sira|sirac|eclesiastico|tobit|tobias|judit|baruc|sefarim|vigilantes/.test(n);
+    const bk = !SEFQ && /capitulos|el libro de|libro|cuantos versiculos/.test(n) && B.BOOKS.find(b => ['GEN', 'EXO', 'LEV', 'NUM', 'DEU'].includes(b.c) && [b.tr, b.es].some(x => n.includes(norm(x))));
     if (bk && EXT.biblioteca) { const r = EXT.biblioteca.rec('libro-' + bk.c.toLowerCase()); if (r) return aRecord(r, 'deep'); }
     // niveles de respuesta sobre lo anterior
     if (/^(profundiza|ampl[ií]a|desarrolla mas|mas profundo|explica(me)? mas)/.test(n) && CH.last) { const L = CH.last; if (L.deep) { const r = EXT.biblioteca.rec(L.deep); if (r) return aRecord(r, 'deep'); } if (C.word) return Object.assign(await aConnections(C.word), { intro: 'Profundicemos en la palabra y sus conexiones:' }); if (C.parasha) return { expr: 'entusiasmado', blocks: [blk('dato', '<p>Para profundizar, estudiemos la parashá paso a paso.</p>')], sources: [['Estudiemos juntos', 'estudiemos-' + C.parasha]] }; }
