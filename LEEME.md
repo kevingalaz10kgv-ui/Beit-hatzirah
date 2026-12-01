@@ -156,7 +156,7 @@ Está en la pestaña **Aprender** de la barra inferior.
 
 ## 11. Novedades de la versión 0.4
 
-**Alef-Bet revisado.** Cada letra tiene nombre, otros nombres usados (Beit, Gimel, Tzadik, Qof…), sonido explicado, forma final cuando la tiene, una palabra de ejemplo de la Torá con su versículo, audio y un ejercicio para trazarla con el dedo. Se explica que Kaf suena k o j (kh) y que su nombre no es la letra J; que Pe/Fe suena p o f; y que Shin y Sin son la misma letra con distinto punto.
+**Alef-Bet revisado.** Cada letra tiene nombre, otros nombres usados (Beit, Gimel, Tzadik, Qof…), sonido explicado, forma final cuando la tiene, una palabra de ejemplo de la Torá con su versículo, audio y un ejercicio para trazarla con el dedo. Se explica que Kaf suena k o j (kh) y que su nombre no es la letra J; que Pe/Emunah suena p o f; y que Shin y Sin son la misma letra con distinto punto.
 
 **Curso reorganizado.** 15 mundos principales (Alef-Bet, letras finales, niqqud, sílabas, lectura, primer vocabulario, sustantivos y adjetivos, verbos y conjugaciones, raíces, construcción de frases, expresiones bíblicas, fragmentos de la Torá, comprensión de versículos, intermedio y avanzado) y 12 mundos temáticos (creación, naturaleza, animales, familia, acciones, lugares, tiempo, pacto, mandamientos, Shabat, moedim y vida espiritual). Las unidades de conjugación usan formas que aparecen tal cual en la Biblia. Nuevos: desafío diario, metas semanales, práctica libre sin corazones, trazado de letras y animaciones.
 
@@ -349,7 +349,7 @@ El Moreh y la avispa interactúan como un equipo.
 
 **Diccionario.** 509 palabras más con significado en español redactado por Beit Hatzirah: ahora 1.036 palabras, que cubren el 82,3 % de todas las apariciones del texto hebreo del Tanaj (antes, 72,3 %). Las demás muestran la definición de Strong en inglés, indicada como tal.
 
-**Diccionario español-hebreo** (`#dices`): 26 fichas curadas con los distintos equivalentes hebreos según el contexto (amor, vida, muerte, luz, oscuridad, sabiduría, conocimiento, justicia, misericordia, fidelidad, verdad, paz, santidad, redención, salvación, reino, espíritu, alma, corazón, alianza, pacto, creación, bendición, obediencia, fe, esperanza) y un índice inverso automático para cualquier palabra española presente en los significados.
+**Diccionario español-hebreo** (`#dices`): 26 fichas curadas con los distintos equivalentes hebreos según el contexto (amor, vida, muerte, luz, oscuridad, sabiduría, conocimiento, justicia, misericordia, fidelidad, verdad, paz, santidad, redención, salvación, reino, espíritu, alma, corazón, alianza, pacto, creación, bendición, obediencia, emunah, esperanza) y un índice inverso automático para cualquier palabra española presente en los significados.
 
 **Biblioteca del Moreh** (`#biblioteca`): 92 registros estructurados con fuente, fecha y nivel de confiabilidad: 35 conceptos toráticos (21 nuevos y 14 de Besorá), 23 temas de gramática hebrea bíblica, 18 temas bíblicos y teológicos (personajes, Éxodo, Sinaí, Mishkán, sacerdocio, reyes, profetas, exilio, restauración, Reino, redención, resurrección, juicio, mundo venidero, mandamientos) y 12 registros de historia, geografía, cultura y arqueología. Las 32 categorías del proyecto enlazan a sus registros o al módulo de la app correspondiente. Todas las referencias bíblicas y los lemas se verifican al generar la biblioteca. Cada registro se presenta con el método del Moreh: respuesta directa, explicación sencilla, desarrollo, palabras hebreas, referencias, relación con parashiot, interpretación y fuente.
 
@@ -393,7 +393,7 @@ El Moreh y la avispa interactúan como un equipo.
 
 **Análisis interlineal** (`#interlineal-LIBRO-capítulo`, botón en el lector y en el Audio libro): cada palabra con transliteración, significado y análisis morfológico; al tocarla, su ficha completa. Resumen del capítulo: palabras, lemas, vocabulario frecuente, verbos por binyán, raíces, hápax del Tanaj y repeticiones que marcan la estructura literaria (por ejemplo, «וַיְהִי עֶרֶב וַיְהִי בֹקֶר» seis veces en Bereshit 1). En los libros poéticos, cada versículo se divide por el acento atnaj para ver el paralelismo.
 
-**Biblioteca: 300 registros.** Las 22 letras (sonido tradicional y moderno, valor, forma final, palabras frecuentes), 13 vocales y 9 signos masoréticos comprobados en el texto (la nun invertida se indica como ausente en la edición digital), 12 expresiones bíblicas y litúrgicas diferenciadas, 9 comparaciones de significado con frecuencias reales, 7 temas del texto masorético, 6 de crítica textual con su grado de certeza, 9 de poesía (incluido el análisis del Salmo 1), 8 etapas de la historia del hebreo, 5 lenguas semíticas y el arameo bíblico (4.948 palabras), 12 medidas con equivalencias aproximadas, los meses y los números.
+
 
 **El Moreh** analiza versículos palabra por palabra, estudia capítulos completos, muestra paradigmas distinguiendo formas documentadas y generadas, presenta variantes con su testimonio, analiza salmos y explica diferencias de significado con datos de uso.
 
@@ -415,7 +415,7 @@ El Moreh y la avispa interactúan como un equipo.
 
 **Administración** (`#versiculo-admin`): calendario mensual de publicación, programación de fechas, creación y edición de entradas con validación (referencia y palabra hebrea presente en el versículo), vista previa de la notificación, exportación de `versiculo.json` y estadísticas del servidor.
 
-## 28. Moreh conectado a toda la app, Audio libro 0,3×/0,5×, arameo bíblico y Besorá (versión 0.19)
+## 28.
 
 **Auditoría del Moreh.** 603 preguntas generadas desde el contenido real (biblioteca, parashiot, Besorá, tefilot, fiestas, diccionario, verbos, versículos). Antes: 67 fallas (9 «no encontré», 58 respuestas sobre otro tema; Besorá 34 de 35). Causa: una cadena fija de reglas en la que ganaba la primera coincidencia, aunque hubiera un contenido más pertinente. Después: 15 casos, todos ambigüedades reales de transliteración; 0 «no encontré».
 
@@ -425,7 +425,7 @@ El Moreh y la avispa interactúan como un equipo.
 
 **Audio libro.** Velocidades 0,3×, 0,5×, 0,75×, 1×, 1,25× y 1,5×, reales: medidas con una grabación (0,5× avanza 2,00 s en 4 s; 0,3×, 1,49 s en 5 s); tono conservado; sin reinicio al cambiar; la voz del dispositivo recibe la velocidad real y retoma en el mismo versículo; preferencia recordada.
 
-**PEALIM.** Los 1.534 verbos hebreos con formas en el Tanaj ya estaban (100 %). Se agregaron 186 verbos del arameo bíblico en sección aparte (`#pealim-arameo`), con los nombres arameos de sus raíces (Peal, Pael, Afel…). Total: 1.720. Las fichas hebreas enlazan al laboratorio y al Moreh. No hay verbos del hebreo moderno (sin fuente con licencia).
+**PEALIM.** Los 1.534 verbos hebreos con formas en el Tanaj ya estaban (100 %).  Las fichas hebreas enlazan al laboratorio y al Moreh. No hay verbos del hebreo moderno (sin fuente con licencia).
 
 **Besorá.** Corregido el error que mostraba nombres de íconos en inglés («user», «scroll», «cal», «tree», «help»); nueva sección «Leer la Besorá» (evangelios y Hechos); botón «Estudiar con el Moreh» en cada tema. Auditoría de idioma en 75 pantallas: sin inglés en la interfaz (salvo el nombre propio «Open Scriptures»).
 
@@ -461,10 +461,16 @@ Biblioteca de literatura judía antigua (`#sefarim`, en el menú). Ocho libros c
 
 **Textos.** 1 y 2 Macabeos, Ben Sirá, Tobías, Judit y Baruc: texto completo en español de la Santa Biblia libre para el mundo (dominio público; corpus BibleNLP/ebible), 3.560 versículos; 49 versículos que esa edición no incluye se marcan como ausentes. Ben Sirá: manuscritos hebreos A–F de la Guenizá, Masada, 2Q18 y 11QPsa en la transcripción de F. M. Rey y E. D. Reymond (2024, CC BY-SA 4.0), con testimonio en 46 de 51 capítulos; los corchetes marcan reconstrucción editorial. 1 Enoc y Jubileos: texto completo pendiente (no hay traducción española de dominio público verificada); se muestran sus fragmentos originales.
 
-**Qumrán.** 31 manuscritos (1.730 líneas) de Qumran-Digital (Academia de Ciencias de Gotinga, CC BY-SA 4.0): 1 Enoc en arameo (4Q201–212), Jubileos en hebreo (4Q216–224, 1Q17–18, 2Q19–20, 3Q5, 11Q12), Tobit en arameo y hebreo (4Q196–200) y Ben Sirá (2Q18). Palabras hebreas enlazadas al analizador y al diccionario. No se reproducen imágenes de manuscritos (condiciones de uso de la Autoridad de Antigüedades de Israel); se indica dónde consultarlas.
+Palabras hebreas enlazadas al analizador y al diccionario. No se reproducen imágenes de manuscritos (condiciones de uso de la Autoridad de Antigüedades de Israel); se indica dónde consultarlas.
 
 **Herramientas.** Lector (capítulos, tamaño de letra y modo nocturno de la app, favoritos, notas, historial, continuar leyendo, copiar y compartir); 19 paralelos con la Biblia clasificados (cita explícita, reescritura, alusión, semejanza temática), cada uno con ambos textos; clasificación canónica explicada; buscador en fichas, textos, manuscritos hebreos de Ben Sirá y fragmentos de Qumrán.
 
 **El Moreh** consulta la biblioteca a través del índice único (8 fichas, 19 paralelos y 117 capítulos). Evaluación: 74 de 74, incluidas las consultas sobre Jubileos y el calendario, y sobre los Vigilantes y Génesis 6.
 
-**Actualización 0.21.1:** por decisión de la dirección, se retiraron de Sefarim Jitzonim el Libro de Enoc (1 Enoc) y el Libro de los Jubileos, con sus fichas, sus fragmentos de Qumrán y sus paralelos. La biblioteca queda con seis libros: 1 y 2 Macabeos, Ben Sirá, Tobías, Judit y Baruc; 13 paralelos con la Biblia; 6 manuscritos de Qumrán (Tobit y Ben Sirá).
+**Actualización 0.21.1:** por decisión de la dirección, se retiraron de Sefarim Jitzonim el Libro de Enoc (1 Enoc) y el Libro de los Jubileos, con sus fichas, sus fragmentos de Qumrán y sus paralelos. La biblioteca queda con seis libros: 1 y 2 Macabeos, Ben Sirá, Tobías, Judit y Baruc; 13 paralelos con la Biblia; manuscritos de Qumrán de Tobit y Ben Sirá.
+
+## 32. Sin arameo y «emunah» en lugar de «fe» (versión 0.22)
+
+**Arameo.** Se retiraron de la app todas las menciones, explicaciones, ejemplos y contenidos de estudio en ese idioma: el registro correspondiente de la biblioteca, las expresiones y menciones de Besorá, una entrada de los nombres divinos, 678 palabras exclusivas de los pasajes no hebreos del Tanaj en el diccionario, 186 verbos de PEALIM, los manuscritos correspondientes de Tobit en Sefarim Jitzonim y el análisis gramatical de esas palabras (analizador, flexión, análisis palabra por palabra). El texto bíblico original (Westminster Leningrad Codex) se conserva completo e íntegro; esos pasajes se muestran sin análisis gramatical. Las traducciones bíblicas españolas no se modificaron (pueden mencionar a personas o el idioma, como en Bereshit 25:20 o 2 Reyes 18:26).
+
+**Emunah.** La palabra «fe» en sentido religioso se presenta como «emunah» (אֱמוּנָה) en todos los contenidos de Beit Hatzirah y, al mostrarse, en las traducciones bíblicas y de Sefarim Jitzonim (sin alterar sus archivos), en las respuestas del Moreh, en su historial y en las respuestas guardadas. Se excluyen «dar fe», «buena fe» y «mala fe», y el nombre de la letra «Fe» (פ) en el curso. Buscar «emunah» encuentra esos versículos; escribir «fe» en el diccionario español-hebreo lleva a la ficha «emunah».

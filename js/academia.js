@@ -52,7 +52,7 @@
     await base(); const MO = await B.getJSON('morph/' + b + '.json'); const d = await B.getBookV(b); const nv = (d.c[c - 1] || []).length;
     const e2h = {}; Object.entries(H2E).forEach(([hk, es]) => { if (hk.startsWith(b + ' ')) e2h[es] = hk.split(' ')[1]; });
     const verses = [];
-    for (let v = 1; v <= nv; v++) { const hk = e2h[c + ':' + v] || c + ':' + v; verses.push({ v, hk, words: MO[hk] || [], es: B.es(d.c[c - 1][v - 1][0] || ''), heT: (d.c[c - 1][v - 1][1] || '') }); }
+    for (let v = 1; v <= nv; v++) { const hk = e2h[c + ':' + v] || c + ':' + v; verses.push({ v, hk, words: (MO[hk] || []).filter(w => !(w[2] || '').startsWith('A')), es: B.es(d.c[c - 1][v - 1][0] || ''), heT: (d.c[c - 1][v - 1][1] || '') }); }
     return { b, c, verses };
   }
   function chapterStats(C) {
@@ -75,7 +75,7 @@
     const par = (await B.getJSON('parashiot.json')).find(x => x.lec.b === b && +x.lec.s.split(':')[0] <= c && c <= +x.lec.e.split(':')[0]);
     const verseHTML = V => {
       let cola = ''; if (poet && /\u0591/.test(V.heT)) { const ws = V.heT.split(' '); const i = ws.findIndex(w => /\u0591/.test(w)); cola = '<div class="il-cola"><p class="he" lang="he" dir="rtl">' + esc(ws.slice(0, i + 1).join(' ').replace(/[\u0591-\u05AF]/g, '')) + '</p><p class="he" lang="he" dir="rtl">' + esc(ws.slice(i + 1).join(' ').replace(/[\u0591-\u05AF]/g, '')) + '</p></div>'; }
-      return '<div class="il-v" id="v' + V.v + '"><div class="il-n">' + V.v + '</div>' + cola + '<div class="il-ws" dir="rtl">' + V.words.map((w, i) => { const k = lemNum(w[1]); const L = LX[k]; const f = w[0].replace(/\//g, ''); return '<button class="il-w" data-act="il-word" data-v="' + V.v + '" data-i="' + i + '"><span class="he" lang="he">' + esc(f) + '</span><small>' + esc(tr(f)) + '</small><em>' + esc(L ? (L[3] || L[4] || '').split(/[,;]/)[0] : '') + '</em></button>'; }).join('') + '</div><p class="il-es">' + esc(V.es) + '</p></div>';
+      return '<div class="il-v" id="v' + V.v + '"><div class="il-n">' + V.v + '</div>' + cola + (V.words.length ? '' : '<p class="muted">Sin análisis palabra por palabra en este pasaje.</p>') + '<div class="il-ws" dir="rtl">' + V.words.map((w, i) => { const k = lemNum(w[1]); const L = LX[k]; const f = w[0].replace(/\//g, ''); return '<button class="il-w" data-act="il-word" data-v="' + V.v + '" data-i="' + i + '"><span class="he" lang="he">' + esc(f) + '</span><small>' + esc(tr(f)) + '</small><em>' + esc(L ? (L[3] || L[4] || '').split(/[,;]/)[0] : '') + '</em></button>'; }).join('') + '</div><p class="il-es">' + esc(V.es) + '</p></div>';
     };
     B.view().innerHTML = B.top('Análisis de ' + esc(B.bookName(b)) + ' ' + c, { back: 'leer-' + b + '-' + c }) + '<div class="wrap il">' +
       '<section class="il-sum"><h3 class="h-sec">Vocabulario y estructura</h3><p>' + C.verses.length + ' versículos, ' + S.words.toLocaleString('es') + ' palabras, ' + Object.keys(S.lem).length + ' lemas distintos' + (par ? ', parashá <a href="#parasha-' + par.n + '">' + esc(par.tr) + '</a>' : '') + '.</p>' +

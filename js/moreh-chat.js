@@ -210,7 +210,7 @@
       say: r.directa + ' ' + (r.sencillo || ''), short: r.sencillo || r.directa, deep: r.id, refsAll: r.refs, words, ctx: { rec: r.id, word: words[0] || CH.ctx.word }, follow: [['Profundiza más', 'profundiza más'], ['Muéstrame las referencias', 'muéstrame las referencias'], ['Hazme preguntas', 'hazme preguntas']] };
   }
   async function aEsHe(w) {
-    const E = EXT.biblioteca && (await EXT.biblioteca.data()).eshe || {}; const n = norm(w); const cur = E[n] || E[n.replace(/s$/, '')];
+    const E = EXT.biblioteca && (await EXT.biblioteca.data()).eshe || {}; const n = norm(w); const cur = E[n] || E[n.replace(/s$/, '')] || (n === 'fe' ? E.emunah : null);
     const auto = Object.keys(D.LX).filter(k => D.LX[k][3] && norm(D.LX[k][3]).split(/[ ,;()]+/).includes(n) && !(cur || []).some(x => x[0] === k)).sort((a, b) => D.LX[b][5] - D.LX[a][5]).slice(0, 5);
     if (!cur && !auto.length) return null;
     return { expr: 'entusiasmado', title: '«' + w + '» en hebreo', blocks: [blk('ling', (cur ? '<p>En hebreo bíblico hay ' + (cur.length > 1 ? 'varios equivalentes, según el contexto' : 'un equivalente principal') + ':</p><ul>' + cur.map(([k, m]) => '<li><a href="#dic-' + k + '"><b class="he" lang="he">' + esc(D.LX[k][0]) + '</b></a> (' + esc(pron(k)) + ') — ' + esc(m) + '</li>').join('') + '</ul>' : '') + (auto.length ? '<p>' + (cur ? 'Otras palabras' : 'Palabras') + ' con ese significado: ' + auto.map(k => '<a href="#dic-' + k + '"><span class="he" lang="he">' + esc(D.LX[k][0]) + '</span> «' + esc(D.LX[k][3]) + '»</a>').join(', ') + '.</p>' : ''))],
@@ -320,7 +320,7 @@
 
   function vGuardadas() {
     const F = B.Store.get('moreh:fav', []) || [];
-    B.view().innerHTML = B.top('Respuestas guardadas', { back: 'moreh' }) + '<div class="wrap mc-saved">' + (F.length ? F.map((x, i) => '<article class="mc-msg m"><div class="mc-b">' + (x.q ? '<p class="mc-q">' + esc(x.q) + '</p>' : '') + x.html.replace(/<div class="mc-tools">[\s\S]*?<\/div>/, '') + '<div class="mc-tools"><button class="mc-tool" data-act="mc-unfav" data-i="' + i + '">Quitar</button></div></div></article>').join('') : '<div class="empty"><p>Todavía no guardaste respuestas. En la conversación, toca «☆ Guardar» debajo de una respuesta.</p></div>') + '</div>';
+    B.view().innerHTML = B.top('Respuestas guardadas', { back: 'moreh' }) + '<div class="wrap mc-saved">' + (F.length ? F.map((x, i) => '<article class="mc-msg m"><div class="mc-b">' + (x.q ? '<p class="mc-q">' + esc(x.q) + '</p>' : '') + fixTxt('<i></i>' + x.html.replace(/<div class="mc-tools">[\s\S]*?<\/div>/, '')).slice(7) + '<div class="mc-tools"><button class="mc-tool" data-act="mc-unfav" data-i="' + i + '">Quitar</button></div></div></article>').join('') : '<div class="empty"><p>Todavía no guardaste respuestas. En la conversación, toca «☆ Guardar» debajo de una respuesta.</p></div>') + '</div>';
   }
 
   /* ---------- Preguntas para comprobar lo aprendido ---------- */
@@ -455,6 +455,7 @@
 
   /* ---------- Vista de la conversación ---------- */
   const CH = { ctx: {}, last: null, quiz: null, lastWrong: null, from: '' };
+  const fixTxt = h => (h || '').replace(/>([^<]*)</g, (m, t) => '>' + (B && B.emunah ? B.emunah(t) : t) + '<');
   const hist = () => B.Store.get('moreh:chat', []) || [];
   const saveHist = h => B.Store.set('moreh:chat', h.slice(-40));
   function ctxFrom(h) {
@@ -485,7 +486,7 @@
     if (a.startsWith('gem:')) return '<button class="chip" data-act="mc-ask" data-q="¿cuál es la gematría de ' + esc(a.slice(4)) + '?">' + esc(l) + '</button>';
     return '<button class="chip" data-act="mc-ask" data-q="' + esc(a.replace(/^ask:/, '')) + '">' + esc(l) + '</button>';
   }
-  const bubble = (who, html) => '<div class="mc-msg ' + who + '">' + (who === 'm' ? M().avatar(36, '', 'sonriente', false) : '') + '<div class="mc-b">' + html + '</div></div>';
+  const bubble = (who, html) => '<div class="mc-msg ' + who + '">' + (who === 'm' ? M().avatar(36, '', 'sonriente', false) : '') + '<div class="mc-b">' + (who === 'm' ? fixTxt('<i></i>' + html).slice(7) : html) + '</div></div>';
   async function vChat() {
     await data(); const prev = CH.from; CH.ctx = Object.assign({}, ctxFrom(prev)); const c = M().ctxOf(prev); const sug = M().CTX[c].q;
     const H = hist();

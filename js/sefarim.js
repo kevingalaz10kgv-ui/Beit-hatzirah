@@ -17,7 +17,7 @@
   async function qum() { if (!QUM) { try { QUM = await B.getJSON('sefarim/qumran.json'); } catch (e) { QUM = false; } } return QUM; }
   const book = id => S.libros.find(b => b.id === id);
   const SHORT = { '1MA': '1 Macabeos', '2MA': '2 Macabeos', SIR: 'Ben Sirá', TOB: 'Tobías', JDT: 'Judit', BAR: 'Baruc' };
-  const QBOOK = { TOB: ['tobit', 'tobit-he'], SIR: ['sira'] };
+  const QBOOK = { TOB: ['tobit-he'], SIR: ['sira'] };
   const ST = () => Object.assign({ pos: {}, fav: [], notas: {}, hist: [] }, B.Store.get('sefarim', {}) || {});
   const SAVE = s => B.Store.set('sefarim', s);
   const estado = b => b.texto === 'pendiente' ? ['pend', 'Texto completo pendiente · fragmentos de Qumrán'] : /parcial/.test(b.texto) ? ['part', 'Español completo · hebreo parcial'] : ['ok', 'Texto completo en español'];
@@ -34,7 +34,7 @@
       '<div class="field">' + B.ic('search') + '<input id="sf-q" type="search" placeholder="Buscar en la biblioteca: palabras, personajes, lugares, temas o manuscritos" aria-label="Buscar en Sefarim Jitzonim" autocomplete="off"></div><div id="sf-res"></div>' +
       (last ? '<a class="sf-continue" href="#sefer-leer-' + last.id + '-' + last.c + '"><small>Continuar leyendo</small><b>' + esc(SHORT[last.id]) + ' ' + last.c + '</b></a>' : '') +
       S.cats.map(([k, t, h]) => { const bs = S.libros.filter(b => b.cat === k); return '<div class="group-title"><h3>' + esc(t) + ' · <span class="he" lang="he">' + h + '</span></h3></div><div class="sf-books">' + bs.map(b => { const e = estado(b); return '<a class="sf-book" href="#sefer-' + b.id + '"><span class="he sf-bhe" lang="he">' + esc(b.he) + '</span><b>' + esc(b.es) + '</b><small>' + esc(b.tipo) + '</small><em class="sf-st ' + e[0] + '">' + esc(e[1]) + '</em></a>'; }).join('') + '</div>'; }).join('') +
-      '<div class="group-title"><h3>Herramientas · <span class="he" lang="he">כֵּלִים</span></h3></div><div class="sf-tools"><a class="pl-tool" href="#sefarim-qumran"><b>Manuscritos de Qumrán</b><small>' + 6 + ' manuscritos en hebreo y arameo</small></a><a class="pl-tool" href="#sefarim-comparar"><b>Comparar con la Biblia</b><small>' + S.cmp.length + ' paralelos con la Torá, el Tanaj y la Brit Hadashá</small></a><a class="pl-tool" href="#sefarim-canon"><b>Clasificación canónica</b><small>Cómo reconoce cada tradición estos libros</small></a><a class="pl-tool" href="#sefarim-guardados"><b>Mis marcadores y notas</b><small>Favoritos, notas e historial</small></a></div>' +
+      '<div class="group-title"><h3>Herramientas · <span class="he" lang="he">כֵּלִים</span></h3></div><div class="sf-tools"><a class="pl-tool" href="#sefarim-qumran"><b>Manuscritos de Qumrán</b><small>Manuscritos hebreos de Tobit y Ben Sirá</small></a><a class="pl-tool" href="#sefarim-comparar"><b>Comparar con la Biblia</b><small>' + S.cmp.length + ' paralelos con la Torá, el Tanaj y la Brit Hadashá</small></a><a class="pl-tool" href="#sefarim-canon"><b>Clasificación canónica</b><small>Cómo reconoce cada tradición estos libros</small></a><a class="pl-tool" href="#sefarim-guardados"><b>Mis marcadores y notas</b><small>Favoritos, notas e historial</small></a></div>' +
       '<p class="sf-note">Estado de la biblioteca: 6 libros con texto completo en español; Ben Sirá también con sus manuscritos hebreos; Tobit y Ben Sirá con fragmentos de Qumrán.</p></div>';
   }
 
@@ -87,8 +87,8 @@
   }
   async function vMs(ms) {
     await data(); const Q = await qum(); const m = Q && Q[ms]; if (!m) return B.go('sefarim-qumran');
-    B.view().innerHTML = B.top(esc(ms), { back: 'sefarim-qumran' }) + '<div class="wrap sf"><p style="margin-top:12px"><b>' + esc(m.libro) + '</b> · ' + esc(m.idioma) + '. <span class="sf-rec">[ ]</span> = reconstrucción de los editores; letras con un pequeño círculo o punto = lectura dudosa; ○ = letra ilegible.' + (m.idioma === 'hebreo' ? ' Toca una palabra para buscarla en el diccionario y el analizador.' : ' Texto arameo: el diccionario de la app es de hebreo bíblico.') + '</p>' +
-      m.frg.map(([n, lines]) => '<section class="sf-frg"><h4>' + esc(n.replace('frg.', 'fragmento')) + '</h4>' + lines.map(([l, t]) => '<p class="he" lang="' + (m.idioma === 'hebreo' ? 'he' : 'arc') + '" dir="rtl"><span class="sf-vl" dir="ltr">' + esc(l) + '</span> ' + (m.idioma === 'hebreo' ? heLinked(t) : heMarks(t)) + '</p>').join('') + '</section>').join('') + '<p class="sf-src">Qumran-Digital (Gotinga), CC BY-SA 4.0.</p></div>';
+    B.view().innerHTML = B.top(esc(ms), { back: 'sefarim-qumran' }) + '<div class="wrap sf"><p style="margin-top:12px"><b>' + esc(m.libro) + '</b> · ' + esc(m.idioma) + '. <span class="sf-rec">[ ]</span> = reconstrucción de los editores; letras con un pequeño círculo o punto = lectura dudosa; ○ = letra ilegible.' + ' Toca una palabra para buscarla en el diccionario y el analizador.' + '</p>' +
+      m.frg.map(([n, lines]) => '<section class="sf-frg"><h4>' + esc(n.replace('frg.', 'fragmento')) + '</h4>' + lines.map(([l, t]) => '<p class="he" lang="he" dir="rtl"><span class="sf-vl" dir="ltr">' + esc(l) + '</span> ' + heLinked(t) + '</p>').join('') + '</section>').join('') + '<p class="sf-src">Qumran-Digital (Gotinga), CC BY-SA 4.0.</p></div>';
   }
 
   /* ---------- Comparaciones, canon y guardados ---------- */

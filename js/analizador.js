@@ -18,7 +18,6 @@
 
   /* ---------- Decodificador de la morfología (códigos del Open Scriptures Hebrew Bible) ---------- */
   const STEM = { q: 'Qal', N: 'Nifal', p: 'Piel', P: 'Pual', h: 'Hifil', H: 'Hofal', t: 'Hitpael', o: 'Polel', O: 'Polal', r: 'Hitpolel', m: 'Poel', M: 'Poal', k: 'Palel', K: 'Pulal', Q: 'Qal pasivo', l: 'Pilpel', L: 'Polpal', f: 'Hitpalpel', D: 'Nitpael', j: 'Pealal', i: 'Pilel', u: 'Hotpaal', c: 'Tifil', v: 'Hishtafel', w: 'Nitpalel', y: 'Nitpoel', z: 'Hitpoel' };
-  const ASTEM = { q: 'Peal', Q: 'Peil', u: 'Hitpeel', p: 'Pael', P: 'Itpaal', M: 'Hitpaal', a: 'Afel', h: 'Hafel', s: 'Safel', e: 'Shafel', H: 'Hofal', i: 'Itpeel', t: 'Hishtafel', v: 'Ishtafel', w: 'Hitafel', o: 'Polel', z: 'Itpoel', r: 'Hitpolel', f: 'Hitpalpel', b: 'Hefal', c: 'Tifel', m: 'Poel', l: 'Palpel', L: 'Itpalpel', O: 'Itpolel', G: 'Itafal' };
   const VTYPE = { p: ['qatal', 'perfecto: acción vista como completa'], q: ['veqatal', 'perfecto consecutivo: suele continuar una secuencia futura, habitual o de mandato'], i: ['yiqtol', 'imperfecto: acción incompleta, futura, habitual o modal'], w: ['vayiqtol', 'imperfecto consecutivo: forma típica de la narración del pasado'], h: ['cohortativo', 'deseo o exhortación en primera persona'], j: ['yusivo', 'deseo o mandato en tercera persona'], v: ['imperativo', 'mandato'], r: ['participio activo', 'acción en curso o característica del sujeto'], s: ['participio pasivo', 'resultado o estado'], a: ['infinitivo absoluto', 'refuerza la acción o funciona como mandato'], c: ['infinitivo constructo', 'funciona como sustantivo verbal; a menudo con preposición'] };
   const PERS = { '1cs': 'yo', '2ms': 'tú (masculino)', '2fs': 'tú (femenino)', '3ms': 'él', '3fs': 'ella', '1cp': 'nosotros', '2mp': 'vosotros', '2fp': 'vosotras', '3mp': 'ellos', '3fp': 'ellas', '3cp': 'ellos/ellas', '2cp': 'vosotros/vosotras', '1cs ': 'yo' };
   const OBJ = { '1cs': 'a mí / me', '2ms': 'a ti (m.) / te', '2fs': 'a ti (f.) / te', '3ms': 'a él / lo', '3fs': 'a ella / la', '1cp': 'a nosotros / nos', '2mp': 'a vosotros / os', '2fp': 'a vosotras / os', '3mp': 'a ellos / los', '3fp': 'a ellas / las' };
@@ -26,10 +25,10 @@
   const GEN = { m: 'masculino', f: 'femenino', c: 'común', b: 'ambos géneros' }, NUM = { s: 'singular', p: 'plural', d: 'dual' }, ST = { a: 'absoluto', c: 'constructo', d: 'determinado' };
   const PART = { a: 'partícula afirmativa', d: 'artículo «el, la»', e: 'partícula exhortativa', i: 'partícula interrogativa', j: 'interjección', m: 'partícula demostrativa', n: 'negación', o: 'marcador del complemento directo (אֵת)', r: 'partícula relativa' };
   function decode(code) {
-    if (!code) return []; const aram = code[0] === 'A'; const segs = code.slice(1).split('/'); let prevVerb = false;
+    if (!code || code[0] === 'A') return []; const aram = code[0] === 'A'; const segs = code.slice(1).split('/'); let prevVerb = false;
     return segs.map(sg => {
       const t = sg[0], r = sg.slice(1); const o = { raw: sg };
-      if (t === 'V') { const st = (aram ? ASTEM : STEM)[r[0]] || r[0]; const ty = VTYPE[r[1]] || [r[1], '']; o.kind = 'verbo'; o.binyan = st; o.forma = ty[0]; o.formaInfo = ty[1];
+      if (t === 'V') { const st = STEM[r[0]] || r[0]; const ty = VTYPE[r[1]] || [r[1], '']; o.kind = 'verbo'; o.binyan = st; o.forma = ty[0]; o.formaInfo = ty[1];
         if ('rs'.includes(r[1])) { o.gen = GEN[r[2]]; o.num = NUM[r[3]]; o.estado = ST[r[4]]; o.txt = 'Verbo ' + st + ', ' + ty[0] + ', ' + [o.gen, o.num].filter(Boolean).join(' '); }
         else if ('ac'.includes(r[1])) o.txt = 'Verbo ' + st + ', ' + ty[0];
         else { const pgn = r.slice(2, 5); o.persona = PERS[pgn] || pgn; o.txt = 'Verbo ' + st + ', ' + ty[0] + ', ' + (pgn[0] ? pgn[0] + '.ª persona ' : '') + [GEN[pgn[1]], NUM[pgn[2]]].filter(Boolean).join(' '); }
@@ -54,7 +53,7 @@
     const hasN = /[\u05B0-\u05C7]/.test(f);
     let keys = hasN && shard[f] ? [f] : Object.keys(shard).filter(k => cons(k) === c);
     keys = keys.sort((a, b) => shard[b].reduce((s, x) => s + x[2], 0) - shard[a].reduce((s, x) => s + x[2], 0)).slice(0, 6);
-    return { q: input, forms: keys.map(k => ({ form: k, an: shard[k].slice(0, 4).map(([lem, code, n, ref, raw]) => ({ lem, lemma: lemNum(lem), code, n, ref, raw, segs: decode(code) })) })) };
+    return { q: input, forms: keys.map(k => ({ form: k, an: shard[k].filter(x => !(x[1] || '').startsWith('A')).slice(0, 4).map(([lem, code, n, ref, raw]) => ({ lem, lemma: lemNum(lem), code, n, ref, raw, segs: decode(code) })) })) };
   }
   EXT.analizar = analyze; EXT.decodeMorph = decode;
   function anHTML(R) {

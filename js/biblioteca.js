@@ -93,7 +93,7 @@
   }
   function esSearch(q) {
     const out = document.getElementById('esres'); if (!out) return; const n = norm(q); if (n.length < 2) { out.innerHTML = ''; return; }
-    const cur = BIB.eshe[n] || BIB.eshe[n.replace(/s$/, '')];
+    const cur = BIB.eshe[n] || BIB.eshe[n.replace(/s$/, '')] || (n === 'fe' ? BIB.eshe.emunah : null);
     const auto = Object.keys(LX).filter(k => LX[k][3] && norm(LX[k][3]).split(/[ ,;()]+/).includes(n) && !(cur || []).some(x => x[0] === k)).sort((a, b) => LX[b][5] - LX[a][5]).slice(0, 12);
     out.innerHTML = (cur ? '<h3 class="h-sec" style="margin-top:14px">Equivalentes según el contexto</h3><div class="rows">' + cur.map(([k, m]) => '<a class="row" href="#dic-' + k + '"><span class="t"><b>' + esc(m) + '</b><span>' + esc(EXT.translit ? EXT.translit(LX[k][0]) : '') + ' · ' + LX[k][5] + ' veces</span></span><span class="he" lang="he">' + esc(LX[k][0]) + '</span></a>').join('') + '</div>' : '') +
       (auto.length ? '<h3 class="h-sec" style="margin-top:14px">' + (cur ? 'Otras palabras' : 'Palabras hebreas') + ' con «' + esc(q) + '» en su significado</h3><div class="rows">' + auto.map(word).join('') + '</div>' : '') +

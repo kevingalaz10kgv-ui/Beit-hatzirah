@@ -60,9 +60,7 @@
     ['t', 'Hitpa’el', 'הִתְפַּעֵל', 'הִתְפַּעֵל', 'Reflexivo o recíproco («se santificó»), y a veces una acción repetida. Ejemplos: הִתְפַּלֵּל «oró», הִתְהַלֵּךְ «anduvo».', 'En el hebreo moderno también expresa cambios de estado y a veces pasivo. En la Biblia la forma הִשְׁתַּחֲוָה «se postró» tiene un patrón propio (Hishtafel).']
   ];
   const BINNAME = Object.fromEntries(BIN.map(b => [b[0], b[1]]));
-  const ASTEM = { q: 'Peal', Q: 'Peil', u: 'Hitpeel', p: 'Pael', P: 'Itpaal', M: 'Hitpaal', a: 'Afel', h: 'Hafel', s: 'Safel', e: 'Shafel', H: 'Hofal', i: 'Itpeel', t: 'Hishtafel', v: 'Ishtafel', w: 'Hitafel', o: 'Polel', z: 'Itpoel', r: 'Hitpolel', f: 'Hitpalpel', b: 'Hefal', c: 'Tifel', m: 'Poel', l: 'Palpel', L: 'Itpalpel', O: 'Itpolel', G: 'Itafal' };
-  let ARC = false;
-  const binName = k => ARC ? (ASTEM[k] || k) + ' (arameo)' : BINNAME[k] || (B.STEM[k] || k);
+  const binName = k => BINNAME[k] || (B.STEM[k] || k);
   const TENSES = [['p', 'Pasado (perfecto, qatal)'], ['w', 'Pasado narrativo (vayiqtol: «y dijo»)'], ['i', 'Futuro / imperfecto (yiqtol)'], ['q', 'Perfecto con vav (veqatal: «y dirá»)'], ['v', 'Imperativo'], ['h', 'Cohortativo («que yo…»)'], ['j', 'Yusivo («que él…»)'], ['c', 'Infinitivo constructo'], ['a', 'Infinitivo absoluto'], ['r', 'Participio activo (presente)'], ['s', 'Participio pasivo']];
   const PERSONS = ['3ms', '3fs', '2ms', '2fs', '1cs', '3mp', '3fp', '3cp', '2mp', '2fp', '1cp'];
   const PARTS = ['msa', 'fsa', 'mpa', 'fpa', 'msc', 'fsc', 'mpc', 'fpc'];
@@ -77,19 +75,14 @@
 
   /* ---------- Pantalla principal y buscador ---------- */
   let Q = '';
-  async function vArameo() {
-    await indice(); const L = IDX.filter(v => v.arc).sort((a, b) => b.n - a.n);
-    B.view().innerHTML = B.top('Verbos del arameo bíblico', { back: 'pealim' }) + '<div class="wrap pl"><p style="margin-top:14px">' + L.length + ' verbos de las secciones en arameo del Tanaj (Daniel 2:4–7:28, Esdras 4:8–6:18 y 7:12-26, Jeremías 10:11), con sus formas atestiguadas. Se muestran aparte para no confundirlos con el hebreo.</p><div class="rows">' + L.map(rowHTML).join('') + '</div></div>';
-  }
   async function vPealim(parts) {
-    if (parts && parts[1] === 'arameo') return vArameo();
     if (parts && parts[1]) return vVerbo(parts[1]);
     await indice(); const s = st();
     const due = Object.entries(B.Store.get('learn', {}).srs || {}).filter(([k, r]) => k.startsWith('vf-') && r.err > 0);
     const errVerbs = [...new Set(due.map(([k]) => k.split('-')[1]))];
     const list = (ids, empty) => ids.length ? '<div class="rows">' + ids.map(id => BYID[id]).filter(Boolean).map(rowHTML).join('') + '</div>' : '<p class="muted" style="font-size:.9rem">' + empty + '</p>';
     B.view().innerHTML = B.top('PEALIM', { back: 'menu' }) + '<div class="wrap">' +
-      '<div class="pl-tools"><a class="pl-tool" href="#pealim-arameo"><b>Arameo bíblico</b><small>186 verbos de Daniel y Esdras, aparte del hebreo</small></a><a class="pl-tool" href="#analizador"><b>Analizador de formas</b><small>Escribe una forma del texto y descubre su raíz, binyán y persona</small></a><a class="pl-tool" href="#laboratorio"><b>Laboratorio de conjugación</b><small>Formas documentadas y paradigma regular</small></a><a class="pl-tool" href="#comparar-verbos"><b>Comparar verbos</b><small>Raíces, binyanim y usos lado a lado</small></a><a class="pl-tool" href="#clase-binyanim"><b>Clase: los siete binyanim</b><small>Estudiemos juntos con el Moreh</small></a></div>' +
+      '<div class="pl-tools"><a class="pl-tool" href="#analizador"><b>Analizador de formas</b><small>Escribe una forma del texto y descubre su raíz, binyán y persona</small></a><a class="pl-tool" href="#laboratorio"><b>Laboratorio de conjugación</b><small>Formas documentadas y paradigma regular</small></a><a class="pl-tool" href="#comparar-verbos"><b>Comparar verbos</b><small>Raíces, binyanim y usos lado a lado</small></a><a class="pl-tool" href="#clase-binyanim"><b>Clase: los siete binyanim</b><small>Estudiemos juntos con el Moreh</small></a></div>' +
       '<div class="lx-hero"><img class="sec-logo" src="' + B.LOGO + '" alt=""><p class="he" lang="he" style="font-size:2.4rem">פְּעָלִים</p><h2>Buscador y analizador de verbos hebreos</h2><p class="muted" style="margin:0">' + IDX.length + ' verbos del Tanaj con todas sus formas atestiguadas</p></div>' +
       '<div class="field">' + B.ic('search') + '<input type="search" id="pq" data-act="pq" placeholder="Hebreo, transliteración, español o raíz" value="' + esc(Q) + '" aria-label="Buscar verbo" autocomplete="off"></div>' +
       '<div id="presults"></div>' +
@@ -131,7 +124,7 @@
     await indice(); const v = BYID[id]; if (!v) return B.go('pealim');
     B.view().innerHTML = B.top(esc(v.tr), { back: 'pealim' }) + '<div class="loading">Cargando las conjugaciones…</div>';
     const d = await para(id); const s = st(); const fav = s.fav.includes(id), learned = s.learned.includes(id);
-    ARC = !!v.arc; const stems = v.st.split('');
+    const stems = v.st.split('');
     const counts = {}; Object.entries(d.f).forEach(([k, c]) => counts[k[0]] = (counts[k[0]] || 0) + c.reduce((a, x) => a + x[1], 0));
     const LX = await B.getJSON('lexico.json');
     const related = Object.entries(LX).filter(([k, L]) => k !== id && unfinal(L[0]) === v._r).slice(0, 12);
@@ -142,7 +135,6 @@
       '<p class="pl-es">' + (v.es ? esc(v.es) : esc(v.en || '') + ' <span class="muted">(léxico de Strong, en inglés; significado en español pendiente)</span>') + '</p>' +
       '<div class="pl-root"><span>Raíz (shóresh)</span>' + v.r.split('־').map(l => '<b class="he" lang="he">' + esc(l) + '</b>').join('') + '</div>' +
       '<p class="muted" style="margin:6px 0 0">Aparece ' + v.n + ' veces en el Tanaj · Binyanim: ' + stems.map(binName).join(', ') + '</p>' +
-      (v.arc ? '<div class="notice" style="margin-top:10px">Verbo del <b>arameo bíblico</b> (Daniel, Esdras, Jeremías 10:11). Sus raíces se llaman Peal, Pael, Afel, Hafel, Hitpeel… y no son los binyanim hebreos, aunque se les parecen. <a href="#bib-s-arameo">Más sobre el arameo bíblico</a></div>' : '') +
       (v.arc ? '' : EXT.verbClass ? (c => c.length ? '<div class="pl-class"><span>Clase del verbo</span>' + c.map(x => '<b title="' + esc(x[1]) + '">' + esc(x[0]) + '</b>').join('') + '<p>' + c.map(x => esc(x[1])).join(' ') + ' <a href="#bib-g-verbos-debiles">Más sobre los verbos débiles</a></p></div>' : '<div class="pl-class"><span>Clase del verbo</span><b>Regular (fuerte)</b></div>')(EXT.verbClass(v.r)) : '') +
       '<div class="btns" style="justify-content:center"><button class="btn" data-act="pl-say" data-h="' + esc(v.he) + '">🔊 Escuchar</button><button class="btn solid" data-act="pl-practice" data-id="' + id + '">🎮 Practicar conjugaciones</button><button class="btn" data-act="pl-learned" data-id="' + id + '">' + (learned ? '✓ Aprendido' : 'Marcar como aprendido') + '</button>' + (!v.arc ? '<a class="btn" href="#laboratorio-' + encodeURIComponent(v.r.replace(/[^\u05D0-\u05EA]/g, '')) + '">Laboratorio: formas documentadas y generadas</a><button class="btn" data-act="bb-ask" data-q="Explícame el verbo ' + esc(v.he) + '">Preguntar al Moreh</button>' : '') + '</div></div>' +
       '<div class="pl-tabs" role="tablist">' + stems.map((sk, i) => '<button role="tab" data-act="pl-tab" data-s="' + sk + '" aria-selected="' + !i + '">' + esc(binName(sk)) + ' <small>' + (counts[sk] || 0) + '</small></button>').join('') + '</div>' +

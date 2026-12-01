@@ -2,7 +2,7 @@
    Aplicación principal (JavaScript sin dependencias). */
 (function () {
   'use strict';
-  const VERSION = '0.21.1';
+  const VERSION = '0.22.0';
   const EMBED = window.__BH_EMBED || null;
   const LOGO = (EMBED && EMBED.logo) || 'img/logo.webp';
   const LOGO_SM = (EMBED && (EMBED.logoSm || EMBED.logo)) || 'img/logo-sm.webp';
@@ -114,8 +114,11 @@
     .map(([a, b]) => [new RegExp('(^|[^' + L + '])' + a + '(?=[^' + L + ']|$)', 'gu'), b]);
   /* Español: ortografía (RV1909) y nombres hebreos. Las adaptaciones se marcan con fichas
      para no volver a reemplazar dentro de un nombre ya adaptado. */
+  // «fe» (concepto religioso) se presenta como «emunah»; se excluyen «dar fe», «buena fe» y «mala fe»
+  const FE_RX = /(^|[^A-Za-zÀ-ÿ])([Ff])e(?=$|[^A-Za-zÀ-ÿ])/g, FE_NO = /(dar|doy|da|dio|dan|buena|mala)\s$/i;
+  function emunah(t) { return (t || '').replace(FE_RX, (m, pre, F, off, all) => FE_NO.test(all.slice(Math.max(0, off - 6), off + pre.length)) ? m : pre + (F === 'F' ? 'Emunah' : 'emunah')); }
   function es(s, html) {
-    let t = s || '';
+    let t = emunah(s || '');
     if (prefs.orto && prefs.ver === 'rv') ORTO.forEach(([re, b]) => { t = t.replace(re, '$1' + b); });
     const marks = [];
     const tok = (orig, b) => { marks.push([orig, b]); return '\uE000' + (marks.length - 1) + '\uE001'; };
@@ -297,7 +300,7 @@
     if (!m) return '';
     const p = m[0], r = m.slice(1);
     if (p === 'V') {
-      if (lang === 'A') return 'verbo (arameo)';
+      if (lang === 'A') return '';
       const st = STEM[r[0]] || r[0], ty = r[1]; let t = 'verbo ' + st + ', ' + (VTYPE[ty] || ty);
       if (ty === 'r' || ty === 's') t += ', ' + [GEN[r[2]], NUM[r[3]], STATE[r[4]]].filter(Boolean).join(' ');
       else if (r.length >= 5) t += ', ' + pgn(r.slice(2));
@@ -476,7 +479,7 @@
       '<a class="icon-btn" href="#menu" aria-label="Menú">' + ic('menu') + '</a></div></header>' +
       '<div class="wrap home">' +
       '<section class="hero2"><img src="' + LOGO + '" alt="Logotipo de Beit Hatzirah" width="150" height="157"><p class="he" lang="he">בית הצרעה</p><h2>BEIT HATZIRAH</h2>' +
-      '<p class="tagline">Una plataforma de estudio de las Escrituras, aprendizaje del hebreo bíblico y conocimiento de las raíces de nuestra fe.</p>' +
+      '<p class="tagline">Una plataforma de estudio de las Escrituras, aprendizaje del hebreo bíblico y conocimiento de las raíces de nuestra emunah.</p>' +
       '<a class="credits-mini" href="#acerca"><span>Pertenece a Ha’roeh Eliyah ben Eleazar</span><span>Desarrollado por Moreh Gabriel ben Eliyah</span></a></section>' +
       (cont.length ? '<section class="cont-row">' + cont.join('') + '</section>' : '') + '<div id="home-vdd"></div>' +
       (EXT.moreh && EXT.moreh.presenter ? (!EXT.moreh.presSeen('v014') ? EXT.moreh.presenter({ title: 'Nuevo: los Compañeros de Beit Hatzirah', text: 'El Moreh y su compañera te acompañan en la aplicación. Tócalos para ver cómo interactúan; tócalos dos veces seguidas para una sorpresa.', cta: ['Conversar con el Moreh', 'moreh'], close: 'v014' }) : (w ? EXT.moreh.presenter({ title: 'Parashá de la semana: ' + w.list.map(p => p.tr).join('–'), text: '«' + w.list.map(p => p.sig).join(' / ') + '». Estudiémosla juntos, paso a paso.', cta: ['Estudiemos juntos', 'estudiemos-' + w.list[0].n] }) : '')) : '') +
@@ -834,14 +837,14 @@
     view().innerHTML = top('Acerca de Beit Hatzirah', { back: 'menu' }) + '<div class="wrap study about">' +
       '<img class="about-logo" src="' + LOGO + '" alt="Logotipo oficial de Beit Hatzirah">' +
       '<div class="about-name"><h2>BEIT HATZIRAH</h2><p class="he" lang="he">בית הצרעה</p></div>' +
-      '<p class="about-tagline">Una plataforma de estudio de las Escrituras, aprendizaje del hebreo bíblico y conocimiento de las raíces de nuestra fe.</p>' +
+      '<p class="about-tagline">Una plataforma de estudio de las Escrituras, aprendizaje del hebreo bíblico y conocimiento de las raíces de nuestra emunah.</p>' +
       '<div class="about-credits"><div><span>Dirección espiritual y pertenencia</span><b>Beit Hatzirah pertenece a Ha’roeh Eliyah ben Eleazar.</b></div><div><span>Desarrollo y creación del proyecto</span><b>Proyecto desarrollado íntegramente por Moreh Gabriel ben Eliyah.</b></div></div>' +
       '<div class="about-text">' +
       '<h3>Quiénes somos</h3><p>Beit Hatzirah es el Centro de Investigación Torática de la Kehilat Shivateinu Bayit, dirigido por el Ha’Roeh Eliyah ben Eleazar.</p>' +
       '<h3>Misión</h3><p>Nuestra misión es traer a la existencia el Reino en nuestras vidas, poniendo en ejecución y práctica toda la base torática. No buscamos que la Toráh sea solamente conocimiento, lectura o teoría, sino que se convierta en una realidad vivida: una forma de caminar, actuar, pensar y manifestar los principios del Reino en nuestra vida cotidiana.</p>' +
       '<h3>Visión</h3><p>Beit Hatzirah busca profundizar en la medida espiritual y en el nivel de obediencia, entrega y compromiso que alcanzaron hombres de las Escrituras como Yahoshua y Shimshon, comprendiendo sus caminos, sus acciones y las enseñanzas que podemos extraer de sus vidas.</p>' +
       '<p>Todo este proceso debe desarrollarse bajo un principio fundamental: la honra al liderazgo establecido. Reconocemos la importancia del orden, la autoridad espiritual, la instrucción y la honra hacia quienes han sido puestos para guiar y enseñar a la comunidad.</p>' +
-      '<h3>Propósito educativo</h3><p>Este centro existe para investigar, estudiar, comprender y llevar a la práctica los fundamentos de la Toráh, procurando que cada enseñanza produzca una transformación real en nuestras vidas y en nuestra comunidad. Por eso Beit Hatzirah reúne en un solo lugar las Escrituras en hebreo y español, el diccionario y las raíces del hebreo bíblico, una escuela interactiva de hebreo, las parashiot, las tefilot, el audio de las Escrituras y herramientas para compartir la fe con fundamento.</p>' +
+      '<h3>Propósito educativo</h3><p>Este centro existe para investigar, estudiar, comprender y llevar a la práctica los fundamentos de la Toráh, procurando que cada enseñanza produzca una transformación real en nuestras vidas y en nuestra comunidad. Por eso Beit Hatzirah reúne en un solo lugar las Escrituras en hebreo y español, el diccionario y las raíces del hebreo bíblico, una escuela interactiva de hebreo, las parashiot, las tefilot, el audio de las Escrituras y herramientas para compartir la emunah con fundamento.</p>' +
       '<p class="about-quote">La Toráh no es solamente para ser estudiada; es para ser vivida y puesta en ejecución.</p>' +
       '<div class="about-sign"><b>Moreh Gabriel ben Eliyah</b><span>Proyecto y dirección de contenido — Beit Hatzirah</span></div>' +
       '</div></div>';
@@ -1097,7 +1100,7 @@
     }).catch(() => { });
   }
   if (/[?&]test\b/.test(location.search)) window.__bh = { es, getBookV, prefs };
-  if (EXT.init) EXT.init({ esc, ic, top, sheet, closeSheet, toast, Store, go, view, getJSON, getBook, getBookV, weekInfo, parseCV, bookName, fmtRange, refRoute, refLabel, decodeSeg, STEM, VTYPE, PRON, heb, hebPlain, norm, BOOKS, BY, es, LOGO, LOGO_SM, setSearch: q => { searchQ = q; go('buscar'); }, verShort: () => VERS[prefs.ver].short });
+  if (EXT.init) EXT.init({ emunah, esc, ic, top, sheet, closeSheet, toast, Store, go, view, getJSON, getBook, getBookV, weekInfo, parseCV, bookName, fmtRange, refRoute, refLabel, decodeSeg, STEM, VTYPE, PRON, heb, hebPlain, norm, BOOKS, BY, es, LOGO, LOGO_SM, setSearch: q => { searchQ = q; go('buscar'); }, verShort: () => VERS[prefs.ver].short });
   window.addEventListener('hashchange', route);
   route();
 })();

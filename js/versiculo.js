@@ -10,7 +10,7 @@
   EXT.init = api => { if (prevInit) prevInit(api); B = api; setTimeout(syncSW, 1500); setTimeout(inAppReminder, 3000); };
   const esc = s => B.esc(s); const V = () => window.BH_VDD;
   const DEF = { on: true, hora: '09:00', hora2: '', modo: 'versiculo', temas: [], bienvenida: false };
-  const P = () => Object.assign({}, DEF, B.Store.get('vdd', {}) || {});
+  const P = () => { const p = Object.assign({}, DEF, B.Store.get('vdd', {}) || {}); p.temas = (p.temas || []).map(t => t === 'Fe y confianza' ? 'Emunah y confianza' : t); return p; };
   const setP = o => { B.Store.set('vdd', Object.assign(P(), o)); syncSW(); };
   const DIARIO = () => B.Store.get('vdd:diario', {}) || {};
   let DATA = null;
