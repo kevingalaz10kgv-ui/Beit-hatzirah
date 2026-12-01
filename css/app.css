@@ -1254,3 +1254,95 @@ h2{font-family:var(--serif)}
 td.sf-yes{color:#2f7d5b;font-weight:600}td.sf-no{color:var(--muted)}
 .sf-nrow{padding:10px 0;border-bottom:1px solid var(--line)}.sf-nrow p{margin:4px 0}
 @media (min-width:700px){.sf-books{grid-template-columns:repeat(2,1fr)}.sf-tools{grid-template-columns:repeat(4,1fr)}}
+/* =====================================================================
+   EL MOREH Y SU AVISPA, MÁS VIVOS (0.23)
+   Expresiones combinadas desde los rasgos de la ilustración original, gestos de cabeza,
+   brazo y cuerpo, antenas y patas de la avispa, celebraciones y modos de animación.
+   ===================================================================== */
+.mx{transition:opacity .28s ease}
+.mo-team{isolation:isolate}
+/* nuevas expresiones */
+[data-expr="alegria"] .x-b-raised,
+[data-expr="sonrisaAmplia"] .x-b-raised,[data-expr="sonrisaAmplia"] .x-e-half,
+[data-expr="risa"] .x-b-raised,[data-expr="carcajada"] .x-b-raised,
+[data-expr="guino"] .x-e-wink,[data-expr="guino"] .x-b-raised,
+[data-expr="asombro"] .x-b-raised,[data-expr="asombro"] .x-m-o,[data-expr="asombro"] .x-e-upright,
+[data-expr="cejas"] .x-b-raised,
+[data-expr="curiosidad"] .x-b-raised,[data-expr="curiosidad"] .x-e-right,
+[data-expr="concentracion"] .x-b-furrow,[data-expr="concentracion"] .x-e-down,[data-expr="concentracion"] .x-m-serious,
+[data-expr="preocupacion"] .x-b-concern,[data-expr="preocupacion"] .x-m-serious,
+[data-expr="tristeza"] .x-b-concern,[data-expr="tristeza"] .x-e-down,[data-expr="tristeza"] .x-m-neutral,
+[data-expr="admiracion"] .x-b-raised,[data-expr="admiracion"] .x-m-o,[data-expr="admiracion"] .x-e-upright,
+[data-expr="orgullo"] .x-b-raised,
+[data-expr="satisfaccion"] .x-e-half,
+[data-expr="sereno"] .x-e-half,[data-expr="sereno"] .x-m-closed{opacity:1}
+/* risa: ojos cerrados y boca que se abre y cierra */
+.mo-fig[data-expr="risa"] .x-e-blink,.mo-fig[data-expr="carcajada"] .x-e-blink,.mo-av[data-expr="risa"] .x-e-blink,.mo-av[data-expr="carcajada"] .x-e-blink{animation:none!important;opacity:1}
+[data-expr="risa"] .x-m-talk3,[data-expr="carcajada"] .x-m-talk3{animation:mlaughA .46s steps(1) infinite}
+[data-expr="carcajada"] .x-m-talk3{animation-duration:.36s}
+@keyframes mlaughA{0%{opacity:1}50%{opacity:0}}
+@keyframes mlaughB{0%{opacity:0}50%{opacity:1}}
+/* nuevos gestos */
+.p-laugh .mo-headg{animation:mlaughhead .42s ease-in-out 6}
+.p-laugh .mo-flip{animation:mlean 2.6s ease-in-out}
+.p-bigLaugh .mo-headg{animation:mlaughhead .34s ease-in-out 9}
+.p-bigLaugh .mo-flip{animation:mbiglean 3s ease-in-out}
+.p-shake .mo-headg{animation:mshake 1.1s ease-in-out}
+.p-curious .mo-headg{animation:mcurious 1.8s ease-in-out both}
+.p-raise .mo-arm{animation:mraise 2.6s ease-in-out both}
+.p-invite .mo-arm{animation:minvite 1.3s ease-in-out 2}
+.p-invite .mo-headg{animation:mnod 1.3s ease-in-out}
+.p-proud .mo-flip{animation:mproud 2.4s ease-in-out}
+.p-proud .mo-headg{animation:mnod 1.2s ease-in-out .5s}
+.p-jumps .mo-flip{animation:mhop .62s ease-in-out 3}
+.p-jumps .mo-arm{animation:mraise 2s ease-in-out both}
+.p-sad .mo-headg{animation:msad 1.8s ease-in-out both}
+.p-serene .mo-body{animation:mbreath 7s ease-in-out infinite}
+.p-talkto .mo-headg{animation:mtalkto 2.4s ease-in-out both}
+.p-talkto .mo-arm{animation:mexplain 2.4s ease-in-out}
+.p-wonder .mo-headg{animation:mwonder 2s ease-in-out both}
+@keyframes mlaughhead{50%{transform:rotate(-2.4deg) translateY(-1px)}}
+@keyframes mlean{30%,70%{transform:rotate(-2deg) translateY(-1%)}}
+@keyframes mbiglean{18%{transform:rotate(-3.5deg) translateY(-2.2%)}38%{transform:rotate(-1deg)}58%{transform:rotate(-3deg) translateY(-1.6%)}82%{transform:rotate(-.6deg)}}
+@keyframes mshake{18%{transform:rotate(-3deg)}38%{transform:rotate(3deg)}58%{transform:rotate(-2.4deg)}78%{transform:rotate(1.4deg)}}
+@keyframes mcurious{35%,100%{transform:rotate(6deg)}}
+@keyframes mraise{25%,100%{transform:rotate(-9deg)}40%{transform:rotate(-7deg)}55%{transform:rotate(-10deg)}70%{transform:rotate(-7.5deg)}}
+@keyframes minvite{0%,100%{transform:none}50%{transform:rotate(5deg)}}
+@keyframes mproud{40%,70%{transform:scale(1.025) translateY(-1%)}}
+@keyframes msad{40%,100%{transform:rotate(2.6deg) translateY(3px)}}
+@keyframes mtalkto{30%,100%{transform:rotate(3.5deg)}}
+@keyframes mwonder{30%,100%{transform:rotate(-2deg) translateY(-1px)}}
+/* la avispa: antenas, patas, ojos y piruetas */
+.wsp-ant{transform-box:fill-box;transform-origin:0% 100%;animation:want 3.4s ease-in-out infinite}
+.wsp-ant.a2{animation-duration:2.8s;animation-delay:-1.2s}
+.mo-wasp[data-ws="curious"] .wsp-ant,.mo-wasp[data-ws="attn"] .wsp-ant{animation:wantq .9s ease-in-out infinite}
+.mo-wasp[data-ws="happy"] .wsp-ant,.mo-wasp[data-ws="excited"] .wsp-ant,.mo-wasp[data-ws="play"] .wsp-ant{animation:wantq .5s ease-in-out infinite}
+.mo-wasp[data-ws="surprised"] .wsp-ant{animation:none;transform:rotate(-14deg)}
+.mo-wasp[data-ws="thinking"] .wsp-ant{animation:want 6s ease-in-out infinite}
+@keyframes want{0%,100%{transform:rotate(0)}40%{transform:rotate(-6deg)}70%{transform:rotate(3deg)}}
+@keyframes wantq{50%{transform:rotate(-11deg)}}
+.wsp-leg{transform-box:fill-box;transform-origin:0% 0%}
+.mo-wasp[data-ws="fly"] .wsp-leg,.mo-wasp[data-ws="hover"] .wsp-leg{animation:wleg .5s ease-in-out infinite alternate}
+.mo-wasp[data-ws="rest"] .wsp-leg.wsp-arm{animation:wleg 4s ease-in-out infinite alternate}
+@keyframes wleg{to{transform:rotate(9deg)}}
+.mo-wasp[data-ws="happy"] .wsp-eye{transform-box:fill-box;transform-origin:center;transform:scaleY(.72)}
+.mo-wasp[data-ws="play"] .mo-wbody{animation:wloop 1.1s ease-in-out}
+@keyframes wloop{0%{transform:none}50%{transform:rotate(180deg) scale(.9) translateY(-22%)}100%{transform:rotate(360deg)}}
+.mo-wasp.behind{z-index:-1;filter:brightness(.85)}
+/* destellos de celebración, discretos */
+.mo-spark{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.mo-spark i{position:absolute;left:50%;top:38%;width:6px;height:6px;border-radius:50%;background:var(--dorado);box-shadow:0 0 6px var(--dorado);opacity:0;animation:mspark 1.5s ease-out forwards}
+.mo-spark i:nth-child(3n){width:4px;height:4px;background:#F2D492}
+@keyframes mspark{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1)}}
+/* reacciones del avatar */
+.mo-av.r-ok .mo-avc{animation:mavhop .5s ease-in-out 2}
+.mo-av.r-err .mo-avc{animation:mavnod 1.1s ease-in-out}
+.mo-av.r-wink .mo-avc{animation:mavtilt 1.4s ease-in-out}
+@keyframes mavhop{40%{transform:translateY(-14%)}}
+@keyframes mavnod{30%{transform:rotate(4deg) translateY(4%)}65%{transform:rotate(-2deg)}}
+@keyframes mavtilt{30%,70%{transform:rotate(7deg)}}
+/* modo de animaciones reducidas: solo expresiones y gestos suaves de la cabeza */
+.mo-reduced .mo-flip,.mo-reduced .mo-arm,.mo-reduced .mo-wbody,.mo-reduced .mo-spark i,.mo-reduced .mo-av .mo-avc{animation:none!important}
+@media (prefers-reduced-motion:reduce){.wsp-ant,.wsp-leg,.mo-spark i,.mo-av .mo-avc,.mo-wbody{animation:none!important}}
+.mo-still .wsp-ant,.mo-still .wsp-leg,.mo-still .mo-spark i,.mo-still .mo-av .mo-avc{animation:none!important}
+.mo-rest-card .mo-cfig .mo-fig{--mh:110px}

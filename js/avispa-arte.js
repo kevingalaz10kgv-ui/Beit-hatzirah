@@ -56,7 +56,7 @@
       '<g stroke="#D9A93A" stroke-width=".6" opacity=".5">' + Array.from({ length: 12 }, (_, k) => '<path d="M' + (82 + k * 2.3) + ' ' + (52 - (k % 3) * 0.8) + ' l-.8 -3.2"/>').join('') + '</g>';
     // cabeza
     s += '<g class="wsp-head">';
-    s += '<path d="' + P.antenna1 + '" fill="none" stroke="' + (mono ? 'currentColor' : '#1A1510') + '" stroke-width="2" stroke-linecap="round"/><path d="' + P.antenna2 + '" fill="none" stroke="' + (mono ? 'currentColor' : '#1A1510') + '" stroke-width="2" stroke-linecap="round"/>';
+    s += '<path class="wsp-ant a1" d="' + P.antenna1 + '" fill="none" stroke="' + (mono ? 'currentColor' : '#1A1510') + '" stroke-width="2" stroke-linecap="round"/><path class="wsp-ant a2" d="' + P.antenna2 + '" fill="none" stroke="' + (mono ? 'currentColor' : '#1A1510') + '" stroke-width="2" stroke-linecap="round"/>';
     s += '<path d="' + P.head + '" fill="' + metal + '"' + mOp + ' stroke="' + line + '" stroke-width="1.2"/>';
     if (!mono) s += '<path d="M106 50 C110 42 121 40 127 45 C129 47 130 49 131 52 C123 47 114 46 106 50 Z" fill="' + dark + '"/>';
     s += '<circle cx="142" cy="21" r="2.4" fill="' + (mono ? 'currentColor' : '#C6A15B') + '"/><circle cx="150" cy="31" r="2.4" fill="' + (mono ? 'currentColor' : '#C6A15B') + '"/>';

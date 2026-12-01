@@ -132,7 +132,7 @@
     G.results.push([q.kind, ok]); logAnswer(q, ok); if (ok) gain(5);
     const fb = document.getElementById('ah-fb'); if (fb) fb.innerHTML = '<div class="ah-fb ' + (ok ? 'ok' : 'bad') + '"><b>' + (ok ? '¡Correcto!' : 'No es correcto.') + '</b> ' + esc(extra || '') + '<p>' + esc(q.exp || '') + '</p>' + (q.link ? '<a href="#' + q.link + '">Ver en Beit Hatzirah</a>' : '') + '</div><div class="btns"><button class="btn solid" data-act="ah-next">' + (G.timed || G.i < G.n ? 'Siguiente' : 'Ver resultado') + '</button></div>';
     if (G.timed) setTimeout(() => { if (G && G.answered) nextQ(); }, ok ? 500 : 1400);
-    const st = document.querySelector('.ah-guide'); if (st && EXT.moreh) EXT.moreh.expr(st, ok ? 'celebracion' : 'comprensivo');
+    const st = document.querySelector('.ah-guide'); if (st && EXT.moreh) { if (EXT.moreh.react) EXT.moreh.react(st, ok ? 'ok' : 'error'); else EXT.moreh.expr(st, ok ? 'celebracion' : 'comprensivo'); }
   }
   function finish() {
     const s = ST(); const ok = G.results.filter(r => r[1]).length, n = G.results.length; const j = s.juegos[G.id] = s.juegos[G.id] || { plays: 0, best: 0, ok: 0, n: 0, lvl: 1 }; j.plays++; j.ok += ok; j.n += n; j.best = Math.max(j.best, G.score); j.lvl = G.lvl;
@@ -248,7 +248,7 @@
   let REC = null;
   Object.assign(EXT.act, {
     'ah-pick': el => { const i = +el.dataset.i; const ok = i === G.q.ok; document.querySelectorAll('.ah-opt').forEach((b, j) => { b.disabled = true; if (j === G.q.ok) b.classList.add('ok'); else if (j === i) b.classList.add('bad'); }); feedback(ok); },
-    'ah-next': () => nextQ(), 'ah-again': () => startGame(G.id, { gens: G.gens, n: G.n, title: G.title, back: G.back, timed: G.timed, exam: G.exam, lvl: G.exam ? G.lvl : undefined }),
+    'ah-next': () => nextQ(), 'ah-again': () => { const g = document.querySelector('.ah-guide'); if (g && EXT.moreh && EXT.moreh.react) EXT.moreh.react(g, 'retry'); return startGame(G.id, { gens: G.gens, n: G.n, title: G.title, back: G.back, timed: G.timed, exam: G.exam, lvl: G.exam ? G.lvl : undefined }); },
     'ah-say': () => sayHe(G.q.say), 'ah-say-w': el => sayHe(el.dataset.h, el.dataset.r ? +el.dataset.r : .85),
     'ah-tile': el => { if (G.answered) return; G.sel.push(+el.dataset.i); const keep = document.getElementById('ah-fb').innerHTML; render(); },
     'ah-undo': () => { if (G.answered) return; G.sel.pop(); render(); },
