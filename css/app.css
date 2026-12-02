@@ -1373,3 +1373,32 @@ td.sf-yes{color:#2f7d5b;font-weight:600}td.sf-no{color:var(--muted)}
 .arq-tools{grid-template-columns:repeat(2,1fr)}
 @media (min-width:700px){.arq-tools{grid-template-columns:repeat(4,1fr)}}
 @media print{.bm-cert{border:2px solid #C6A15B!important}}
+/* ===== Parashá semanal, calendario, Tehilim, Mishkán, genealogías, enciclopedia y recorridos (0.25) ===== */
+.ps-al{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ps-chk{width:36px;height:36px;border-radius:50%;border:2px solid var(--dorado);background:transparent;color:var(--accent);font-weight:700}.ps-chk.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+td.ps-diff{color:var(--accent);font-weight:600}
+.ps-banner{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--dorado);box-shadow:0 8px 24px rgba(0,0,0,.18);color:var(--text);text-decoration:none}
+.lj-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}.lj-h{text-align:center;font-size:.75rem;color:var(--muted);font-weight:700}
+.lj-d{display:flex;flex-direction:column;align-items:center;min-height:62px;padding:4px 2px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;overflow:hidden}.lj-d.empty{border:0;background:transparent}
+.lj-d b{font-size:.95rem}.lj-d .he{font-size:.78rem;color:var(--accent)}.lj-d em{font-style:normal;font-size:.6rem;color:var(--accent);font-weight:700}.lj-d i{font-style:normal;font-size:.56rem;line-height:1.1;color:var(--muted);text-align:center;max-height:2.3em;overflow:hidden}.lj-d u{text-decoration:none;color:var(--accent);font-size:.6rem}
+.lj-d.today{outline:2px solid var(--accent)}.lj-d.fest{background:color-mix(in srgb,var(--dorado) 20%,var(--surface))}.lj-d.rj{border-color:var(--dorado)}.lj-d.sat b{color:var(--accent)}
+.om-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.om-grid span{display:grid;place-items:center;min-height:34px;border-radius:8px;background:var(--surface);font-size:.8rem}.om-grid .on{background:var(--accent);color:var(--bg)}.om-grid .cur{outline:2px solid var(--dorado)}
+.teh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin:6px 0 10px}.teh-grid a{display:grid;place-items:center;min-height:42px;border-radius:10px;background:var(--surface);text-decoration:none;color:var(--text)}
+.teh-v{padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}.teh-v sup{color:var(--accent);font-weight:700}.teh-v .he{font-size:calc(1.35rem * var(--scale,1));line-height:1.9;margin:0}.teh-v p{margin:2px 0}
+.orar{position:fixed;inset:0;z-index:80;background:#0f0e0c;color:#F6F1E7;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.orar-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#C6A15B;font-size:.85rem}.orar-top .icon-btn{color:#C6A15B}
+.orar-body{flex:1;overflow:auto;padding:24px 22px;display:flex;flex-direction:column;justify-content:center}.orar-body .he{font-size:calc(2rem * var(--os,1));line-height:2;text-align:center;margin:0 0 18px;color:#F6F1E7}.orar-es{font-family:var(--serif);font-size:calc(1.1rem * var(--os,1));line-height:1.7;text-align:center;color:#d9cfbb}
+.orar-bar{display:flex;gap:8px;justify-content:center;padding:12px;flex-wrap:wrap}.orar-bar .btn{color:#F6F1E7;border-color:#6E5220}.orar-bar .btn.solid{background:#C6A15B;color:#111}
+.mi-ctrl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.mi-ctrl .btn{min-width:44px}
+.mi-wrap svg{width:100%;height:auto;background:color-mix(in srgb,var(--dorado) 6%,var(--surface));border-radius:var(--r-lg)}
+.mi-atrio{fill:color-mix(in srgb,var(--dorado) 10%,transparent);stroke:var(--accent);stroke-width:.4}.mi-puerta{fill:#7a5c9e;opacity:.7;cursor:pointer}.mi-tienda{fill:color-mix(in srgb,var(--dorado) 25%,transparent);stroke:var(--accent);stroke-width:.3}
+.mi-santo{fill:color-mix(in srgb,var(--dorado) 45%,transparent);cursor:pointer}.mi-parojet{fill:#4a3a7a;cursor:pointer}.mi-oro{fill:#C6A15B;stroke:#6E5220;stroke-width:.15;cursor:pointer}.mi-obj{fill:#9c6b3a;stroke:#5a3a1a;stroke-width:.2;cursor:pointer}
+#mi-svg .sel{stroke:#B5562D;stroke-width:.6}.mi-lbl{font-size:1.7px;fill:var(--muted);text-anchor:middle}
+.ge-scroll{overflow:auto;padding:6px 0;border-radius:var(--r-lg);background:var(--surface)}.ge-tree,.ge-tree ul{list-style:none;margin:0;padding-left:18px}.ge-tree{padding:10px}
+.ge-tree li{position:relative;padding:3px 0 3px 12px;border-left:1px solid color-mix(in srgb,var(--dorado) 60%,transparent)}.ge-tree li::before{content:"";position:absolute;left:0;top:1.1em;width:10px;border-top:1px solid color-mix(in srgb,var(--dorado) 60%,transparent)}
+.ge-n a{text-decoration:none;color:var(--text)}.ge-n .he{color:var(--accent)}.ge-sp{display:block;font-size:.78em;color:var(--muted);margin-left:4px}.ge-tree summary{font-size:.78em;color:var(--muted);cursor:pointer;margin:2px 0}
+.ge-tribus{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ge-tribus a{display:grid;text-align:center;padding:10px 6px;border-radius:12px;background:var(--surface);text-decoration:none;color:var(--text)}.ge-tribus .he{font-size:1.15rem;color:var(--accent)}.ge-tribus small{color:var(--muted);font-size:.7rem}
+.ge-line{line-height:1.9}.ge-cmp{display:grid;gap:8px}@media (min-width:700px){.ge-cmp{grid-template-columns:1fr 1fr}.ge-tribus{grid-template-columns:repeat(6,1fr)}}
+.rc-wrap svg{width:100%;height:auto;border-radius:var(--r-lg)}.map-coast{fill:none;stroke:#5b7fa3;stroke-width:1.4}.rc-route{fill:none;stroke:#B5562D;stroke-width:2.2;stroke-dasharray:6 4}
+.map-pt.unc circle{fill:var(--surface);stroke:var(--accent);stroke-width:2}.map-pt.sel circle{fill:#B5562D}
+.rc-prog{display:flex;gap:4px;margin:10px 0}.rc-prog a{flex:1;height:8px;border-radius:4px;background:var(--line)}.rc-prog a.done{background:color-mix(in srgb,var(--accent) 55%,transparent)}.rc-prog a.cur{background:var(--accent)}

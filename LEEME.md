@@ -516,3 +516,21 @@ Errores corregidos:
 **Arqueología e historia** (`#arqueologia`, `data/arqueologia.json`). 17 hallazgos con fecha del hallazgo y datación del objeto separadas, institución, ubicación, relación con las Escrituras clasificada (evidencia directa, contexto compatible, indirecta, identificación debatida, relación temática) y debates; 8 manuscritos; 14 personajes clasificados por tipo de fuente; sitios y períodos de la biblioteca; cronología y mapa; buscador. Sin imágenes todavía: solo se incorporarán con procedencia y licencia verificadas. No se reproducen textos de idiomas excluidos.
 
 **Integración.** Cuaderno personal unificado (`#cuaderno`: estudios, notas, pasajes, palabras, clases, respuestas del Moreh, colecciones; búsqueda y exportación), búsqueda global con resultados de todos los módulos, enlaces entre módulos (versículo → Mikra → Laboratorio → Moreh → clase → cuaderno).
+
+## 36. Siete módulos: parashá, Mishkán, calendario, Tehilim, genealogías, enciclopedia y recorridos (versión 0.25)
+
+**Parashá semanal** (`#psem`, `js/tiempos.js`): parashá de la semana calculada con el calendario de lecturas (Hebcal, Israel y diáspora), semanas cercanas, calendario anual con diferencias entre Israel y la diáspora; estudio completo (`#psem-N`) con identificación, capítulos y versículos calculados, aliyot con progreso, haftará en costumbre ashkenazí y sefaradí, palabras hebreas clave calculadas del análisis morfológico, conexiones con la Brit Hadashá (OpenBible, como relación temática; lecturas mesiánicas de Besorá como interpretación), notas y preguntas, recordatorios dentro de la app.
+
+**Calendario hebreo** (`#luaj`): fecha hebrea con el calendario del sistema (ICU), año común o embolismal, próxima festividad y parashá; vista mensual con días hebreos, Rosh Jodesh, festividades, Januká, Purim, parashiot y fechas personales; los meses con sus nombres bíblicos; cuenta del Ómer con los dos métodos de inicio, fórmula hebrea generada, bendición tradicional y registro; horarios de Shabat con el algoritmo solar de la NOAA y criterios configurables.
+
+**Tehilim** (`#tehilim`): los 150 salmos con hebreo y español, grupos (Hallel, Shir Hamaalot), favoritos, continuar leyendo y modo de oración (`#orar-PSA-N`, también para las tefilot: `#orar-t-ID`).
+
+**Mishkán y Beit Hamikdash** (`#mishkan`, `js/mundo.js`, `data/mishkan.json`): 25 elementos con hebreo del texto, materiales, medidas en codos, función y referencias; plano interactivo a escala con acercar, alejar, desplazar y girar (2D; no hay modelo 3D); vestiduras; Primer y Segundo Templo; servicio y festividades. Las reconstrucciones se distinguen del texto.
+
+**Genealogías** (`#genealogias`, `data/genealogias.json`): 98 personas con su nombre hebreo del léxico, árboles desplegables, fichas con padres, cónyuges, hijos, hermanos, generación y línea de ascendencia, las doce tribus y cuatro comparaciones de genealogías paralelas (incluidas Mateo y Lucas, sin armonizar).
+
+**Enciclopedia** (`#enciclopedia`, `data/enciclopedia.json`): 56 entradas (animales, aves, plantas, alimentos, metales, vestimentas, objetos, instrumentos, medidas, símbolos) con palabra hebrea, identificación y debates, apariciones reales y concordancia.
+
+**Recorridos** (`#recorridos`, `data/recorridos.json`): 41 lugares con coordenadas aproximadas y grado de certeza, 6 rutas paso a paso (Avraham, éxodo, Yehoshúa, David, Eliyahu, primer viaje de Shaúl), distancias en línea recta, mapa y ejercicio de ordenar.
+
+**Integración**: el Moreh consulta todos estos datos (personas, elementos, lugares, rutas, Mishkán) y calcula distancias; Mikra muestra «En este versículo» (parashá, personas, lugares y elementos detectados en el texto hebreo); administración de contenidos (`#contenidos-admin`) con exportación, importación de versiones corregidas y registro de cambios. Sin imágenes todavía: solo se agregarán con procedencia y licencia.
