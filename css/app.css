@@ -1402,3 +1402,47 @@ td.ps-diff{color:var(--accent);font-weight:600}
 .rc-wrap svg{width:100%;height:auto;border-radius:var(--r-lg)}.map-coast{fill:none;stroke:#5b7fa3;stroke-width:1.4}.rc-route{fill:none;stroke:#B5562D;stroke-width:2.2;stroke-dasharray:6 4}
 .map-pt.unc circle{fill:var(--surface);stroke:var(--accent);stroke-width:2}.map-pt.sel circle{fill:#B5562D}
 .rc-prog{display:flex;gap:4px;margin:10px 0}.rc-prog a{flex:1;height:8px;border-radius:4px;background:var(--line)}.rc-prog a.done{background:color-mix(in srgb,var(--accent) 55%,transparent)}.rc-prog a.cur{background:var(--accent)}
+/* ===== Evaluación interactiva del Bet Midrash (0.25.1) ===== */
+.ex{max-width:760px}
+.ex-course{margin:12px 0 4px;color:var(--muted);font-size:.9rem}
+.ex-prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ex-prog span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--dorado));transition:width .25s ease}
+.ex-count{margin:6px 0 8px;font-size:.88rem;color:var(--muted)}.ex-count b{color:var(--text)}
+.ex-dots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ex-dots button{min-width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font:600 .85rem/1 var(--sans,inherit);cursor:pointer}
+.ex-dots button.done{background:color-mix(in srgb,var(--dorado) 30%,var(--surface));border-color:var(--dorado);color:var(--text)}
+.ex-dots button.cur{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent)}
+.ex-card{padding:16px;border-radius:var(--r-lg);background:var(--surface);border:1px solid color-mix(in srgb,var(--dorado) 35%,transparent)}
+.ex-type{margin:0 0 6px;font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--accent);text-transform:uppercase}
+.ex-q{font-family:var(--serif);font-size:1.18rem;line-height:1.45;margin:0 0 6px}.ex-q .he{font-size:1.5rem}
+.ex-hint{margin:0 0 12px;font-size:.85rem;color:var(--muted)}
+.ex-ops{display:grid;gap:10px}
+.ex-op{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:12px;width:100%;min-height:52px;padding:12px 14px;text-align:left;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;line-height:1.45;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.ex-op:hover{border-color:color-mix(in srgb,var(--dorado) 70%,var(--line))}
+.ex-op:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ex-mk{width:22px;height:22px;flex:none;border:2px solid color-mix(in srgb,var(--muted) 70%,transparent);background:var(--surface);display:grid;place-items:center;transition:all .15s}
+.ex-radio .ex-mk{border-radius:50%}.ex-check .ex-mk{border-radius:6px}
+.ex-l{font-weight:700;font-size:.82rem;color:var(--muted);min-width:1.1em}
+.ex-tx{font-size:1rem}.ex-tx.he{font-size:1.3rem;text-align:right}
+.ex-op.on{border-color:var(--accent);background:color-mix(in srgb,var(--dorado) 16%,var(--bg));box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 18%,transparent)}
+.ex-op.on .ex-mk{border-color:var(--accent);background:var(--accent)}
+.ex-radio.on .ex-mk::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--bg)}
+.ex-check.on .ex-mk::after{content:"✓";color:var(--bg);font-size:14px;font-weight:700;line-height:1}
+.ex-op.on .ex-l{color:var(--accent)}
+.ex-op.ok{border-color:#2f7d5b;background:color-mix(in srgb,#2f7d5b 12%,var(--bg))}.ex-op.ok .ex-mk{border-color:#2f7d5b}
+.ex-op.no{border-color:#B5562D;background:color-mix(in srgb,#B5562D 10%,var(--bg))}.ex-op.no .ex-mk{border-color:#B5562D;background:#B5562D}
+.ex-op:disabled{cursor:default}
+#ex-dev{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;line-height:1.5}
+.ex-nav{display:flex;justify-content:space-between;gap:10px;margin:16px 0 6px}.ex-nav .btn{flex:1;min-height:48px}
+.ex-foot{font-size:.8rem;color:var(--muted);text-align:center}
+.ex-warn{padding:12px 14px;border-radius:12px;border:1px solid #B5562D;background:color-mix(in srgb,#B5562D 10%,transparent);margin:8px 0}.ex-ok{padding:12px 14px;border-radius:12px;border:1px solid #2f7d5b;background:color-mix(in srgb,#2f7d5b 10%,transparent);margin:8px 0}
+.ex-rev{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px;counter-reset:q}
+.ex-rev li button{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.ex-rev li{counter-increment:q}.ex-rq{grid-column:1;font-weight:600;font-size:.92rem}.ex-rq::before{content:counter(q) ". ";color:var(--accent)}
+.ex-ra{grid-column:1;font-size:.88rem;color:var(--muted)}.ex-edit{grid-column:2;grid-row:1/3;align-self:center;font-size:.8rem;color:var(--accent);font-weight:600}
+.ex-rev li.miss button{border-color:#B5562D}.ex-miss{color:#B5562D;font-weight:700}
+.ex-score{margin:14px 0;padding:22px 16px;text-align:center;border-radius:var(--r-lg);background:var(--surface);border:2px solid var(--dorado)}.ex-score.pass{border-color:#2f7d5b}.ex-score.fail{border-color:#B5562D}
+.ex-pct{font-family:var(--serif);font-size:3rem;font-weight:700;margin:4px 0;color:var(--accent)}.ex-pts{margin:0;font-weight:600}.ex-state{margin:6px 0 10px;color:var(--muted)}
+.ex-sum{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ex-sum span{padding:4px 10px;border-radius:999px;background:var(--bg);font-size:.85rem}.ex-sum .g{color:#2f7d5b}.ex-sum .b{color:#B5562D}
+.ex-res{margin:10px 0;padding:12px 14px;border-radius:12px;background:var(--surface);border-left:4px solid var(--line)}.ex-res.g{border-left-color:#2f7d5b}.ex-res.b{border-left-color:#B5562D}.ex-res.dev{border-left-color:var(--dorado)}.ex-res p{margin:6px 0}.ex-exp{color:var(--muted);font-size:.9rem}
+@media (min-width:900px){.ex-ops{grid-template-columns:1fr 1fr}.ex-card{padding:22px 24px}.ex-q{font-size:1.3rem}}
+.ex-res .ex-rq::before{content:none}.ex-res .ex-rq{font-weight:600}
