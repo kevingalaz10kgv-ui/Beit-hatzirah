@@ -2,7 +2,7 @@
    Aplicación principal (JavaScript sin dependencias). */
 (function () {
   'use strict';
-  const VERSION = '0.23.0';
+  const VERSION = '0.23.1';
   const EMBED = window.__BH_EMBED || null;
   const LOGO = (EMBED && EMBED.logo) || 'img/logo.webp';
   const LOGO_SM = (EMBED && (EMBED.logoSm || EMBED.logo)) || 'img/logo-sm.webp';
@@ -321,7 +321,7 @@
     const [b, c, v] = id.split('-'); const d = await getBookV(b); const cell = d.c[c - 1][v - 1];
     const href = cell[2] && /^\d+:\d+/.test(cell[2]) ? cell[2].split('–')[0] : c + ':' + v;
     sheet('<h4>Palabras de ' + esc(refOfId(id)) + '</h4><div class="loading">Cargando el análisis…</div>');
-    let M, LX; try { [M, LX] = await Promise.all([getJSON('morph/' + b + '.json'), getJSON('lexico.json')]); } catch (e) { sheet('<h4>Análisis</h4><p>' + esc(e.message) + '</p>'); return; }
+    let M, LX; try { [M, LX] = await Promise.all([getJSON('morph/' + b + '.json'), getJSON('lexico.json')]); } catch (e) { sheet('<h4>Análisis</h4><p>' + esc(B_friendlyErr ? B_friendlyErr(e) : 'No se pudo cargar el análisis.') + '</p>'); return; }
     const words = M[href] || [];
     const rows = words.map(([text, lemma, morph], wi) => {
       const lang = morph[0]; const ms = morph.slice(1).split('/'); const ls = lemma.split('/'); const ts = text.split('/');
@@ -547,7 +547,7 @@
     const b = BY[code]; if (!b) return vNotFound();
     c = Math.min(Math.max(1, c), b.ch);
     view().innerHTML = top(esc(b.tr) + ' ' + c, { back: 'libro-' + code }) + '<div class="loading">Abriendo ' + esc(b.tr) + '…</div>';
-    let d; try { d = await getBookV(code); } catch (e) { view().innerHTML = top(esc(b.tr), { back: 'biblia' }) + '<div class="wrap empty"><p>' + esc(e.message) + '</p></div>'; return; }
+    let d; try { d = await getBookV(code); } catch (e) { view().innerHTML = top(esc(b.tr), { back: 'biblia' }) + '<div class="wrap empty"><p>' + esc(friendlyErr(e)) + '</p><button class="btn solid" data-act="retry-route">Reintentar</button></div>'; return; }
     const ch = d.c[c - 1];
     const title = (d.t && d.t[c]) || (d.es && d.es[c]) ? '<div class="psalm-title">' + (d.t && d.t[c] ? '<p class="he vh" lang="he">' + esc(heb(d.t[c])) + '</p>' : '') + (d.es && d.es[c] ? '<p class="vs" lang="es" style="margin:0;font-style:italic">' + es(d.es[c], true) + '</p>' : '') + '<small>Título del salmo (versículo 1 en el texto hebreo)</small></div>' : '';
     const ctx = await torahContext(code, c);
@@ -922,7 +922,14 @@
   /* ============ ENRUTADOR ============ */
   const EXT = window.BH_EXT || { routes: {}, act: {}, tabs: {} };
   const TAB = Object.assign({ inicio: 'inicio', biblia: 'biblia', libro: 'biblia', leer: 'biblia', buscar: 'biblia', parashiot: 'parashiot', parasha: 'parashiot', lectura: 'parashiot', haftara: 'parashiot', guardados: 'guardados' }, EXT.tabs);
-  let firstRender = true;
+  let firstRender = true; let B_friendlyErr = null;
+  // mensajes de error comprensibles, en español
+  function friendlyErr(e) {
+    const m = (e && e.message) || '';
+    if (/fetch|load failed|networkerror|network|ERR_|cargar/i.test(m) || !navigator.onLine) return 'No se pudo cargar el contenido. Revisa tu conexión a internet e inténtalo de nuevo.';
+    return 'No se pudo abrir esta sección. Inténtalo de nuevo; si el problema continúa, avísanos con el nombre de la sección.';
+  }
+  B_friendlyErr = friendlyErr;
   async function route() {
     closeSheet();
     const h = (location.hash || '#inicio').slice(1);
@@ -953,7 +960,7 @@
       }
     } catch (e) {
       console.error(e);
-      view().innerHTML = top('Beit Hatzirah', { back: 'inicio' }) + '<div class="wrap empty"><p>No se pudo abrir esta sección: ' + esc(e.message) + '</p><a class="btn" href="#inicio">Ir al inicio</a></div>';
+      view().innerHTML = top('Beit Hatzirah', { back: 'inicio' }) + '<div class="wrap empty"><p>' + esc(friendlyErr(e)) + '</p><div class="btns" style="justify-content:center"><button class="btn solid" data-act="retry-route">Reintentar</button><a class="btn" href="#inicio">Ir al inicio</a></div></div>';
     }
     if (!['leer', 'buscar'].includes(r)) window.scrollTo(0, 0);
     if (r === 'aprender' && history.scrollRestoration) { /* el mapa empieza arriba */ }
@@ -966,6 +973,7 @@
     'back': el => go(el.dataset.fallback || 'inicio'),
     'close-sheet': () => closeSheet(),
     'close-sheet-nav': () => setTimeout(closeSheet, 0),
+    'retry-route': () => route(),
     'chapters': el => chapterSheet(el.dataset.b),
     'toggle-view': () => {
       const order = ['ambos', 'he', 'es']; prefs.view = order[(order.indexOf(prefs.view) + 1) % 3]; savePrefs();
@@ -1051,6 +1059,10 @@
   };
   function refreshSize() { const s = document.querySelector('.sheet .opt .t'); if (s) s.textContent = Math.round(prefs.scale * 100) + '%'; if (location.hash === '#ajustes') vAjustes(); }
 
+  // diagnóstico (solo lectura): ¿la acción tiene función?, ¿la ruta existe?
+  EXT._hasAct = n => !!(ACT[n] || EXT.act[n]);
+  EXT._routeKnown = h => { const p = h.split('-'); const r = EXT.routes[h] ? h : p[0]; return ["inicio", "biblia", "libro", "leer", "buscar", "parashiot", "parasha", "lectura", "haftara", "estudios", "guardados", "menu", "mensaje", "calendario", "vocabulario", "historial", "acerca", "ajustes"].includes(r) || !!EXT.routes[r]; };
+  EXT._mainRoutes = ["inicio", "biblia", "libro", "leer", "buscar", "parashiot", "parasha", "lectura", "haftara", "estudios", "guardados", "menu", "mensaje", "calendario", "vocabulario", "historial", "acerca", "ajustes"];
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-act],[data-go],.v');
     if (!a) return;

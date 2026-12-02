@@ -484,8 +484,12 @@
     tourEl.innerHTML = '<div class="mo-spot"></div>' + WASP('hover', 'mo-twasp') + '<div class="mo-tcard" role="dialog" aria-live="polite"><div class="mo-tactor">' + fig('enter', '', 'sonriente', { nowasp: true }) + '</div><p></p><div class="btns"><button class="btn" data-act="mo-tour" data-d="end">Omitir</button><button class="btn" data-act="mo-tour" data-d="-1">Anterior</button><button class="btn solid" data-act="mo-tour" data-d="1">Siguiente</button></div><small></small></div>';
     tourEl.classList.add('on'); tourStep();
   }
+  // el recorrido se cierra con Escape o al cambiar de sección (sus indicaciones son de la pantalla donde empezó)
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tourEl && tourEl.classList.contains('on')) endTour(); });
+  let tourHash = '';
+  window.addEventListener('hashchange', () => { if (tourEl && tourEl.classList.contains('on') && location.hash !== tourHash) endTour(); });
   function tourStep() {
-    const [sel, txt] = TOUR[TI]; const t = document.querySelector(sel);
+    tourHash = location.hash; const [sel, txt] = TOUR[TI]; const t = document.querySelector(sel);
     if (!t) { if (TI < TOUR.length - 1) { TI++; return tourStep(); } return endTour(); }
     t.scrollIntoView({ block: 'center', behavior: 'smooth' });
     setTimeout(() => {

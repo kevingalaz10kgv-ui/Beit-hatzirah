@@ -236,7 +236,7 @@
         const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pregunta: q, contexto: context }) });
         if (!r.ok) throw new Error('HTTP ' + r.status); const d = await r.json();
         return { expr: 'explicativo', blocks: [blk('ext', '<p>' + esc(d.respuesta || '').replace(/\n\n/g, '</p><p>') + '</p>' + '<p class="mc-small">Respuesta generada por el servidor de IA configurado' + (context.length ? ', con ' + context.length + ' datos de la biblioteca interna como contexto' : '') + '. Verifica la información importante.</p>')], sources: [] };
-      } catch (e) { return { expr: 'comprensivo', blocks: [blk('dato', '<p>No pude comunicarme con el servidor de IA configurado (' + esc(e.message) + ').</p>')] }; }
+      } catch (e) { return { expr: 'comprensivo', blocks: [blk('dato', '<p>No pude comunicarme con el servidor de IA configurado. Revisa tu conexión o la dirección del servidor en Configuración.</p>')] }; }
     }
     return { expr: 'comprensivo', blocks: [blk('dato', '<p>Esa pregunta es de conocimiento general y no está en la biblioteca de Beit Hatzirah, así que no tengo una respuesta respaldada. No la voy a inventar.</p><p class="mc-small">Puedo responder preguntas generales si la administración configura el servidor de IA del Moreh (Configuración → El Moreh). Mientras tanto, puedo ayudarte con las Escrituras, el hebreo, las parashiot, las fiestas, la historia y la arqueología bíblica de la biblioteca.</p>')], sources: [['Biblioteca del Moreh', 'biblioteca']] };
   }

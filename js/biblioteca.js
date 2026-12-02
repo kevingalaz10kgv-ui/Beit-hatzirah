@@ -144,8 +144,8 @@
   const posName = p => POS[p] || (p && p.startsWith('n-pr') ? 'un nombre propio' : p && p.startsWith('n') ? 'un sustantivo' : 'una palabra');
 
   /* ---------- Panel local para ampliar la biblioteca ---------- */
-  function vAdmin() {
-    const L = B.Store.get('biblioteca:local', []) || [];
+  async function vAdmin() {
+    await data(); const L = B.Store.get('biblioteca:local', []) || [];
     B.view().innerHTML = B.top('Ampliar la biblioteca', { back: 'biblioteca' }) + '<div class="wrap bb"><div class="notice">Este panel guarda los registros <b>solo en este dispositivo</b>. Para que todos los usuarios los reciban, expórtalos y agrégalos al proyecto (archivo <code>data/biblioteca.json</code>) en la próxima publicación.</div>' +
       '<h3 class="h-sec" style="margin-top:16px">Registros locales (' + L.length + ')</h3><div class="rows">' + (L.map((r, i) => '<div class="row"><span class="t"><b>' + esc(r.t) + '</b><span>' + esc(catName(r.cat)) + '</span></span><button class="btn" data-act="ad-edit" data-i="' + i + '">Editar</button><button class="btn" data-act="ad-del" data-i="' + i + '">Borrar</button></div>').join('') || '<p class="muted">Todavía no hay registros locales.</p>') + '</div>' +
       '<h3 class="h-sec" style="margin-top:16px">Nuevo registro</h3><form id="ad-f" class="bb-form" onsubmit="return false">' +

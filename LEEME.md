@@ -490,3 +490,15 @@ Palabras hebreas enlazadas al analizador y al diccionario. No se reproducen imá
 **Configuración.** Animaciones completas, reducidas (solo expresiones y gestos suaves, sin vuelos ni saltos) o desactivadas; movimientos espontáneos activables; se respeta «reducir movimiento» del teléfono.
 
 **Límites de la ilustración.** La ilustración tiene un solo brazo separable y una postura de pie. Aplaudir, levantar los dos brazos, el pulgar arriba, la mano en el mentón, acariciar a la avispa y sentarse necesitan dibujos nuevos de un ilustrador; mientras tanto se usan gestos equivalentes (levantar el brazo, saltos, asentir, la avispa en la mano).
+
+## 34. Auditoría técnica integral (versión 0.23.1)
+
+Auditoría automática de 120 pantallas (texto «undefined», «NaN», «null», pantallas vacías, errores de JavaScript, enlaces a rutas inexistentes, botones sin función) y de unos 120 tipos de botón pulsados, más 575 preguntas de juego, 135 respuestas del Moreh, las 22 acciones de la hoja de versículo y los flujos de notas, favoritos, recorrido guiado, notificación de prueba y borrado de datos.
+
+Errores corregidos:
+1. **Caché de datos que nunca se renovaba** (causa del error «w.root» en el desafío del día en iPhone): el service worker guardaba de forma permanente el léxico, los textos bíblicos, PEALIM y la morfología con un nombre fijo, así que los teléfonos seguían usando datos antiguos. Ahora el nombre lleva una huella del contenido (`herramientas/actualizar-cache.py`, se ejecuta en cada publicación) y la copia vieja se reemplaza sola. Esto también hace llegar a los teléfonos el nikud de la Brit Hadashá y los demás cambios de datos.
+2. **Las preferencias del versículo del día se borraban** en cada actualización: ahora se conservan.
+3. **«Vocabulario por temas»** abría otra pantalla por un choque de rutas: nueva ruta propia.
+4. **El recorrido guiado** podía quedar abierto sobre toda la app: ahora se cierra con Escape y al cambiar de sección.
+5. **«Ampliar la biblioteca»** fallaba al abrirse directamente: ahora carga sus datos primero.
+6. **Los juegos** ya no pueden romper la pantalla: si un generador no encuentra datos, usa otro.
