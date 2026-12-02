@@ -234,7 +234,7 @@
 
   /* ---------- Búsqueda global ---------- */
   async function vGlobal() {
-    B.view().innerHTML = B.top('Buscar en Beit Hatzirah', { back: 'inicio' }) + '<div class="wrap dc"><div class="field">' + B.ic('search') + '<input type="search" id="gsq" placeholder="Buscar en toda la app: palabra, tema, oración, versículo…" aria-label="Búsqueda global" autocomplete="off"></div><div id="gsres"><p class="muted">Busca a la vez en la Biblia, el diccionario, las tefilot, Besorá, las parashiot, el curso de hebreo, PEALIM y el calendario.</p></div></div>';
+    B.view().innerHTML = B.top('Buscar en Beit Hatzirah', { back: 'inicio' }) + '<div class="wrap dc"><div class="field">' + B.ic('search') + '<input type="search" id="gsq" placeholder="Buscar en toda la app: palabra, tema, oración, versículo…" aria-label="Búsqueda global" autocomplete="off"></div><div id="gsres"><p class="muted">Busca a la vez en la Biblia, el diccionario, las tefilot, Besorá, las parashiot, el curso de hebreo, PEALIM, el calendario, el Bet Midrash, Arqueología, Sefarim Jitzonim, la biblioteca y tu cuaderno.</p></div></div>';
     setTimeout(() => { const i = document.getElementById('gsq'); if (i) i.focus(); }, 50);
   }
   let gst;
@@ -244,6 +244,8 @@
     await data(); const nq = loose(q); const groups = [];
     const add = (name, items) => { if (items.length) groups.push([name, items.slice(0, 6)]); };
     const T = await B.getJSON('tefilot.json').catch(() => null), BS = await B.getJSON('besora.json').catch(() => null), P = await B.getJSON('parashiot.json'), A = await B.getJSON('aprender.json'), MO = await B.getJSON('moedim.json');
+    if (EXT.kb) { try { const R = (await EXT.kb.search(q, { limit: 24 })).filter(r => r.s > 4); const G = { hallazgo: 'Arqueología', manuscrito: 'Arqueología', personaje: 'Arqueología', curso: 'Bet Midrash', sefer: 'Sefarim Jitzonim', sefcmp: 'Sefarim Jitzonim', bib: 'Biblioteca del Moreh', tema: 'Besorá' }; const by = {}; R.forEach(r => { const g = G[r.d.type]; if (g) (by[g] = by[g] || []).push(['#' + r.d.route, r.d.title, '']); }); Object.entries(by).forEach(([g, L]) => add(g, L)); } catch (e) { } }
+    if (EXT.cuaderno) { const nq2 = q.toLowerCase(); const C = EXT.cuaderno.items().filter(x => ((x.title || '') + ' ' + (x.text || '')).toLowerCase().includes(nq2)).map(x => ['#' + x.route, x.title, 'Mi cuaderno']).concat(EXT.cuaderno.docs().filter(x => x.title.toLowerCase().includes(nq2)).map(x => ['#estudio-doc-' + x.id, x.title, 'Estudio'])).concat((B.Store.get('bm:clases', []) || []).filter(c => (c.titulo || '').toLowerCase().includes(nq2)).map(c => ['#bm-clase-' + c.id, c.titulo, 'Clase'])); add('Mi cuaderno y mis clases', C); }
     add('Diccionario', search(q).slice(0, 6).map(([k]) => ['#dic-' + k, trOf(k) + ' — ' + (LX[k][3] || LX[k][4]), LX[k][0]]));
     if (T) add('Tefilot', T.tefilot.filter(t => loose(t.es + ' ' + t.momento + ' ' + t.tags.join(' ')).includes(nq)).map(t => ['#tefilot-t-' + t.id, t.es, t.he]));
     if (BS) add('Besorá', BS.temas.filter(t => loose(t.t + ' ' + t.b).includes(nq)).map(t => ['#besora-tema-' + t.id, t.t, '']).concat(BS.faq.map((f, i) => [f, i]).filter(([f]) => loose(f.q).includes(nq)).map(([f, i]) => ['#besora-faq-' + i, f.q, ''])));

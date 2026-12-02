@@ -45,6 +45,15 @@
         SF.cmp.forEach((c, i) => add('sefcmp', 'sc' + i, SHORT[c.libro] + ' ' + c.ref + ' y ' + c.refs.map(r => B.refLabel(r)).join(', '), [], c.exp + ' ' + c.tipo, 'sefarim-comparar-' + c.libro, Object.assign({ short: SHORT[c.libro] }, c), 1.1));
         for (const id of ['1MA', '2MA', 'SIR', 'TOB', 'JDT', 'BAR']) { const T = await g('sefarim/' + id + '.json'); if (T) T.c.forEach((ch, i) => add('sefch', id + '-' + (i + 1), SHORT[id] + ' ' + (i + 1), [SHORT[id] + ' ' + (i + 1)], ch.slice(0, 12).join(' '), 'sefer-leer-' + id + '-' + (i + 1), { id, c: i + 1, short: SHORT[id], vs: ch }, 0.9)); }
       }
+      // Arqueología e historia y Bet Midrash
+      const AQ = await g('arqueologia.json');
+      if (AQ) {
+        AQ.hallazgos.forEach(h => add('hallazgo', h.id, h.t, [], [h.desc, h.relacion, h.importancia, h.lugar, h.periodo, h.debate, h.material].join(' '), 'arq-h-' + h.id, h, 1.25));
+        AQ.manuscritos.forEach(m => add('manuscrito', m.id, m.t, [], [m.desc, m.importancia, m.procedencia, m.datacion].join(' '), 'arq-m-' + m.id, m, 1.25));
+        AQ.personajes.forEach(p => add('personaje', 'p-' + p.t, p.t + ' en las fuentes históricas', [], [p.fuentes, p.periodo].join(' '), 'arqueologia-personajes', p, 0.85));
+      }
+      const BM = await g('betmidrash.json');
+      if (BM) BM.cursos.forEach(c => add('curso', c.id, 'Curso: ' + c.t, [c.t], [c.desc, c.obj.join(' '), c.cat, c.nivel].join(' '), 'bm-curso-' + c.id, c, 0.9));
       Object.entries(LX || {}).forEach(([k, L]) => add('lex', k, (L[3] || L[4] || ''), [heb(L[0]), L[1], EXT.translit ? EXT.translit(L[0]) : ''], '', 'dic-' + k, { k, L }, L[3] ? 0.75 : 0.45));
       // índices invertidos
       const post = new Map(), alias = new Map(), df = new Map();

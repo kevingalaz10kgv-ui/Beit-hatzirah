@@ -280,7 +280,7 @@
   }
 
   /* ---------- Respuesta a partir del índice único ---------- */
-  const KBT = { sefer: 'Sefarim Jitzonim', sefcmp: 'Sefarim Jitzonim · paralelos', sefch: 'Sefarim Jitzonim · lector', bib: 'Biblioteca del Moreh', tema: 'Besorá', faq: 'Besorá · preguntas difíciles', prof: 'Besorá · profecías', aleftav: 'Besorá', par: 'Parashiot', tef: 'Tefilot', msg: 'Mensaje diario', vdd: 'Versículo del día', est: 'Estudios', nombre: 'Nombres divinos', idiom: 'Expresiones', unidad: 'Curso de hebreo', lex: 'Diccionario' };
+  const KBT = { hallazgo: 'Arqueología · hallazgos', manuscrito: 'Arqueología · manuscritos', personaje: 'Arqueología · personajes', curso: 'Bet Midrash', sefer: 'Sefarim Jitzonim', sefcmp: 'Sefarim Jitzonim · paralelos', sefch: 'Sefarim Jitzonim · lector', bib: 'Biblioteca del Moreh', tema: 'Besorá', faq: 'Besorá · preguntas difíciles', prof: 'Besorá · profecías', aleftav: 'Besorá', par: 'Parashiot', tef: 'Tefilot', msg: 'Mensaje diario', vdd: 'Versículo del día', est: 'Estudios', nombre: 'Nombres divinos', idiom: 'Expresiones', unidad: 'Curso de hebreo', lex: 'Diccionario' };
   async function answerDoc(d, q, n) {
     const x = d.data; const R = l => (l || []).map(refLink).join(', ');
     switch (d.type) {
@@ -308,6 +308,12 @@
         return { expr: 'reflexivo', title: x.es, blocks, sources: [['Ficha del libro', 'sefer-' + x.id]].concat(x.texto !== 'pendiente' ? [['Leer el libro', 'sefer-leer-' + x.id + '-1']] : []).concat(cm.length ? [['Comparar con la Biblia', 'sefarim-comparar-' + x.id]] : []), refsAll: cm.flatMap(c => c.refs) }; }
       case 'sefcmp': { const T = EXT.sefarimText ? await EXT.sefarimText(x.libro) : null; const [cc, vv] = x.ref.split(':').map(Number); const st = T && T.c[cc - 1] && T.c[cc - 1][vv - 1];
         return { expr: 'reflexivo', title: d.title, blocks: [st ? blk('trad', '<p><b>' + esc(x.short) + ' ' + esc(x.ref) + ':</b> «' + esc(B.es(st)) + '»</p>') : blk('dato', '<p>' + esc(x.short) + ' ' + esc(x.ref) + ' (texto pendiente en la biblioteca).</p>'), blk('texto', await verseBlock(x.refs[0], true)), blk('interp', '<p><b>' + esc(x.tipo) + ':</b> ' + esc(x.exp) + '</p><p class="mc-small">Una semejanza no demuestra por sí misma dependencia literaria.</p>')], sources: [['Todos los paralelos', d.route]] }; }
+      case 'hallazgo': { const EVT = { directa: 'Evidencia directa: el hallazgo menciona expresamente a la persona, el pueblo o el hecho.', contexto: 'Contexto histórico compatible: encaja con la situación del texto, pero no menciona sus detalles.', indirecta: 'Evidencia indirecta: informa sobre algo relacionado, no sobre el hecho mismo.', debatida: 'Identificación debatida: la relación es probable, pero se discute.', tematica: 'Relación temática: ilustra la vida de la época; no se refiere a personas o hechos concretos.' };
+        return { expr: 'reflexivo', title: x.t, blocks: [blk('dato', '<p><b>' + esc(x.t) + '</b> · ' + esc(x.datacion) + '. Hallado en ' + esc(x.lugar) + ' (' + esc(x.hallazgo) + '). ' + esc(x.material) + '. Hoy en: ' + esc(x.ubicacion) + '.</p>'), blk('ctx', '<p>' + esc(x.desc) + '</p><p>' + esc(x.importancia) + '</p>'), blk('interp', '<p><b>Relación con las Escrituras.</b> ' + esc(EVT[x.evidencia] || '') + ' ' + esc(x.relacion) + '</p><p>' + x.refs.map(refLink).join(', ') + '</p>' + (x.debate && x.debate !== '—' ? '<p><b>Debate:</b> ' + esc(x.debate) + '</p>' : '')), blk('ling', '<p class="mc-small">Fuente: ' + esc(x.fuente) + '</p>')], sources: [['Ficha del hallazgo', d.route], ['Evidencia y Biblia', 'arqueologia-evidencia']], refsAll: x.refs }; }
+      case 'manuscrito': return { expr: 'reflexivo', title: x.t, blocks: [blk('dato', '<p><b>' + esc(x.t) + '</b> · ' + esc(x.datacion) + '. Procedencia: ' + esc(x.procedencia) + '. Se conserva en: ' + esc(x.conservacion) + '. Estado: ' + esc(x.estado) + '.</p>'), blk('ctx', '<p>' + esc(x.desc) + '</p><p><b>Importancia textual:</b> ' + esc(x.importancia) + '</p>')], sources: [['Ficha del manuscrito', d.route], ['Todos los manuscritos', 'arqueologia-manuscritos']], refsAll: x.refs };
+      case 'personaje': { const CT = { independiente: 'Documentado por fuentes independientes de la Biblia.', indirecta: 'Mencionado indirectamente en fuentes externas.', biblica: 'Conocido principalmente por el texto bíblico.', debatida: 'Su historicidad o identificación se discute.' };
+        return { expr: 'reflexivo', title: x.t, blocks: [blk('dato', '<p><b>' + esc(x.t) + '</b> · ' + esc(x.periodo.replace(/\.$/, '')) + '.</p><p>' + esc(CT[x.cat]) + '</p>'), blk('ctx', '<p><b>Fuentes extrabíblicas:</b> ' + esc(x.fuentes) + '</p><p><b>Fuentes bíblicas:</b> ' + x.refs.map(refLink).join(', ') + '</p>')], sources: [['Personajes históricos', 'arqueologia-personajes']] }; }
+      case 'curso': return { expr: 'entusiasmado', title: x.t, blocks: [blk('dato', '<p><b>' + esc(x.t) + '</b> (<span class="he" lang="he">' + esc(x.he) + '</span>) · ' + esc(x.nivel) + ' · ' + esc(x.cat) + '.</p><p>' + esc(x.desc) + '</p>'), blk('ense', '<p>Objetivos:</p><ul>' + x.obj.map(o => '<li>' + esc(o) + '</li>').join('') + '</ul><p>' + x.mods.length + ' módulos, ' + x.mods.reduce((t, m) => t + m[1].length, 0) + ' lecciones y una evaluación con certificado interno.</p>')], sources: [['Abrir el curso', d.route], ['Bet Midrash', 'betmidrash']] };
       case 'sefch': { const vs = x.vs.map((t, i) => [i + 1, t]).filter(v => v[1]); return { expr: 'explicativo', title: x.short + ' ' + x.c, blocks: [blk('trad', vs.slice(0, 4).map(([i, t]) => '<p><sup>' + i + '</sup> ' + esc(B.es(t)) + '</p>').join('') + '<p class="mc-small">' + vs.length + ' versículos. Texto: Santa Biblia libre para el mundo (dominio público).</p>')], sources: [['Leer el capítulo completo', d.route], ['Ficha del libro', 'sefer-' + x.id]] }; }
     }
     return null;
@@ -345,7 +351,33 @@
   }
 
   /* ---------- Interpretar la pregunta ---------- */
+  /* ---------- Modos de trabajo y memoria de estudio (con permiso) ---------- */
+  const MODES = [['ensenanza', 'Enseñanza'], ['investigador', 'Investigador'], ['hebreo', 'Hebreo'], ['estudio', 'Preparar un estudio'], ['preguntas', 'Preguntas'], ['comparacion', 'Comparación'], ['docente', 'Docente']];
+  const mode = () => (B.Store.get('moreh', {}) || {}).modo || 'ensenanza';
+  const MEM = () => Object.assign({ on: false, temas: [], pendientes: [] }, B.Store.get('moreh:memoria', {}) || {});
   async function respond(q) {
+    const m = mode(); let q2 = q; const n0 = norm(q);
+    if (m === 'hebreo' && !/significa|raiz|conjug|analiza|binyan|forma|palabra/.test(n0) && n0.split(' ').length <= 3) q2 = 'Analiza la palabra ' + q;
+    if (m === 'comparacion' && !/diferencia|compar|distingu/.test(n0) && /\by\b/.test(n0)) q2 = 'Diferencia entre ' + q.replace(/^\s*(entre)\s+/i, '');
+    const a = await respondCore(q2); if (!a || !a.blocks) return a;
+    const plain = h => (h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (m === 'investigador' && EXT.kb) { const R = (await EXT.kb.search(q, { limit: 8 })).filter(r => r.s > 3); if (R.length) a.blocks.push(blk('ling', '<p><b>Fuentes consultadas en la biblioteca de Beit Hatzirah</b> (por relevancia):</p><ul>' + R.map(r => '<li><a href="#' + r.d.route + '">' + esc(r.d.title) + '</a> · ' + esc(KBT[r.d.type] || r.d.type) + '</li>').join('') + '</ul><p class="mc-small">Solo se citan contenidos de la app; lo que no figura en ellos no se afirma.</p>')); }
+    if (m === 'estudio' && EXT.cuaderno) { const d = EXT.cuaderno.saveDoc({ id: 'd' + Date.now().toString(36), t: Date.now(), title: 'Estudio: ' + (a.title || q), origen: 'Preparado por el Moreh con la biblioteca de Beit Hatzirah; revísalo y complétalo.', sections: [['Objetivo', 'Comprender ' + (a.title || q) + '.'], ['Introducción', plain(a.blocks[0] && a.blocks[0].html)]].concat(a.blocks.slice(1).map((b, i) => ['Desarrollo ' + (i + 1), plain(b.html)])).concat([['Pasajes', (a.refsAll || []).join(', ')], ['Preguntas de reflexión', '¿Qué aprendiste de este tema?\n¿Qué pasaje lo ilumina mejor?\n¿Qué te gustaría investigar a continuación?'], ['Conclusión', ''], ['Fuentes', (a.sources || []).map(s => s[0]).join('\n') + '\nBiblioteca del Moreh, Beit Hatzirah.']]) }); a.blocks.push(blk('ense', '<p>📄 Preparé un estudio con esta respuesta en tu cuaderno. <a href="#estudio-doc-' + d.id + '">Abrir y editar el estudio</a></p>')); }
+    if (m === 'docente' && EXT.betmidrash) { const c = await EXT.betmidrash.draftFromMoreh(a.title || q); if (c) { EXT.betmidrash.storeClass(c, 'Borrador del Moreh'); a.blocks.push(blk('ense', '<p>🎓 Preparé el borrador de una clase sobre este tema en el Bet Midrash. <a href="#bm-editar-' + c.id + '">Revisarlo y editarlo</a></p>')); } }
+    if (m === 'ensenanza' && a.blocks.length > 1) a.follow = (a.follow || []).concat(['Hazme una pregunta']).slice(0, 4);
+    const M0 = MEM(); if (M0.on) { const t = a.title || q; M0.temas = [{ t, r: a.sources && a.sources[0] ? a.sources[0][1] : '', ts: Date.now() }].concat(M0.temas.filter(x => x.t !== t)).slice(0, 60); if (!a.kbSource && /no (tengo|encontr)/i.test(plain(a.blocks.map(b => b.html).join(' ')))) M0.pendientes = [{ q, ts: Date.now() }].concat(M0.pendientes).slice(0, 30); B.Store.set('moreh:memoria', M0); }
+    return a;
+  }
+  function vMemoria() {
+    const M0 = MEM(); const S = EXT.learnApi ? EXT.learnApi.get() : null;
+    B.view().innerHTML = B.top('Mi memoria de estudio', { back: 'moreh' }) + '<div class="wrap"><p style="margin-top:12px">Si lo autorizas, el Moreh recuerda los temas que estudias y las preguntas que quedaron sin respuesta, para retomar donde lo dejaste. Se guarda solo en este dispositivo y puedes borrarlo cuando quieras.</p>' +
+      '<div class="opt"><span class="t">Recordar mi progreso de estudio</span><button class="btn' + (M0.on ? ' solid' : '') + '" data-act="mem-toggle">' + (M0.on ? 'Activado' : 'Activar') + '</button></div>' +
+      (S ? '<h3 class="h-sec" style="margin-top:14px">Tu aprendizaje</h3><p>Nivel ' + EXT.learnApi.levelOf(S.xp || 0) + ' · ' + Object.keys(S.units || {}).length + ' lecciones del curso · ' + Object.values(S.srs || {}).filter(r => r.b >= 2).length + ' palabras aprendidas.</p>' : '') +
+      '<h3 class="h-sec" style="margin-top:14px">Temas estudiados con el Moreh</h3>' + (M0.temas.length ? '<div class="rows">' + M0.temas.slice(0, 30).map(x => '<a class="row" href="#' + (x.r || 'moreh') + '"><span class="t"><b>' + esc(x.t) + '</b><span>' + new Date(x.ts).toLocaleDateString('es') + '</span></span></a>').join('') + '</div>' : '<p class="muted">' + (M0.on ? 'Todavía no hay temas registrados.' : 'La memoria está desactivada: no se registra nada.') + '</p>') +
+      (M0.pendientes.length ? '<h3 class="h-sec" style="margin-top:14px">Preguntas pendientes</h3><ul class="bb-list">' + M0.pendientes.map(x => '<li>' + esc(x.q) + '</li>').join('') + '</ul>' : '') +
+      '<div class="btns" style="margin:16px 0"><button class="btn" data-act="mem-clear">Borrar mi memoria de estudio</button></div></div>';
+  }
+  async function respondCore(q) {
     if (EXT.biblioteca && EXT.biblioteca.data) { try { await EXT.biblioteca.data(); } catch (e) { } }
     await data(); const n = norm(q); const C = CH.ctx;
     const ctxWord = () => C.word || null;
@@ -495,6 +527,8 @@
       '<div class="mc-quick"><a class="chip" href="#aprende-alfabeto">Aprende con el Moreh</a><button class="chip" data-act="mc-ask" data-q="quiero estudiar la parashá de esta semana">Estudiemos juntos</button><button class="chip" data-act="mc-ask" data-q="hazme preguntas">Hazme preguntas</button><button class="chip" data-act="mo-tourstart">Recorrido guiado</button><a class="chip" href="#camino">Mi camino</a><button class="chip" data-act="mo-hide">Ocultar al Moreh</button></div>' +
       '<div class="mc-log" id="mc-log" aria-live="polite">' + (H.length ? H.map(m => bubble(m.w, m.h)).join('') : bubble('m', '<p>' + esc(M().msgFor(c)) + '</p>')) + '</div>' +
       '<div class="mc-sug">' + sug.concat([['¿Qué significa Bereshit?', 'ask:¿qué significa Bereshit?'], ['¿Qué dice el Tanaj sobre el Mashíaj?', 'ask:¿qué dice el Tanaj sobre el Mashíaj?'], ['Contexto de Génesis 1', 'ask:¿cuál es el contexto de Génesis 1?']]).slice(0, 6).map(([l, a]) => chip(l, a)).join('') + '</div>' +
+      (MEM().on && MEM().temas[0] ? '<div class="mc-lvl"><span>Retomar:</span><a class="chip" href="#' + (MEM().temas[0].r || 'moreh') + '">' + esc(MEM().temas[0].t) + '</a></div>' : '') +
+      '<div class="mc-lvl mc-modes"><span>Modo:</span>' + MODES.map(([k, l]) => '<button class="chip" data-act="mc-mode" data-m="' + k + '" aria-pressed="' + (mode() === k) + '">' + l + '</button>').join('') + '<a class="chip" href="#moreh-memoria">🧠 Memoria</a></div>' +
       '<div class="mc-lvl"><a class="chip" href="#moreh-guardadas">★ Guardadas</a><span>Nivel:</span>' + ['principiante', 'intermedio', 'avanzado'].map(l => '<button class="chip" data-act="mc-lvl" data-l="' + l + '" aria-pressed="' + (((B.Store.get('moreh', {}) || {}).nivel || 'intermedio') === l) + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join('') + '</div>' +
       '<form class="mc-form" onsubmit="return false"><input id="mc-q" type="text" placeholder="Pregúntale al Moreh…" aria-label="Tu pregunta" autocomplete="off"><button class="btn solid" data-act="mc-send">Enviar</button></form></div>';
     const log = document.getElementById('mc-log'); log.scrollTop = log.scrollHeight;
@@ -576,6 +610,9 @@
     'mc-ask': el => { if (el.dataset.go) return B.go(el.dataset.go); ask(el.dataset.q); },
     'mc-say': el => { const b = el.closest('.mc-b'); if (b) speakES(b.innerText.replace(/Ver fuente en Beit Hatzirah:[\s\S]*/, '').replace(/(Texto bíblico|Traducción|Análisis lingüístico|Contexto|Interpretación|Enseñanza de Beit Hatzirah|Dato de Beit Hatzirah)\n/g, '')); },
     'mc-sayhe': el => { if (EXT.speak) EXT.speak(el.dataset.h); },
+    'mc-mode': el => { const p = B.Store.get('moreh', {}) || {}; p.modo = el.dataset.m; B.Store.set('moreh', p); document.querySelectorAll('[data-act=mc-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === p.modo)); B.toast({ ensenanza: 'Modo enseñanza: explicaciones didácticas y preguntas', investigador: 'Modo investigador: análisis profundo con las fuentes consultadas', hebreo: 'Modo hebreo: palabras, raíces y formas', estudio: 'Modo estudio: cada respuesta se guarda como estudio editable', preguntas: 'Modo preguntas y respuestas', comparacion: 'Modo comparación: escribe dos términos con «y»', docente: 'Modo docente: preparo borradores de clases en el Bet Midrash' }[p.modo]); },
+    'mem-toggle': () => { const M0 = MEM(); M0.on = !M0.on; B.Store.set('moreh:memoria', M0); B.toast(M0.on ? 'Memoria de estudio activada' : 'Memoria de estudio desactivada'); vMemoria(); },
+    'mem-clear': () => { if (!confirm('¿Borrar los temas y preguntas que recordaba el Moreh?')) return; const M0 = MEM(); B.Store.set('moreh:memoria', { on: M0.on, temas: [], pendientes: [] }); B.toast('Memoria borrada'); vMemoria(); },
     'mc-lvl': el => { const p = B.Store.get('moreh', {}) || {}; p.nivel = el.dataset.l; B.Store.set('moreh', p); document.querySelectorAll('[data-act=mc-lvl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === p.nivel)); B.toast('Nivel ' + p.nivel + ': adaptaré la profundidad de mis respuestas'); },
     'mc-unfav': el => { const F = B.Store.get('moreh:fav', []) || []; F.splice(+el.dataset.i, 1); B.Store.set('moreh:fav', F); vGuardadas(); },
     'mc-copy': async el => { const m = el.closest('.mc-b'); const t = m ? m.innerText.replace(/\n?(🔊 Escuchar|🔊 En hebreo|Copiar|☆ Guardar|★ Guardada|Compartir|Profundizar)\n?/g, '\n').trim() : ''; try { await navigator.clipboard.writeText(t + '\n\n— Moreh Gabriel ben Eliyah · Beit Hatzirah'); B.toast('Respuesta copiada'); } catch (e) { B.toast('No se pudo copiar en este navegador'); } },
@@ -604,7 +641,7 @@
     'st-done': el => { const s = B.Store.get('studied', {}) || {}; s[el.dataset.n] = Date.now(); B.Store.set('studied', s); M().celebrate('Parashá estudiada. ¡Kol hakavod! (Muy bien hecho.)'); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'mc-q') { e.preventDefault(); const q = e.target.value; e.target.value = ''; ask(q); } });
-  Object.assign(EXT.routes, { moreh: vChat, estudiemos: vEstudiemos, 'moreh-guardadas': vGuardadas }); EXT.tabs['moreh-guardadas'] = '';
+  Object.assign(EXT.routes, { moreh: vChat, estudiemos: vEstudiemos, 'moreh-guardadas': vGuardadas, 'moreh-memoria': vMemoria }); EXT.tabs['moreh-guardadas'] = ''; EXT.tabs['moreh-memoria'] = '';
   EXT.tabs.moreh = ''; EXT.tabs.estudiemos = '';
   EXT.morehChat = { respond: q => respond(q) };
   const prevLeave = EXT.leave;
