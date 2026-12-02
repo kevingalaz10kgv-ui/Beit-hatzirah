@@ -165,7 +165,7 @@
   document.addEventListener('change', async e => { if (!e.target.classList.contains('ad-imp')) return; const f = e.target.dataset.f; const file = e.target.files[0]; if (!file) return; try { const J = JSON.parse(await file.text()); if (typeof J !== 'object' || !J) throw 0; B.Store.set('override:' + f, J); delete D[f]; GD = null; alog('Importado ' + f); B.toast('Versión importada en este dispositivo'); vAdmin(); } catch (er) { B.toast('El archivo no tiene un formato válido'); } });
 
   /* ================= Acciones y rutas ================= */
-  EXT.mundo = { load, hav, gdata };
+  EXT.mundo = { load, hav, gdata, PLAN };
   Object.assign(EXT.act, {
     'mu-save': el => EXT.cuaderno && EXT.cuaderno.add({ type: el.dataset.ty === 'lugar' ? 'fuente' : 'palabra', title: el.dataset.t, route: el.dataset.r, text: { elemento: 'Elemento', persona: 'Genealogías', lugar: 'Recorridos' }[el.dataset.ty] || '' }),
     'mu-class': el => EXT.betmidrash && EXT.betmidrash.pick({ tipo: 'otro', label: el.dataset.t, route: el.dataset.r }),

@@ -538,3 +538,23 @@ Errores corregidos:
 ## 37. Evaluación interactiva del Bet Midrash (versión 0.25.1)
 
 Las evaluaciones funcionan como un examen: alternativas seleccionables con círculo (una respuesta) o casilla (varias respuestas) y letras A–D; navegación con Anterior, Siguiente y un mapa de preguntas; barra de progreso con las preguntas respondidas; respuestas guardadas en el dispositivo (la evaluación continúa si se sale y se vuelve); revisión antes de enviar con las preguntas sin responder destacadas y aviso al enviar; resultado con porcentaje, puntaje, aprobación (70 %), correctas, incorrectas y sin responder, y el detalle de cada pregunta con la respuesta elegida, la correcta, la explicación y la fuente. Cada evaluación incluye una pregunta de varias respuestas construida con las afirmaciones de la biblioteca, que se califica como correcta solo si se marcan exactamente las alternativas correctas. Las preguntas de desarrollo no se califican automáticamente. Las preguntas de comprensión de las lecciones y de las clases usan el mismo componente. Los fragmentos hebreos dentro de frases en español se aíslan para que se lean en la dirección correcta.
+
+## 38. Sistema de evaluaciones (versión 0.26)
+
+Centro de evaluaciones (`#evaluaciones`, `js/evaluaciones.js`), también desde cada curso del Bet Midrash.
+
+**Modalidades.** Práctica libre (sin tiempo, explicación después de cada respuesta) y examen formal (temporizador opcional de 10 a 45 minutos, corrección al final, entrega automática al terminar el tiempo). Alcances: curso completo o módulo, nivel (principiante 8, intermedio 10, avanzado 12 y experto 15 preguntas), personalizada (lecciones completadas y dificultades detectadas) y repaso de respuestas incorrectas.
+
+**Formatos (23).** Alternativa única, varias respuestas, verdadero o falso, completar espacios (definiciones y versículos), respuesta escrita, relacionar conceptos y vocabulario, ordenar acontecimientos, períodos y palabras, letras hebreas, nikud, vocabulario, raíces, conjugaciones, análisis morfológico, análisis de pasajes y de la Torá, pregunta con mapa (lugares con coordenadas reales) y pregunta con imagen (plano del Mishkán), y desarrollo (sin puntaje). Las preguntas salen de la biblioteca, los cursos, el léxico, el análisis morfológico, PEALIM, la academia y los recorridos.
+
+**Corrección.** Puntaje, porcentaje, aprobación (70 %), tiempo, intento, correctas e incorrectas, revisión de todas las preguntas con la respuesta elegida, la correcta, la explicación, las referencias y la fuente; repetir con las mismas preguntas o con preguntas nuevas.
+
+**Moreh.** Al terminar, el Moreh indica los temas a reforzar (registros de la biblioteca), las lecciones donde se estudian, los ejercicios complementarios de la academia según el tipo de error y crea una evaluación personalizada con esas dificultades.
+
+**Seguimiento.** Historial con fecha, evaluación, materia, nivel, modalidad, puntaje, tiempo e intento; evolución del rendimiento; promedio por materia; preguntas con mayor dificultad; banco de errores para el repaso.
+
+**Logros.** Niveles superados, dominio de materias (90 % en un curso), examen formal perfecto, rachas de 3, 7 y 30 días, meta semanal configurable y certificados de los cursos.
+
+**Banco de preguntas** (`#ev-banco`): crear, editar, ocultar y eliminar preguntas propias (alternativa única, varias respuestas, verdadero o falso, escrita, ordenar, relacionar) con explicación, referencias, nivel y materia; validación de preguntas incompletas; exportar e importar.
+
+**Técnica.** Guardado automático en cada respuesta, reanudación tras recargar (incluido el temporizador), protección contra entregas duplicadas, aviso de preguntas sin responder. Verificado: 594 preguntas generadas sin problemas de integridad; puntaje exacto en las pruebas (13 de 15 = 87 %).
