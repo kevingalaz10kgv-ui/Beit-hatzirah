@@ -1481,3 +1481,8 @@ td.ps-diff{color:var(--accent);font-weight:600}
 .mc-b a{overflow-wrap:anywhere}
 .mc-b img,.mc-b svg,.mc-b table{max-width:100%}
 .mc-b .lab-tbl,.mc-b table{display:block;overflow-x:auto}
+
+/* ===== (0.26.2) Formularios: ningún selector ni campo desborda la pantalla ===== */
+#view select, #view input, #view textarea { max-width: 100%; min-width: 0; }
+#view label { min-width: 0; max-width: 100%; }
+#view select { text-overflow: ellipsis; }
