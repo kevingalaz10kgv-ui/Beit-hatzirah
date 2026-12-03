@@ -1469,3 +1469,15 @@ td.ps-diff{color:var(--accent);font-weight:600}
 .ev-chart{width:100%;max-width:520px;background:var(--surface);border-radius:12px}.ev-line{fill:none;stroke:var(--accent);stroke-width:2.5}.ev-dot{fill:var(--accent)}.ev-70{stroke:#2f7d5b;stroke-dasharray:4 4;stroke-width:1}
 .ev-badges{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ev-badge{display:grid;justify-items:center;text-align:center;gap:2px;padding:12px 8px;border-radius:14px;background:var(--surface);opacity:.55}.ev-badge.on{opacity:1;border:1px solid var(--dorado)}.ev-badge span{font-size:1.6rem}.ev-badge small{color:var(--muted)}
 @media (min-width:700px){.ev-badges{grid-template-columns:repeat(4,1fr)}}
+/* ===== Conversación con el Moreh: legibilidad de las respuestas (0.26.1) ===== */
+.mc-log{padding-bottom:28px}
+.mc-form{z-index:5;border-top:1px solid var(--line);box-shadow:0 -10px 18px -6px var(--bg);padding:10px 0 8px}
+.mc-msg.m .mc-b{padding:14px 16px;overflow-wrap:anywhere;word-break:normal}
+.mc-title{margin:6px 0 10px;line-height:1.35}
+.mc-blk{margin:12px 0;padding:6px 0 6px 12px}.mc-blk>p{margin:6px 0}
+.mc-blk h5,.mc-blk .mc-lbl{margin:0 0 6px}
+.mc-b .he{unicode-bidi:isolate;line-height:1.9}
+.mc-b p.he,.mc-b .mc-verse .he{display:block;text-align:right}
+.mc-b a{overflow-wrap:anywhere}
+.mc-b img,.mc-b svg,.mc-b table{max-width:100%}
+.mc-b .lab-tbl,.mc-b table{display:block;overflow-x:auto}
