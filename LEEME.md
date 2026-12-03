@@ -4,7 +4,7 @@ Biblioteca digital de las Sagradas Escrituras en hebreo y español.
 Proyecto y dirección de contenido: **Moreh Gabriel ben Eliyah**
 Autoridad rabínica: **Rab Eliyah ben Eleazar**
 
-Versión 0.26.1. Incluye el módulo «Yo aprendo hebreo con la Torá».
+Versión 0.26.2. Incluye el módulo «Yo aprendo hebreo con la Torá».
 
 ---
 
@@ -572,3 +572,11 @@ Centro de evaluaciones (`#evaluaciones`, `js/evaluaciones.js`), también desde c
 **Otras correcciones.** Sugerencia que aparecía como una sola letra («H»); campos vacíos («—») en las fichas del Mishkán; distancias con nombres habituales en español (Belén, Hebrón, Jericó, Beerseba…).
 
 **Lectura.** La tarjeta de la respuesta no queda tapada por el campo de escritura (espacio inferior y separación del formulario), el hebreo se aísla en la dirección correcta y las tablas se desplazan dentro de la tarjeta.
+
+## 40. Auditoría integral (versión 0.26.2)
+
+**Respuestas del Moreh sobre palabras y nombres.** Cada cifra indica su corpus (texto masorético del Códice de Leningrado, edición Westminster, con el análisis morfológico de Open Scriptures) y distingue todas las formas de la forma exacta (por ejemplo, מוֹאָב: 181 apariciones en todas sus formas; 160 de la forma exacta). La gematría muestra el cálculo letra por letra. Los nombres propios ya no reciben una «raíz»; su significado se presenta solo cuando está documentado (`data/etimologias.json`), separando la explicación que da el propio relato (por ejemplo, Yitzjak en Bereshit 21:6) de las interpretaciones tradicionales no demostradas (Moav). Los gentilicios (מוֹאָבִי) se describen en español. Las cifras del diccionario se igualaron con el texto hebreo (17 lemas contaban apariciones en arameo, ya eliminado de la app).
+
+**Biblia.** La Reina-Valera 1909 tenía versículos desplazados respecto del hebreo en 9 capítulos (1 Shemuel 24, Hoshea 12, Yoná 2, Bamidbar 13 y 30, 1 Divré Hayamim 21, 1 Melajim 22, 2 Divré Hayamim 33 y Shofetim 14): la fuente seguía otra división de versículos y unía o separaba versículos. Se realinearon con el mismo texto de la fuente, sin agregar ni quitar palabras. Se corrigió también 2 Divré Hayamim 33 en la Reina-Valera 1865. Nehemías 7:68 indica ahora que no figura en el Códice de Leningrado.
+
+**Pantallas.** Los selectores largos (por ejemplo, en Besorá rápida) ya no desbordan la pantalla del teléfono.
