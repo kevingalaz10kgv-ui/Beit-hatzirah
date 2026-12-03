@@ -1,0 +1,95 @@
+{
+ "_info": "Explicaciones de nombres propios. tipo 'relato': el propio texto bíblico relaciona el nombre con otra palabra (juego de palabras del relato); tipo 'tradicion': interpretación tradicional no presente en el texto masorético. Ninguna se presenta como etimología lingüística demostrada. Ampliable.",
+ "items": {
+  "4124": {
+   "tipo": "tradicion",
+   "ref": "GEN 19:37",
+   "txt": "El texto masorético no explica el nombre. Una interpretación tradicional lo lee como מֵאָב («del padre»), por el relato de Bereshit 19:30–37; el origen lingüístico del nombre es incierto."
+  },
+  "3327": {
+   "tipo": "relato",
+   "ref": "GEN 21:6",
+   "txt": "El relato lo relaciona con צְחֹק («risa») y el verbo צָחַק («reír»): «YAH me ha hecho reír» (ver también Bereshit 17:17 y 18:12)."
+  },
+  "3290": {
+   "tipo": "relato",
+   "ref": "GEN 25:26",
+   "txt": "El relato lo relaciona con עָקֵב («talón»): nació agarrado del talón de Esav."
+  },
+  "4872": {
+   "tipo": "relato",
+   "ref": "EXO 2:10",
+   "txt": "El relato lo relaciona con מְשִׁיתִהוּ («lo saqué»), del verbo מָשָׁה («sacar»): «de las aguas lo saqué»."
+  },
+  "2332": {
+   "tipo": "relato",
+   "ref": "GEN 3:20",
+   "txt": "El relato lo relaciona con חַי («viviente»): «porque ella fue madre de todo viviente»."
+  },
+  "5146": {
+   "tipo": "relato",
+   "ref": "GEN 5:29",
+   "txt": "El relato lo relaciona por su sonido con יְנַחֲמֵנוּ («nos consolará»)."
+  },
+  "6389": {
+   "tipo": "relato",
+   "ref": "GEN 10:25",
+   "txt": "El relato lo relaciona con נִפְלְגָה («fue dividida»): «en sus días fue dividida la tierra»."
+  },
+  "85": {
+   "tipo": "relato",
+   "ref": "GEN 17:5",
+   "txt": "El relato explica el cambio de nombre de Avram a Avraham con אַב־הֲמוֹן גּוֹיִם («padre de multitud de naciones»)."
+  },
+  "7205": {
+   "tipo": "relato",
+   "ref": "GEN 29:32",
+   "txt": "El relato lo relaciona con רָאָה («vio»): «YAH ha visto mi aflicción»."
+  },
+  "8095": {
+   "tipo": "relato",
+   "ref": "GEN 29:33",
+   "txt": "El relato lo relaciona con שָׁמַע («oyó»): «YAH oyó que yo era menospreciada»."
+  },
+  "3878": {
+   "tipo": "relato",
+   "ref": "GEN 29:34",
+   "txt": "El relato lo relaciona con יִלָּוֶה («se unirá»): «esta vez se unirá mi marido conmigo»."
+  },
+  "3063": {
+   "tipo": "relato",
+   "ref": "GEN 29:35",
+   "txt": "El relato lo relaciona con אוֹדֶה («alabaré»): «esta vez alabaré a YAH»."
+  },
+  "3130": {
+   "tipo": "relato",
+   "ref": "GEN 30:24",
+   "txt": "El relato lo relaciona con יֹסֵף («añada»): «añádame YAH otro hijo»; el versículo anterior usa además אָסַף («quitó»)."
+  },
+  "1144": {
+   "tipo": "relato",
+   "ref": "GEN 35:18",
+   "txt": "Rajel lo llamó בֶּן־אוֹנִי («hijo de mi aflicción»); su padre lo llamó בִּנְיָמִין, que se entiende como «hijo de la mano derecha»."
+  },
+  "894": {
+   "tipo": "relato",
+   "ref": "GEN 11:9",
+   "txt": "El relato lo relaciona con בָּלַל («confundir»): «allí confundió YAH el lenguaje de toda la tierra». Es un juego de palabras del relato; históricamente la ciudad tenía un nombre propio en su lengua local."
+  },
+  "7014": {
+   "tipo": "relato",
+   "ref": "GEN 4:1",
+   "txt": "El relato lo relaciona con קָנִיתִי («he adquirido»)."
+  },
+  "8352": {
+   "tipo": "relato",
+   "ref": "GEN 4:25",
+   "txt": "El relato lo relaciona con שָׁת («ha puesto, ha concedido»)."
+  },
+  "8050": {
+   "tipo": "relato",
+   "ref": "1SA 1:20",
+   "txt": "Para Shmuel el profeta, su madre Janá lo explica: «porque a YAH lo pedí» (שְׁאִלְתִּיו, «lo pedí»)."
+  }
+ }
+}
