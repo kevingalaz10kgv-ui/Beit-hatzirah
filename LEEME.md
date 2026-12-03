@@ -4,7 +4,7 @@ Biblioteca digital de las Sagradas Escrituras en hebreo y español.
 Proyecto y dirección de contenido: **Moreh Gabriel ben Eliyah**
 Autoridad rabínica: **Rab Eliyah ben Eleazar**
 
-Versión 0.20.0. Incluye el módulo «Yo aprendo hebreo con la Torá».
+Versión 0.26.1. Incluye el módulo «Yo aprendo hebreo con la Torá».
 
 ---
 
@@ -558,3 +558,17 @@ Centro de evaluaciones (`#evaluaciones`, `js/evaluaciones.js`), también desde c
 **Banco de preguntas** (`#ev-banco`): crear, editar, ocultar y eliminar preguntas propias (alternativa única, varias respuestas, verdadero o falso, escrita, ordenar, relacionar) con explicación, referencias, nivel y materia; validación de preguntas incompletas; exportar e importar.
 
 **Técnica.** Guardado automático en cada respuesta, reanudación tras recargar (incluido el temporizador), protección contra entregas duplicadas, aviso de preguntas sin responder. Verificado: 594 preguntas generadas sin problemas de integridad; puntaje exacto en las pruebas (13 de 15 = 87 %).
+
+## 39. Corrección de las respuestas del Moreh (versión 0.26.1)
+
+**Sin inglés.** Ninguna pantalla muestra la definición inglesa del léxico de Strong. Una función única (`BH_glosa`, en `js/app.js`) entrega el significado en español; los nombres propios se describen en español (nombre de varón, de mujer, de lugar o de pueblo) y las demás palabras sin traducción verificada dicen «significado en español pendiente». Se aplicó al Moreh, diccionario, analizador, PEALIM, Tefilot, Biblioteca, academia, Mikra y versículo del día. Se agregaron 307 significados en español a palabras frecuentes del léxico.
+
+**Raíz.** Los nombres propios ya no se presentan con una «raíz»: se explica que la clasificación del léxico Brown-Driver-Briggs no equivale a una raíz verbal y que la etimología de los nombres suele ser discutida. En las demás palabras se indica que la raíz es la del léxico Brown-Driver-Briggs.
+
+**Conteos y primera aparición.** Las cifras se comprueban con el índice de distribución del texto y dicen qué cuentan: todas las formas (con prefijos, sufijos y conjugaciones), según el análisis morfológico del texto masorético; «1 vez» en singular. La primera aparición indica la categoría de la palabra, avisa si otra palabra de la misma raíz aparece antes (por ejemplo, el verbo אָהַב en Bereshit 22:2 antes del sustantivo אַהֲבָה en Devarim 7:8) y, si se pregunta por la Torá, dice cuándo la palabra no aparece en ella. Las palabras con prefijo se descomponen (בְּרֵאשִׁית = בְּ «en» + רֵאשִׁית).
+
+**Revisión antes de mostrar cada respuesta** (`validar`, en `js/moreh-chat.js`): elimina bloques y párrafos repetidos, valores técnicos (undefined, NaN, caracteres dañados), texto en inglés, enlaces y referencias a pasajes inexistentes; convierte códigos de libro (EXO 12:1) en nombres (Shemot 12:1); corrige comillas anidadas, normaliza las sugerencias y, si no queda contenido verificado, lo dice con honestidad.
+
+**Otras correcciones.** Sugerencia que aparecía como una sola letra («H»); campos vacíos («—») en las fichas del Mishkán; distancias con nombres habituales en español (Belén, Hebrón, Jericó, Beerseba…).
+
+**Lectura.** La tarjeta de la respuesta no queda tapada por el campo de escritura (espacio inferior y separación del formulario), el hebreo se aísla en la dirección correcta y las tablas se desplazan dentro de la tarjeta.
