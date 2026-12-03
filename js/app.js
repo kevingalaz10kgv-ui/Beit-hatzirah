@@ -2,7 +2,7 @@
    Aplicación principal (JavaScript sin dependencias). */
 (function () {
   'use strict';
-  const VERSION = '0.26.1';
+  const VERSION = '0.26.2';
   const EMBED = window.__BH_EMBED || null;
   const LOGO = (EMBED && EMBED.logo) || 'img/logo.webp';
   const LOGO_SM = (EMBED && (EMBED.logoSm || EMBED.logo)) || 'img/logo-sm.webp';
@@ -125,6 +125,8 @@
     if (!L) return { t: '', pend: true }; if (L[3]) return { t: L[3] };
     const p = L[2] || '';
     if (/n-pr/.test(p)) { const ks = [...new Set(p.split(/\s+/).map(x => x.replace('n-pr-', '')).filter(x => PRN[x]))].map(x => PRN[x]); let nm = EXT.translit ? EXT.translit(L[0]) : ''; nm = nm ? nm.charAt(0).toUpperCase() + nm.slice(1) : ''; return { t: (nm ? nm + ': ' : '') + (ks.length ? ks.join(' y ') : 'nombre propio'), name: true }; }
+    /* Gentilicios (p. ej. מוֹאָבִי): se reconocen por la clasificación del léxico; no se inventa el nombre de origen */
+    if (p === 'a' && /\b[A-Z][a-z]+ites?\b/.test(L[4] || '')) { let nm = EXT.translit ? EXT.translit(L[0]) : ''; nm = nm ? nm.charAt(0).toUpperCase() + nm.slice(1) : ''; return { t: (nm ? nm + ': ' : '') + 'gentilicio (indica pertenencia a un pueblo, familia o lugar)', name: true }; }
     return { t: '', pend: true };
   }
   const glosa = L => glosaInfo(L).t || 'significado en español pendiente';
@@ -364,9 +366,10 @@
     if (!cell[0] && !hasH && !cell[3]) return '';
     let h = '';
     if (hasH) h = '<p class="he vh" lang="he" dir="rtl">' + esc(heb(cell[1])) + '</p>';
+    else if (cell[2] === 'omit') h = '<p class="missing vh">Este versículo no figura en el Códice de Leningrado, base del texto hebreo de la app; se conserva en otros manuscritos hebreos.</p>';
     else if (cell[2] === '^' || isOT) h = '<p class="missing vh">En el texto hebreo este versículo está unido al versículo anterior.</p>';
     else h = '<p class="missing vh">Este versículo no figura en la fuente hebrea utilizada.</p>';
-    const hn = cell[2] && cell[2] !== '^' ? ' <span class="hn">(hebreo ' + cell[2] + ')</span>' : '';
+    const hn = cell[2] && cell[2] !== '^' && cell[2] !== 'omit' ? ' <span class="hn">(hebreo ' + cell[2] + ')</span>' : '';
     const fav = isFav(id) ? '<span class="fav" aria-label="Guardado">★</span>' : '';
     const col = HL()[id]; const note = NOTES()[id];
     return '<article class="v' + (col ? ' hlc hlc-' + col : '') + '" id="v' + (opt.anchor || v) + '" data-v="' + id + '" tabindex="0">' + h +
