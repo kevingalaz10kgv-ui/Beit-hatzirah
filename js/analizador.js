@@ -62,7 +62,7 @@
     return R.forms.map(F => '<div class="an-form"><p class="he an-he" lang="he" dir="rtl">' + esc(F.form) + '</p>' + F.an.map(a => {
       const L = LX[a.lemma]; const v = PI.find(x => x.id === a.lemma); const verb = a.segs.find(s => s.kind === 'verbo'); const obj = a.segs.find(s => s.obj);
       return '<div class="an-an"><div class="an-segs">' + a.segs.map(s => '<span class="an-seg k-' + (s.kind || 'x') + '">' + esc(s.txt) + '</span>').join('') + '</div>' +
-        (L ? '<p>Lema: <a href="#dic-' + a.lemma + '"><b class="he" lang="he">' + esc(L[0]) + '</b></a> — ' + esc(L[3] || L[4]) + (L[7] ? ' · raíz <a class="he" lang="he" href="#raiz-' + encodeURIComponent(cons(L[7])) + '">' + esc(rootStr(L[7])) + '</a>' : '') + '</p>' : '') +
+        (L ? '<p>Lema: <a href="#dic-' + a.lemma + '"><b class="he" lang="he">' + esc(L[0]) + '</b></a> — ' + esc(BH_glosa(L)) + (L[7] ? ' · raíz <a class="he" lang="he" href="#raiz-' + encodeURIComponent(cons(L[7])) + '">' + esc(rootStr(L[7])) + '</a>' : '') + '</p>' : '') +
         (verb ? '<p class="an-verb"><b>' + esc(verb.binyan) + ' · ' + esc(verb.forma) + '</b>: ' + esc(verb.formaInfo) + '. ' + (verb.persona ? 'Quién realiza la acción: <b>' + esc(verb.persona) + '</b>. ' : '') + (obj ? 'A quién se dirige: <b>' + esc(obj.obj) + '</b>.' : '') + '</p>' : '') +
         '<p class="muted">' + a.n + (a.n === 1 ? ' vez' : ' veces') + ' en el Tanaj · primera: <a href="#' + B.refRoute(a.ref) + '">' + esc(B.refLabel(a.ref)) + '</a>' + (v ? ' · <a href="#pealim-' + v.id + '">Conjugaciones</a>' : '') + '</p></div>';
     }).join('') + '</div>').join('');
@@ -162,7 +162,7 @@
       const cls = EXT.verbClass ? EXT.verbClass(v.r).map(x => x[0]).join(', ') || 'Regular' : '';
       rows.push([v, L, ex, cls]); }
     out.innerHTML = '<div class="lab-tbl"><table><tr><th></th>' + rows.map(([v]) => '<th><a class="he" lang="he" href="#pealim-' + v.id + '">' + esc(v.he) + '</a><br><button class="mc-tool" data-act="cmp-del" data-k="' + v.id + '">quitar</button></th>').join('') + '</tr>' +
-      [['Raíz', r => '<span class="he" lang="he">' + esc(r[0].r) + '</span>'], ['Significado', r => esc(r[0].es || r[1][4])], ['Binyanim (apariciones registradas)', r => esc(r[2])], ['Clase', r => esc(r[3])], ['Frecuencia', r => r[0].n], ['Primera aparición', r => r[1][6] ? '<a href="#' + B.refRoute(r[1][6]) + '">' + esc(B.refLabel(r[1][6])) + '</a>' : '—']].map(([lbl, f]) => '<tr><th>' + lbl + '</th>' + rows.map(r => '<td>' + f(r) + '</td>').join('') + '</tr>').join('') + '</table></div>' + sug;
+      [['Raíz', r => '<span class="he" lang="he">' + esc(r[0].r) + '</span>'], ['Significado', r => esc(r[0].es || BH_glosa(r[1]))], ['Binyanim (apariciones registradas)', r => esc(r[2])], ['Clase', r => esc(r[3])], ['Frecuencia', r => r[0].n], ['Primera aparición', r => r[1][6] ? '<a href="#' + B.refRoute(r[1][6]) + '">' + esc(B.refLabel(r[1][6])) + '</a>' : '—']].map(([lbl, f]) => '<tr><th>' + lbl + '</th>' + rows.map(r => '<td>' + f(r) + '</td>').join('') + '</tr>').join('') + '</table></div>' + sug;
   }
   document.addEventListener('input', e => {
     if (e.target.id !== 'cmp-q') return; const q = e.target.value.trim(); const out = document.getElementById('cmp-s'); if (!q) { out.innerHTML = ''; return; }

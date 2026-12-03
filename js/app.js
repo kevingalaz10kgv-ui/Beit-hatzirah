@@ -2,7 +2,7 @@
    Aplicación principal (JavaScript sin dependencias). */
 (function () {
   'use strict';
-  const VERSION = '0.26.0';
+  const VERSION = '0.26.1';
   const EMBED = window.__BH_EMBED || null;
   const LOGO = (EMBED && EMBED.logo) || 'img/logo.webp';
   const LOGO_SM = (EMBED && (EMBED.logoSm || EMBED.logo)) || 'img/logo-sm.webp';
@@ -117,6 +117,20 @@
   // «fe» (concepto religioso) se presenta como «emunah»; se excluyen «dar fe», «buena fe» y «mala fe»
   const FE_RX = /(^|[^A-Za-zÀ-ÿ])([Ff])e(?=$|[^A-Za-zÀ-ÿ])/g, FE_NO = /(dar|doy|da|dio|dan|buena|mala)\s$/i;
   function emunah(t) { return (t || '').replace(FE_RX, (m, pre, F, off, all) => FE_NO.test(all.slice(Math.max(0, off - 6), off + pre.length)) ? m : pre + (F === 'F' ? 'Emunah' : 'emunah')); }
+
+  /* Significado en español de una entrada del léxico. Nunca se muestra la definición inglesa del léxico de Strong:
+     si falta el significado español, los nombres propios se describen en español y el resto se indica como pendiente. */
+  const PRN = { m: 'nombre de varón', f: 'nombre de mujer', loc: 'nombre de lugar', g: 'nombre de pueblo' };
+  function glosaInfo(L) {
+    if (!L) return { t: '', pend: true }; if (L[3]) return { t: L[3] };
+    const p = L[2] || '';
+    if (/n-pr/.test(p)) { const ks = [...new Set(p.split(/\s+/).map(x => x.replace('n-pr-', '')).filter(x => PRN[x]))].map(x => PRN[x]); let nm = EXT.translit ? EXT.translit(L[0]) : ''; nm = nm ? nm.charAt(0).toUpperCase() + nm.slice(1) : ''; return { t: (nm ? nm + ': ' : '') + (ks.length ? ks.join(' y ') : 'nombre propio'), name: true }; }
+    return { t: '', pend: true };
+  }
+  const glosa = L => glosaInfo(L).t || 'significado en español pendiente';
+  window.BH_glosa = glosa; window.BH_glosaInfo = glosaInfo;
+  /* Transliteración de Beit Hatzirah (ו = v, ח/כ = j) a partir del hebreo vocalizado; la del léxico de Strong solo como último recurso. */
+  window.BH_tr = L => { if (!L) return ''; const t = EXT.translit ? EXT.translit(L[0]) : ''; return t ? (/n-pr/.test(L[2] || '') ? t.charAt(0).toUpperCase() + t.slice(1) : t) : L[1]; };
   function es(s, html) {
     let t = emunah(s || '');
     if (prefs.orto && prefs.ver === 'rv') ORTO.forEach(([re, b]) => { t = t.replace(re, '$1' + b); });
@@ -329,7 +343,7 @@
         const lm = (ls[k] || '').split(' ')[0]; const seg = ts[k] || '';
         if (/^\d/.test(lm)) {
           const key = lm.replace(/\D/g, ''); const L = LX[key];
-          const gl = L ? (L[3] || (L[4] ? L[4] + ' <span class="muted">(léxico de Strong, en inglés)</span>' : '')) : '';
+          const gl = L ? esc(BH_glosa(L)) : '';
           const verb = m[0] === 'V';
           const gv = EXT.gematria ? EXT.gematria(seg).std : '';
           return '<div class="wa-seg"><span class="he" lang="he">' + esc(seg) + '</span><div><b>' + (L ? '<span class="he" lang="he">' + esc(L[0]) + '</span> ' : '') + (L && L[3] ? esc(L[3]) : gl) + '</b><span>' + esc(decodeSeg(m, lang)) + (L && L[1] ? ' · ' + esc(L[1]) : '') + (L && L[7] ? ' · raíz ' + esc(L[7]) : '') + (gv ? ' · gematría ' + gv : '') + '</span>' +
@@ -1038,7 +1052,7 @@
       for (const r of refs) { const m = r.match(/^(\w+) (\d+):(\d+)/); if (!m) continue; const d = await getBookV(m[1]); const cl = (d.c[+m[2] - 1] || [])[+m[3] - 1]; if (!cl) continue; const cross = BY[m[1]].nt !== BY[b].nt; h += '<a class="result" href="#leer-' + m[1] + '-' + m[2] + '-' + m[3] + '" data-act="close-sheet-nav"><b>' + esc(refLabel(r)) + (cross ? ' <span class="pill ok">' + (BY[m[1]].nt ? 'Brit Hadashá' : 'Tanaj') + '</span>' : '') + '</b><p>' + es(cl[0] || '', true) + '</p></a>'; }
       sheet('<h4>Referencias cruzadas: ' + esc(refOfId(el.dataset.id)) + '</h4>' + (h || '<p class="muted">No hay referencias cruzadas registradas para este versículo.</p>') + '<p class="muted" style="font-size:.8rem">Referencias más votadas de OpenBible.info (CC BY). Son conexiones sugeridas para el estudio, no interpretaciones.</p>');
     },
-    'w-save': async el => { const LX = await getJSON('lexico.json'); const L = LX[el.dataset.k]; if (!L || !EXT.saveWord) return; EXT.saveWord({ id: 'lx-' + el.dataset.k, he: L[0], tr: L[1], es: L[3], ref: el.dataset.ref }); el.textContent = 'Guardada ✓'; el.disabled = true; },
+    'w-save': async el => { const LX = await getJSON('lexico.json'); const L = LX[el.dataset.k]; if (!L || !EXT.saveWord) return; EXT.saveWord({ id: 'lx-' + el.dataset.k, he: L[0], tr: BH_tr(L), es: L[3], ref: el.dataset.ref }); el.textContent = 'Guardada ✓'; el.disabled = true; },
     'hl-filter': el => { hlFilter = el.dataset.c; route(); },
     'ver-sheet': () => verSheet(),
     'set-ver': el => { prefs.ver = el.dataset.v; savePrefs(); closeSheet(); toast(VERS[prefs.ver].name); route(); },

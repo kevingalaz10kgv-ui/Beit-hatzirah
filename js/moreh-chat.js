@@ -39,9 +39,9 @@
   }
   const rng = x => x.b + ' ' + x.s + (x.e && x.e !== x.s ? '-' + (x.e.split(':')[0] === x.s.split(':')[0] ? x.e.split(':')[1] : x.e) : '');
   const rngLabel = x => B.bookName(x.b) + ' ' + x.s + '–' + x.e;
-  const trOf = k => { const v = D.PI.find(x => x.id === k); return v ? v.tr : D.LX[k][1]; };
+  const trOf = k => { const v = D.PI.find(x => x.id === k); return v ? v.tr : (EXT.translit ? EXT.translit(D.LX[k][0]) : D.LX[k][1]); };
   const pron = k => EXT.translit ? EXT.translit(D.LX[k][0]) : trOf(k);
-  const gl = k => D.LX[k][3] || (D.LX[k][4] + ' (léxico de Strong, en inglés)');
+  const gl = k => BH_glosa(D.LX[k]);
 
   /* ---------- Reconocimiento de entidades ---------- */
   function findRef(q) {
@@ -82,16 +82,24 @@
   function findTopics(q) { const ws = norm(q).split(' ').filter(w => w.length > 3 && !STOP.has(w)); if (!ws.length || !D.BS) return []; return D.BS.temas.map(t => [t, ws.filter(w => norm(t.t + ' ' + t.b).includes(w)).length]).filter(x => x[1] >= Math.min(2, ws.length)).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 3); }
 
   /* ---------- Respuestas ---------- */
+  const CAT = p => { p = p || ''; if (/n-pr/.test(p)) return 'nombre propio'; const m = { v: 'verbo', 'n-m': 'sustantivo masculino', 'n-f': 'sustantivo femenino', n: 'sustantivo', a: 'adjetivo', 'a-m': 'adjetivo', 'a-f': 'adjetivo', adv: 'adverbio', prep: 'preposición', conj: 'conjunción', prt: 'partícula', inj: 'interjección', pron: 'pronombre', d: 'demostrativo', p: 'pronombre', r: 'relativo', i: 'interrogativo' }; return m[p.split(' ')[0]] || ''; };
+  let DIST = null;
+  async function countOf(k) { try { if (!DIST) DIST = await B.getJSON('indices/distribucion.json'); const t = (DIST[k] || []).reduce((s, x) => s + x[1], 0); return t || D.LX[k][5]; } catch (e) { return D.LX[k][5]; } }
+  /* Prefijo inseparable visible en una palabra frente a su lema (בְּ, לְ, כְּ, וְ, הַ, מִ) */
+  const PREF = { 'ב': 'la preposición בְּ («en, con»)', 'ל': 'la preposición לְ («a, para»)', 'כ': 'la preposición כְּ («como»)', 'ו': 'la conjunción וְ («y»)', 'ה': 'el artículo הַ («el, la»)', 'מ': 'la preposición מִ («de, desde»)' };
+  function partes(he, k) { const cs = s => (s || '').replace(/[^\u05D0-\u05EA]/g, ''); const w = cs(he), l = cs(D.LX[k][0]); if (w.length === l.length + 1 && w.slice(1) === l && PREF[w[0]]) return '<p><b class="he" lang="he">' + esc(he) + '</b> está formada por ' + PREF[w[0]] + ' y la palabra <b class="he" lang="he">' + esc(D.LX[k][0]) + '</b>.</p>'; return ''; }
   async function aMeaning(k, extra) {
-    const L = D.LX[k]; const v1 = L[6] ? await verseBlock(L[6], true) : '';
-    const fam = (L[7] && D.RA[L[7]] || []).filter(x => x !== k && D.LX[x][3]).slice(0, 4);
-    const g = EXT.gematria ? EXT.gematria(L[0]).std : null;
-    return { expr: 'explicativo', title: L[0] + ' — ' + trOf(k), blocks: (extra || []).concat([
-      blk('ling', '<p><b class="he" lang="he">' + esc(L[0]) + '</b> se pronuncia <b>' + esc(pron(k)) + '</b> y significa <b>' + esc(gl(k)) + '</b>. ' + (L[7] ? 'Raíz: <b class="he" lang="he">' + esc(rootStr(L[7])) + '</b>. ' : '') + 'Aparece ' + L[5].toLocaleString('es') + ' veces en el Tanaj' + (g ? ' · gematría ' + g : '') + '.</p>'),
-      L[6] ? blk('texto', '<p>Primera aparición:</p>' + v1) : null,
+    const L = D.LX[k]; const v1 = L[6] ? await verseBlock(L[6], true) : ''; const G = BH_glosaInfo(L); const isName = /n-pr/.test(L[2] || '');
+    const fam = (!isName && L[7] && D.RA[L[7]] || []).filter(x => x !== k && D.LX[x] && D.LX[x][3]).slice(0, 4);
+    const g = EXT.gematria ? EXT.gematria(L[0]).std : null; const n = await countOf(k); const cat = CAT(L[2]);
+    const sig = G.t ? (isName ? '<b>' + esc(G.t) + '</b>' : 'significa <b>' + esc(G.t) + '</b>') : 'todavía no tiene un significado en español verificado en el diccionario de Beit Hatzirah';
+    const raiz = L[7] ? (isName ? '<p>El léxico Brown-Driver-Briggs lo clasifica junto a <b class="he" lang="he">' + esc(rootStr(L[7])) + '</b>, pero en los nombres propios esa clasificación no equivale a una raíz verbal y la etimología suele ser discutida.</p>' : '<p>Raíz, según el léxico Brown-Driver-Briggs: <b class="he" lang="he">' + esc(rootStr(L[7])) + '</b>. La raíz agrupa palabras emparentadas; el significado de cada una se establece por su uso en el texto.</p>') : '';
+    return { expr: 'explicativo', title: L[0] + ' — ' + (isName && G.t ? G.t.split(':')[0] : trOf(k)), blocks: (extra || []).concat([
+      blk('ling', (isName ? '<p><b class="he" lang="he">' + esc(L[0]) + '</b> se pronuncia <b>' + esc(pron(k)) + '</b>. Es un nombre propio' + (G.t.split(': ').slice(1).join(': ') ? ' (' + esc(G.t.split(': ').slice(1).join(': ')) + ')' : '') + '.</p>' : '<p><b class="he" lang="he">' + esc(L[0]) + '</b> se pronuncia <b>' + esc(pron(k)) + '</b>' + (cat ? ' (' + cat + ')' : '') + ' y ' + sig + '.</p>') + raiz + '<p>Aparece <b>' + n.toLocaleString('es') + '</b> ' + (n === 1 ? 'vez' : 'veces') + ' en el Tanaj, contando todas sus formas (con prefijos, sufijos y conjugaciones), según el análisis morfológico del texto masorético.' + (g ? ' Gematría: ' + g + '.' : '') + '</p>'),
+      L[6] ? blk('texto', '<p>Primera aparición:</p>' + v1 + (G.pend ? '<p class="mc-small">La traducción española del versículo muestra cómo se entiende la palabra en este contexto.</p>' : '')) : null,
       fam.length ? blk('ling', '<p>Palabras de la misma raíz: ' + fam.map(x => '<a href="#dic-' + x + '"><span class="he" lang="he">' + esc(D.LX[x][0]) + '</span> «' + esc(D.LX[x][3]) + '»</a>').join(', ') + '.</p>') : null].filter(Boolean)),
-      sources: [['Ficha en el diccionario', 'dic-' + k], ['Todas sus apariciones', 'concordancia-' + k]].concat(L[7] ? [['Su raíz', 'raiz-' + encodeURIComponent(plain(L[7]))]] : []),
-      say: 'La palabra ' + pron(k) + ' significa ' + gl(k) + '.', hePron: L[0], follow: [['¿Cuál es su raíz?', 'raíz de ' + L[0]], ['¿Dónde aparece?', 'dónde aparece ' + L[0]], ['Hazme preguntas', 'hazme preguntas']], ctx: { word: k } };
+      sources: [['Ficha en el diccionario', 'dic-' + k], ['Todas sus apariciones', 'concordancia-' + k]].concat(L[7] && !isName ? [['Su raíz', 'raiz-' + encodeURIComponent(plain(L[7]))]] : []),
+      say: 'La palabra ' + pron(k) + (G.t ? (isName ? ': ' + G.t : ' significa ' + G.t) : ''), hePron: L[0], follow: (isName ? [] : [['¿Cuál es su raíz?', 'raíz de ' + L[0]]]).concat([['¿Dónde aparece?', 'dónde aparece ' + L[0]], ['Hazme preguntas', 'hazme preguntas']]), ctx: { word: k } };
   }
   async function aRoot(k) {
     const L = D.LX[k]; if (!L[7]) return { expr: 'comprensivo', blocks: [blk('dato', '<p>El índice de raíces (Brown-Driver-Briggs) que usa Beit Hatzirah no registra una raíz para <span class="he" lang="he">' + esc(L[0]) + '</span>. Puede ser un nombre propio, una palabra primitiva o una palabra de origen extranjero.</p>')], sources: [['Ficha en el diccionario', 'dic-' + k]], ctx: { word: k } };
@@ -100,11 +108,15 @@
       sources: [['Familia completa de la raíz', 'raiz-' + encodeURIComponent(plain(L[7]))], ['Ficha de la palabra', 'dic-' + k]], say: 'La raíz es ' + L[7].split('').join(', ') + '.', follow: [['¿Qué significa?', 'qué significa ' + L[0]], ['¿Cómo se pronuncia?', 'cómo se pronuncia ' + L[0]]], ctx: { word: k } };
   }
   async function aPron(k) { const L = D.LX[k]; return { expr: 'entusiasmado', blocks: [blk('ling', '<p><b class="he" lang="he">' + esc(L[0]) + '</b> se pronuncia <b>' + esc(pron(k)) + '</b> (transliteración de Beit Hatzirah: ו = v, ח y כ = j). Toca «Escuchar en hebreo» para oírla con la voz del teléfono.</p>')], sources: [['Ficha en el diccionario', 'dic-' + k]], hePron: L[0], ctx: { word: k } }; }
-  async function aFirst(k) { const L = D.LX[k]; return { expr: 'sorprendido', blocks: [blk('ling', '<p><b class="he" lang="he">' + esc(L[0]) + '</b> aparece por primera vez en ' + refLink(L[6]) + ', según el análisis del texto hebreo.</p>'), blk('texto', await verseBlock(L[6], true))], sources: [['Abrir el versículo', B.refRoute(L[6])], ['Ficha en el diccionario', 'dic-' + k]], ctx: { word: k, ref: L[6] } }; }
+  async function aFirst(k, enTora) {
+    const L = D.LX[k]; const cat = CAT(L[2]); const fam = L[7] && !/n-pr/.test(L[2] || '') ? (D.RA[L[7]] || []).filter(x => x !== k && D.LX[x] && D.LX[x][6]) : [];
+    const ord = r => { const [b, cv] = r.split(' '); const [c1, v1] = cv.split(':').map(Number); return B.BOOKS.findIndex(x => x.c === b) * 1e6 + c1 * 1e3 + v1; };
+    const earlier = fam.filter(x => ord(D.LX[x][6]) < ord(L[6])).sort((a, b) => ord(D.LX[a][6]) - ord(D.LX[b][6]))[0];
+    return { expr: 'sorprendido', blocks: [blk('ling', '<p><b class="he" lang="he">' + esc(L[0]) + '</b>' + (cat ? ' (' + cat + ')' : '') + ' aparece por primera vez en ' + refLink(L[6]) + ', según el análisis morfológico del texto hebreo.</p>' + (enTora && B.BOOKS.findIndex(x => x.c === L[6].split(' ')[0]) > 4 ? '<p>No aparece en la Torá (Bereshit a Devarim): su primera aparición está en ' + esc(B.refLabel ? B.refLabel(L[6]) : L[6]) + '.</p>' : '') + (earlier ? '<p>Otra palabra de la misma raíz aparece antes: <b class="he" lang="he">' + esc(D.LX[earlier][0]) + '</b> (' + esc(CAT(D.LX[earlier][2])) + (D.LX[earlier][3] ? ', «' + esc(D.LX[earlier][3]) + '»' : '') + ') en ' + refLink(D.LX[earlier][6]) + '. El análisis cuenta cada palabra de la raíz por separado.</p>' : '')), blk('texto', await verseBlock(L[6], true))], sources: [['Abrir el versículo', B.refRoute(L[6])], ['Ficha en el diccionario', 'dic-' + k], ['Todas sus apariciones', 'concordancia-' + k]], refsAll: [L[6]].concat(earlier ? [D.LX[earlier][6]] : []), ctx: { word: k, ref: L[6] } }; }
   async function aOcc(k) {
-    const L = D.LX[k]; const refs = (D.LEM[k] || []).slice(0, 5); let h = '';
+    const L = D.LX[k]; const refs = (D.LEM[k] || []).slice(0, 5); let h = ''; const n = await countOf(k);
     for (const r of refs) h += await verseBlock(r, false);
-    return { expr: 'explicativo', blocks: [blk('dato', '<p><b class="he" lang="he">' + esc(L[0]) + '</b> aparece ' + L[5].toLocaleString('es') + ' veces en el Tanaj.' + (refs.length ? ' Algunos pasajes:' : ' La concordancia muestra todos los versículos.') + '</p>'), refs.length ? blk('trad', h) : null].filter(Boolean), sources: [['Concordancia completa', 'concordancia-' + k]], ctx: { word: k } };
+    return { expr: 'explicativo', blocks: [blk('dato', '<p><b class="he" lang="he">' + esc(L[0]) + '</b> aparece ' + n.toLocaleString('es') + ' ' + (n === 1 ? 'vez' : 'veces') + ' en el Tanaj, contando todas sus formas (con prefijos, sufijos y conjugaciones), según el análisis morfológico del texto masorético.' + (refs.length ? ' Algunos pasajes:' : ' La concordancia muestra todos los versículos.') + '</p>'), refs.length ? blk('trad', h) : null].filter(Boolean), sources: [['Concordancia completa', 'concordancia-' + k]], ctx: { word: k } };
   }
   async function aDiff(k1, k2) {
     const row = k => { const L = D.LX[k]; return '<td><b class="he" lang="he">' + esc(L[0]) + '</b><br>' + esc(pron(k)) + '</td><td>' + esc(gl(k)) + '</td><td>' + (L[7] ? '<span class="he" lang="he">' + esc(L[7]) + '</span>' : '—') + '</td><td>' + L[5] + '</td>'; };
@@ -200,7 +212,8 @@
   async function aRecord(r, level) {
     const t = CATT[r.cat] || 'ense'; let refs = ''; for (const x of r.refs.slice(0, level === 'deep' ? 6 : 3)) refs += await verseBlock(x, false);
     const words = (r.palabras || []).filter(k => D.LX[k]);
-    const blocks = [blk(t, '<p>' + esc(r.directa) + '</p>' + (r.sencillo && r.sencillo !== r.directa ? '<p>' + esc(r.sencillo) + '</p>' : ''))];
+    const dir0 = (r.directa || '').replace(/[.\s]+$/, ''); const dup = r.sencillo && dir0 && r.sencillo.startsWith(dir0);
+    const blocks = [blk(t, (dup ? '' : '<p>' + esc(r.directa) + '</p>') + (r.sencillo && r.sencillo !== r.directa ? '<p>' + esc(r.sencillo) + '</p>' : ''))];
     if (r.ejemplo) blocks.push(blk('ling', '<p class="he mc-he" lang="he" dir="rtl">' + esc(r.ejemplo[0]) + '</p><p><i>' + esc(r.ejemplo[1]) + '</i> — «' + esc(r.ejemplo[2]) + '»</p>'));
     if ((level === 'deep' || ['historia', 'arqueologia', 'fiestas', 'tora', 'verbos'].includes(r.cat)) && (r.profundo || []).length) blocks.push(blk(r.cat === 'conceptos' ? 'texto' : t, r.profundo.map(x => '<p>' + esc(x) + '</p>').join('')));
     if (words.length) blocks.push(blk('ling', '<p>Palabras hebreas: ' + words.map(k => '<a href="#dic-' + k + '"><span class="he" lang="he">' + esc(D.LX[k][0]) + '</span> «' + esc(gl(k)) + '»</a>').join(', ') + '.</p>'));
@@ -219,7 +232,7 @@
   async function aVerb(k) {
     const v = D.PI.find(x => x.id === k); if (!v) return null; const cls = EXT.verbClass ? EXT.verbClass(v.r) : [];
     const BIN = { q: 'Qal', N: 'Nifal', p: 'Piel', P: 'Pual', h: 'Hifil', H: 'Hofal', t: 'Hitpael' };
-    return { expr: 'explicativo', title: 'El verbo ' + v.he, blocks: [blk('ling', '<p><b class="he" lang="he">' + esc(v.he) + '</b> (' + esc(v.tr) + '): <b>' + esc(v.es || gl(k)) + '</b>. Raíz <span class="he" lang="he">' + esc(v.r) + '</span>; aparece ' + v.n + ' veces. Binyanim documentados en el Tanaj: ' + (v.st || '').split('').map(c => BIN[c]).filter(Boolean).join(', ') + '.</p>' + (cls.length ? '<p>Clase: ' + cls.map(c => '<b>' + esc(c[0]) + '</b> — ' + esc(c[1])).join(' ') + '</p>' : '<p>Es un verbo regular (fuerte).</p>'))],
+    return { expr: 'explicativo', title: 'El verbo ' + v.he, blocks: [blk('ling', '<p><b class="he" lang="he">' + esc(v.he) + '</b> (' + esc(v.tr) + '): <b>' + esc(v.es || gl(k)) + '</b>. Raíz <span class="he" lang="he">' + esc(v.r) + '</span>; aparece ' + v.n + ' veces en el Tanaj (todas sus formas conjugadas, según el análisis morfológico del texto). Binyanim documentados en el Tanaj: ' + (v.st || '').split('').map(c => BIN[c]).filter(Boolean).join(', ') + '.</p>' + (cls.length ? '<p>Clase: ' + cls.map(c => '<b>' + esc(c[0]) + '</b> — ' + esc(c[1])).join(' ') + '</p>' : '<p>Es un verbo regular (fuerte).</p>'))],
       sources: [['Tablas de conjugación en PEALIM', 'pealim-' + k], ['Los siete binyanim', 'bib-g-binyanim']], ctx: { word: k }, hePron: v.he, follow: [['¿Qué son los binyanim?', '¿qué son los binyanim?'], ['Conexiones', 'muéstrame las conexiones de ' + v.he]] };
   }
   async function aConnections(k) {
@@ -254,7 +267,7 @@
   /* ---------- Versículo palabra por palabra, capítulo, paradigma, variantes ---------- */
   async function aWordByWord(r) {
     const ref = r.b + ' ' + r.c + ':' + (r.v || 1); const { C } = await EXT.chapterAnalysis(r.b, r.c); const V = C.verses.find(x => x.v === (r.v || 1)); if (!V) return null;
-    const rows = V.words.map(w => { const k = (w[1].split('/').map(x => x.replace(/[^\d]/g, '')).filter(Boolean).pop() || ''); const L = D.LX[k]; const segs = EXT.decodeMorph ? EXT.decodeMorph(w[2]) : []; const f = w[0].replace(/\//g, ''); return '<tr><td class="he" lang="he">' + esc(f) + '</td><td>' + esc(EXT.translit ? EXT.translit(f) : '') + '</td><td>' + (L ? '<a href="#dic-' + k + '">' + esc(L[3] || L[4]) + '</a>' : '—') + '</td><td>' + esc(segs.map(x => x.txt).join(' + ')) + '</td></tr>'; }).join('');
+    const rows = V.words.map(w => { const k = (w[1].split('/').map(x => x.replace(/[^\d]/g, '')).filter(Boolean).pop() || ''); const L = D.LX[k]; const segs = EXT.decodeMorph ? EXT.decodeMorph(w[2]) : []; const f = w[0].replace(/\//g, ''); return '<tr><td class="he" lang="he">' + esc(f) + '</td><td>' + esc(EXT.translit ? EXT.translit(f) : '') + '</td><td>' + (L ? '<a href="#dic-' + k + '">' + esc(BH_glosa(L)) + '</a>' : '—') + '</td><td>' + esc(segs.map(x => x.txt).join(' + ')) + '</td></tr>'; }).join('');
     return { expr: 'explicativo', title: B.refLabel(ref) + ' palabra por palabra', blocks: [blk('texto', '<p class="he mc-he" lang="he" dir="rtl">' + esc(V.heT.replace(/[\u0591-\u05AF]/g, '')) + '</p>'), blk('ling', '<div class="mc-tbl"><table><tr><th>Hebreo</th><th>Transliteración</th><th>Significado</th><th>Análisis</th></tr>' + rows + '</table></div>'), blk('trad', '<p>' + esc(V.es) + '</p>')], sources: [['Análisis interlineal del capítulo', 'interlineal-' + r.b + '-' + r.c + '-' + (r.v || 1)]], ctx: { ref } };
   }
   async function aChapterStudy(r) {
@@ -288,7 +301,7 @@
       case 'tema': return aTopic(x);
       case 'faq': return { expr: 'reflexivo', title: x.q, blocks: [blk('ense', '<p>' + esc(x.b) + '</p>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '')), blk('texto', '<p>En el Tanaj: ' + R(x.rt) + '.</p>' + ((x.ra || []).length ? '<p>En el Brit Hadashá: ' + R(x.ra) + '.</p>' : '')), (x.con || []).length ? blk('ling', '<p>' + x.con.map(esc).join('<br>') + '</p>') : null, x.obj ? blk('interp', '<p><b>Objeción frecuente:</b> ' + esc(x.obj) + '</p><p><b>Cómo responder:</b> ' + esc(x.resp || '') + '</p>') : null].filter(Boolean), sources: [['Abrir en Besorá', d.route]], refsAll: (x.rt || []).concat(x.ra || []), short: x.b };
       case 'prof': { const T = { explicito: 'cumplimiento explícito', mesianica: 'interpretación mesiánica', tipologia: 'tipología', parcial: 'cumplimiento parcial', futuro: 'expectativa futura' }; return { expr: 'reflexivo', title: x.t, blocks: [blk('texto', '<p>Tanaj: ' + refLink(x.ta) + '</p>' + await verseBlock(x.ta, true)), blk('trad', '<p>Brit Hadashá: ' + refLink(x.ap) + '</p>' + await verseBlock(x.ap, false)), blk('ctx', '<p>' + esc(x.ctx) + '</p>'), blk('interp', '<p>' + esc(x.rel) + '</p><p class="mc-small">Indicador: ' + esc(T[x.tipo] || x.tipo) + '.</p>')], sources: [['Las profecías del Mashíaj', 'besora-profecias']], refsAll: [x.ta, x.ap] }; }
-      case 'par': { const r = await aParasha(x, /relacion|otros pasajes|relaciona|haftar/.test(n) ? 'rel' : ''); if (/significa/.test(n)) { const wk = findWords(x.he).filter(k => D.LX[k][3]).slice(0, 1); if (wk.length) { const w = await aMeaning(wk[0]); r.blocks.push(blk('ling', '<p>Como palabra: ' + w.blocks[0].html.replace(/<\/?p>/g, '') + '</p>')); } } return r; }
+      case 'par': { const r = await aParasha(x, /relacion|otros pasajes|relaciona|haftar/.test(n) ? 'rel' : ''); if (/significa/.test(n)) { const wk = findWords(x.he).filter(k => D.LX[k][3]).slice(0, 1); if (wk.length) { const w = await aMeaning(wk[0]); r.blocks.push(blk('ling', partes(x.he, wk[0]) + '<p>Como palabra: ' + w.blocks[0].html.replace(/<\/?p>/g, '') + '</p>')); } } return r; }
       case 'tef': return aTefila(x);
       case 'msg': case 'vdd': return { expr: 'reflexivo', title: x.titulo || (x.refLabel + ' — ' + x.tema), blocks: [blk('texto', await verseBlock(x.ref, true)), x.contexto ? blk('ctx', '<p>' + esc(x.contexto) + '</p>') : null, blk('ense', '<p>' + esc(x.reflexion) + '</p>')].filter(Boolean), sources: [[KBT[d.type], d.route], ['Abrir el versículo', B.refRoute(x.ref)]] };
       case 'nombre': return { expr: 'reflexivo', title: x.tr + ' (' + x.he + ')', blocks: [blk('ling', '<p><b class="he" lang="he">' + esc(x.he) + '</b> — ' + esc(x.tr) + ': «' + esc(x.sig) + '».</p>'), blk('ense', '<p>' + esc(x.exp) + '</p>')], sources: [['Nombres divinos', 'dicnombres']] };
@@ -314,7 +327,7 @@
       case 'personaje': { const CT = { independiente: 'Documentado por fuentes independientes de la Biblia.', indirecta: 'Mencionado indirectamente en fuentes externas.', biblica: 'Conocido principalmente por el texto bíblico.', debatida: 'Su historicidad o identificación se discute.' };
         return { expr: 'reflexivo', title: x.t, blocks: [blk('dato', '<p><b>' + esc(x.t) + '</b> · ' + esc(x.periodo.replace(/\.$/, '')) + '.</p><p>' + esc(CT[x.cat]) + '</p>'), blk('ctx', '<p><b>Fuentes extrabíblicas:</b> ' + esc(x.fuentes) + '</p><p><b>Fuentes bíblicas:</b> ' + x.refs.map(refLink).join(', ') + '</p>')], sources: [['Personajes históricos', 'arqueologia-personajes']] }; }
       case 'curso': return { expr: 'entusiasmado', title: x.t, blocks: [blk('dato', '<p><b>' + esc(x.t) + '</b> (<span class="he" lang="he">' + esc(x.he) + '</span>) · ' + esc(x.nivel) + ' · ' + esc(x.cat) + '.</p><p>' + esc(x.desc) + '</p>'), blk('ense', '<p>Objetivos:</p><ul>' + x.obj.map(o => '<li>' + esc(o) + '</li>').join('') + '</ul><p>' + x.mods.length + ' módulos, ' + x.mods.reduce((t, m) => t + m[1].length, 0) + ' lecciones y una evaluación con certificado interno.</p>')], sources: [['Abrir el curso', d.route], ['Bet Midrash', 'betmidrash']] };
-      case 'mishkan': return { expr: 'explicativo', title: x.es, blocks: [blk('dato', '<p><b>' + esc(x.es) + '</b> (<span class="he" lang="he">' + esc(x.he) + '</span>) · ' + esc(x.grupo) + '.</p><p>' + esc(x.desc) + '</p>'), blk('ctx', '<p><b>Materiales:</b> ' + esc(x.mat) + '. <b>Medidas en el texto:</b> ' + esc(x.medidas) + '. <b>Función:</b> ' + esc(x.funcion) + ' <b>Ubicación:</b> ' + esc(x.ubic) + '.</p><p class="mc-small">1 codo ≈ 44,5 a 52,5 cm (aproximado).</p>')].concat(x.nota ? [blk('interp', '<p><b>Reconstrucción:</b> ' + esc(x.nota) + '</p>')] : []), sources: [['Ficha', d.route], ['Plano del Mishkán', 'mishkan-plano']], refsAll: x.refs };
+      case 'mishkan': return { expr: 'explicativo', title: x.es, blocks: [blk('dato', '<p><b>' + esc(x.es) + '</b> (<span class="he" lang="he">' + esc(x.he) + '</span>) · ' + esc(x.grupo) + '.</p><p>' + esc(x.desc) + '</p>'), blk('ctx', '<p>' + [['Materiales', x.mat], ['Medidas en el texto', x.medidas], ['Función', x.funcion], ['Ubicación', x.ubic]].filter(p => p[1] && String(p[1]).trim() !== '—').map(p => '<b>' + p[0] + ':</b> ' + esc(String(p[1]).replace(/\.$/, '')) + '.').join(' ') + '</p>' + (/codo/.test(x.medidas || '') ? '<p class="mc-small">1 codo ≈ 44,5 a 52,5 cm (aproximado).</p>' : ''))].concat(x.nota ? [blk('interp', '<p><b>Reconstrucción:</b> ' + esc(x.nota) + '</p>')] : []), sources: [['Ficha', d.route], ['Plano del Mishkán', 'mishkan-plano']], refsAll: x.refs };
       case 'persona': { const nm = id => { const p = (x.by || []).find(q => q.id === id); return p ? p.es : ''; }; return { expr: 'explicativo', title: x.es, blocks: [blk('dato', '<p><b>' + esc(x.es) + '</b> (<span class="he" lang="he">' + esc(x.he) + '</span>).</p><p>' + (x.padre ? 'Padre: ' + esc(nm(x.padre)) + '. ' : '') + (x.madre ? 'Madre: ' + esc(nm(x.madre)) + '. ' : '') + ((x.conyuges || []).length ? 'Cónyuges: ' + x.conyuges.map(nm).map(esc).join(', ') + '. ' : '') + '</p>' + (x.hijos.length ? '<p><b>Hijos que registra el texto:</b> ' + x.hijos.map(esc).join(', ') + '.</p>' : '')), blk('texto', '<p>' + x.refs.map(refLink).join(', ') + '</p>' + (x.nota ? '<p>' + esc(x.nota) + '</p>' : ''))], sources: [['Ficha genealógica', d.route], ['Árbol', 'genealogias-arbol-' + x.id]], refsAll: x.refs }; }
       case 'elemento': return { expr: 'explicativo', title: x.es, blocks: [blk('dato', '<p><b>' + esc(x.es) + '</b> (<span class="he" lang="he">' + esc(x.he) + '</span>) · ' + esc(x.cat) + '.</p><p><b>Identificación:</b> ' + esc(x.ident) + '</p>'), blk('ctx', '<p>' + esc(x.uso) + '</p>' + (x.simb && x.simb !== '—' ? '<p><b>En los textos:</b> ' + esc(x.simb) + '</p>' : '')), blk('texto', '<p>' + x.refs.map(refLink).join(', ') + ' · <a href="#concordancia-' + x.k + '">todas las apariciones</a></p>')], sources: [['Enciclopedia', d.route]], refsAll: x.refs };
       case 'lugar': return { expr: 'explicativo', title: x.es, blocks: [blk('dato', '<p><b>' + esc(x.es) + '</b>' + (x.he ? ' (<span class="he" lang="he">' + esc(x.he) + '</span>)' : '') + '.</p><p>' + esc({ segura: 'Identificación segura.', probable: 'Identificación probable.', tradicion: 'Identificación tradicional.', incierta: 'Ubicación incierta.', region: 'Región aproximada.' }[x.certeza] || '') + ' ' + esc(x.nota || '') + '</p><p class="mc-small">Coordenadas aproximadas: ' + x.lat.toFixed(2) + '°, ' + x.lon.toFixed(2) + '°</p>')], sources: [['Mapa', d.route], ['Recorridos', 'recorridos']] };
@@ -356,6 +369,33 @@
   }
 
   /* ---------- Interpretar la pregunta ---------- */
+
+  /* ---------- Revisión de cada respuesta antes de mostrarla ---------- */
+  const EN_RX = /\b(the|of|and|from|with|which|who|whose|this|that|their|his|her|its|father|daughter|king|lord|people|city|place|name|be|by|or|an|to|in|for|is|are|was|were|it)\b/gi;
+  async function validar(a) {
+    const issues = []; if (!a) return a; a.blocks = (a.blocks || []).filter(Boolean);
+    const seen = new Set(); a.blocks = a.blocks.filter(b => { const k = (b.html || '').replace(/\s+/g, ' '); if (seen.has(k)) { issues.push('bloque repetido'); return false; } seen.add(k); return true; });
+    const box = document.createElement('div');
+    for (const b of a.blocks) {
+      if (/«[^«»<]*«[^«»<]*»[^«»<]*»/.test(b.html || '')) { b.html = b.html.replace(/«([^«»<]*)«([^«»<]*)»([^«»<]*)»/g, '«$1“$2”$3»'); issues.push('comillas anidadas corregidas'); }
+      box.innerHTML = b.html || ''; let changed = false;
+      const ps = [...box.querySelectorAll(':scope > p')]; for (let i = 1; i < ps.length; i++) { const a0 = ps[i - 1].textContent.replace(/[.\s]+$/, '').trim(), a1 = ps[i].textContent.trim(); if (a0.length > 12 && a1.startsWith(a0)) { ps[i - 1].remove(); issues.push('párrafo repetido'); changed = true; } }
+      const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+      nodes.forEach(t => { let v = t.nodeValue;
+        if (/undefined|NaN|\[object Object\]|\uFFFD/.test(v)) { v = v.replace(/undefined|NaN|\[object Object\]|\uFFFD/g, ''); issues.push('valor técnico eliminado'); }
+        const en = (v.replace(/[\u0590-\u05FF]+/g, ' ').match(EN_RX) || []); const enSet = new Set(en.map(x => x.toLowerCase())); const latin = (v.match(/[A-Za-zÁÉÍÓÚáéíóúñÑ]+/g) || []).length;
+        if (enSet.size >= 2 && latin && en.length / latin > .2 && !t.parentElement.closest('.he,[lang=he]')) { v = '[texto sin traducción verificada omitido]'; issues.push('inglés detectado'); }
+        v = v.replace(/\b([1-3]?[A-Z]{2,3}) (\d+):(\d+)(?:-(\d+))?\b/g, (m0, bk, ch, v1, v2) => B.BY[bk] ? B.bookName(bk) + ' ' + ch + ':' + v1 + (v2 ? '–' + v2 : '') : m0);
+        if (v !== t.nodeValue) { t.nodeValue = v; changed = true; } });
+      // enlaces a pasajes: deben existir
+      for (const el of [...box.querySelectorAll('a[href^="#leer-"],a[href^="#mikra-"]')]) { const m = el.getAttribute('href').match(/^#(?:leer|mikra)-([1-3]?[A-Z]{2,3})-(\d+)(?:-(\d+))?/); if (!m) continue; let ok = !!B.BY[m[1]]; if (ok) { try { const d = await B.getBookV(m[1]); const ch = d.c[+m[2] - 1]; ok = !!ch && (!m[3] || +m[3] <= ch.length); } catch (e) { ok = false; } } if (!ok) { el.replaceWith(document.createTextNode(el.textContent)); issues.push('referencia inexistente quitada: ' + m[0]); changed = true; } }
+      if (changed) b.html = box.innerHTML;
+    }
+    if (a.refsAll) { const ok = []; for (const r of a.refsAll) { const m = (r || '').match(/^([1-3]?[A-Z]{2,3}) (\d+):(\d+)/); if (!m || !B.BY[m[1]]) { issues.push('referencia inexistente: ' + r); continue; } try { const d = await B.getBookV(m[1]); if (d.c[+m[2] - 1] && +m[3] <= d.c[+m[2] - 1].length) ok.push(r); else issues.push('referencia inexistente: ' + r); } catch (e) { ok.push(r); } } a.refsAll = ok; }
+    if (!a.blocks.length) { a.blocks = [blk('dato', '<p>No encontré información verificada para responder esta pregunta con el contenido de Beit Hatzirah. Prefiero decírtelo antes que darte un dato inseguro. Puedes buscarla en la <a href="#buscar-todo">búsqueda global</a> o formularla de otra manera.</p>')]; issues.push('respuesta vacía'); }
+    if (a.follow) { const fs = new Set(); a.follow = a.follow.map(f => Array.isArray(f) ? f : [String(f), String(f)]).filter(f => f[0] && !fs.has(f[0].toLowerCase()) && fs.add(f[0].toLowerCase())); }
+    a.check = { ok: !issues.length, issues }; return a;
+  }
   /* ---------- Modos de trabajo y memoria de estudio (con permiso) ---------- */
   const MODES = [['ensenanza', 'Enseñanza'], ['investigador', 'Investigador'], ['hebreo', 'Hebreo'], ['estudio', 'Preparar un estudio'], ['preguntas', 'Preguntas'], ['comparacion', 'Comparación'], ['docente', 'Docente']];
   const mode = () => (B.Store.get('moreh', {}) || {}).modo || 'ensenanza';
@@ -367,14 +407,16 @@
     const am = n0.match(/(?:donde|en que pasajes|en que libros) (?:aparece|aparecen|se menciona|se mencionan) (?:el |la |los |las )?(.+?)(?: en (?:las escrituras|la biblia|el tanaj|la tora))?\??$/);
     if (am && EXT.mundo) { const E = await EXT.mundo.load('enciclopedia.json'); const t = am[1].trim(); const e = E.entradas.find(x => norm(x.es).split(/[ ,(]/)[0] === t.split(' ')[0] || norm(x.es) === t); if (e) q2 = '¿Qué es ' + e.es + '?'; }
     const dm = n0.match(/distancia (?:aproximada )?(?:hay |existe )?entre (.+?) y (.+?)\??$/);
-    if (dm && EXT.mundo) { const R = await EXT.mundo.load('recorridos.json'); const f = s => R.lugares.find(l => norm(l.es).includes(s.trim().replace(/^(el|la|los|las) /, ''))); const A = f(dm[1]), Z = f(dm[2]);
+    if (dm && EXT.mundo) { const R = await EXT.mundo.load('recorridos.json'); const ALI = { belen: 'beit lejem', hebron: 'jevron', jerico: 'yerijo', siquem: 'shejem', betel: 'bet-el', beerseba: 'beer-sheva', samaria: 'shomron', gabaon: 'givon', silo: 'shilo', engadi: 'en-guedi', sarepta: 'tzarfat', jezreel: 'yizreel', nebo: 'nevo', 'cades barnea': 'kadesh-barnea', cades: 'kadesh', haran: 'jaran', sinai: 'sinai', carmelo: 'carmel', siclag: 'tziklag', ur: 'ur de los caldeos', moria: 'moria', horeb: 'horev' };
+      const f = s => { s = s.trim().replace(/^(el|la|los|las|monte|ciudad de) /, ''); s = ALI[s] || s; return R.lugares.find(l => norm(l.es).includes(s)) || R.lugares.find(l => norm(l.es).replace(/-/g, ' ').includes(s.replace(/-/g, ' '))); }; const A = f(dm[1]), Z = f(dm[2]);
       if (A && Z) { const km = Math.round(EXT.mundo.hav(A, Z)); return { expr: 'explicativo', title: A.es + ' – ' + Z.es, blocks: [blk('dato', '<p>Entre <b>' + esc(A.es) + '</b> y <b>' + esc(Z.es) + '</b> hay unos <b>' + km + ' km en línea recta</b> (cálculo con coordenadas aproximadas; el camino real era más largo).</p>' + ([A, Z].some(l => l.certeza === 'incierta') ? '<p>Una de las ubicaciones es incierta: la distancia es solo orientativa.</p>' : ''))], sources: [['Mapa de lugares', 'recorridos-mapa-' + A.id]] }; } }
     const a = await respondCore(q2); if (!a || !a.blocks) return a;
     const plain = h => (h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     if (m === 'investigador' && EXT.kb) { const R = (await EXT.kb.search(q, { limit: 8 })).filter(r => r.s > 3); if (R.length) a.blocks.push(blk('ling', '<p><b>Fuentes consultadas en la biblioteca de Beit Hatzirah</b> (por relevancia):</p><ul>' + R.map(r => '<li><a href="#' + r.d.route + '">' + esc(r.d.title) + '</a> · ' + esc(KBT[r.d.type] || r.d.type) + '</li>').join('') + '</ul><p class="mc-small">Solo se citan contenidos de la app; lo que no figura en ellos no se afirma.</p>')); }
     if (m === 'estudio' && EXT.cuaderno) { const d = EXT.cuaderno.saveDoc({ id: 'd' + Date.now().toString(36), t: Date.now(), title: 'Estudio: ' + (a.title || q), origen: 'Preparado por el Moreh con la biblioteca de Beit Hatzirah; revísalo y complétalo.', sections: [['Objetivo', 'Comprender ' + (a.title || q) + '.'], ['Introducción', plain(a.blocks[0] && a.blocks[0].html)]].concat(a.blocks.slice(1).map((b, i) => ['Desarrollo ' + (i + 1), plain(b.html)])).concat([['Pasajes', (a.refsAll || []).join(', ')], ['Preguntas de reflexión', '¿Qué aprendiste de este tema?\n¿Qué pasaje lo ilumina mejor?\n¿Qué te gustaría investigar a continuación?'], ['Conclusión', ''], ['Fuentes', (a.sources || []).map(s => s[0]).join('\n') + '\nBiblioteca del Moreh, Beit Hatzirah.']]) }); a.blocks.push(blk('ense', '<p>📄 Preparé un estudio con esta respuesta en tu cuaderno. <a href="#estudio-doc-' + d.id + '">Abrir y editar el estudio</a></p>')); }
     if (m === 'docente' && EXT.betmidrash) { const c = await EXT.betmidrash.draftFromMoreh(a.title || q); if (c) { EXT.betmidrash.storeClass(c, 'Borrador del Moreh'); a.blocks.push(blk('ense', '<p>🎓 Preparé el borrador de una clase sobre este tema en el Bet Midrash. <a href="#bm-editar-' + c.id + '">Revisarlo y editarlo</a></p>')); } }
-    if (m === 'ensenanza' && a.blocks.length > 1) a.follow = (a.follow || []).concat(['Hazme una pregunta']).slice(0, 4);
+    if (m === 'ensenanza' && a.blocks.length > 1) a.follow = (a.follow || []).concat([['Hazme una pregunta', 'hazme una pregunta']]).slice(0, 4);
+    await validar(a);
     const M0 = MEM(); if (M0.on) { const t = a.title || q; M0.temas = [{ t, r: a.sources && a.sources[0] ? a.sources[0][1] : '', ts: Date.now() }].concat(M0.temas.filter(x => x.t !== t)).slice(0, 60); if (!a.kbSource && /no (tengo|encontr)/i.test(plain(a.blocks.map(b => b.html).join(' ')))) M0.pendientes = [{ q, ts: Date.now() }].concat(M0.pendientes).slice(0, 30); B.Store.set('moreh:memoria', M0); }
     return a;
   }
@@ -459,7 +501,7 @@
     const par = findParasha(q);
     if (/parash/.test(n) || (par && /significa|que es|que ensena|ensena/.test(n) && !findRef(q))) {
       const p = par || (/esta semana|semanal|de hoy|actual/.test(n) || !C.parasha ? await thisWeek() : D.PAR.find(x => +x.n === +C.parasha));
-      if (p) { const r = await aParasha(p, /relacion|otros pasajes|relaciona|haftar/.test(n) ? 'rel' : ''); if (par && /significa/.test(n)) { const wk = findWords(p.he).filter(k => D.LX[k][3]).slice(0, 1); if (wk.length) { const w = await aMeaning(wk[0]); r.blocks.push(blk('ling', '<p>Como palabra: ' + w.blocks[0].html.replace(/<\/?p>/g, '') + '</p>')); r.sources = r.sources.concat(w.sources.slice(0, 1)); } } return r; }
+      if (p) { const r = await aParasha(p, /relacion|otros pasajes|relaciona|haftar/.test(n) ? 'rel' : ''); if (par && /significa/.test(n)) { const wk = findWords(p.he).filter(k => D.LX[k][3]).slice(0, 1); if (wk.length) { const w = await aMeaning(wk[0]); r.blocks.push(blk('ling', partes(p.he, wk[0]) + '<p>Como palabra: ' + w.blocks[0].html.replace(/<\/?p>/g, '') + '</p>')); r.sources = r.sources.concat(w.sources.slice(0, 1)); } } return r; }
     }
     // referencias bíblicas
     const ref = findRef(q) || (/este versiculo|este pasuq/.test(n) && C.ref ? parseRef(C.ref) : null);
@@ -484,7 +526,7 @@
     const hasHe = /[\u05D0-\u05EA]/.test(q); const followUp = /^(y )?(cual es )?(su|esta|la) |^(como se pronuncia|donde aparece|cuantas veces)|su raiz|esta palabra/.test(n);
     const words = (followUp && !hasHe && ctxWord()) ? [] : findWords(q);
     if (hasHe && !words.length && heTok) { const r = await aAnalyze(heTok); if (r) return r; } const wk = words[0] || (/esta palabra|la palabra|su raiz|se pronuncia|aparece|raiz/.test(n) ? ctxWord() : null);
-    if (wk) { if (/raiz|shoresh/.test(n)) return aRoot(wk); if (/pronunci|se dice|se lee/.test(n)) return aPron(wk); if (/primera vez|primera aparicion|primer lugar/.test(n)) return aFirst(wk); if (/donde (mas )?aparece|cuantas veces|apariciones|donde se encuentra/.test(n)) return aOcc(wk); return aMeaning(wk); }
+    if (wk) { if (/raiz|shoresh/.test(n)) return aRoot(wk); if (/pronunci|se dice|se lee/.test(n)) return aPron(wk); if (/primera vez|primera aparicion|primer lugar/.test(n)) return aFirst(wk, /\btora\b|pentateuco|jumash/.test(n)); if (/donde (mas )?aparece|cuantas veces|apariciones|donde se encuentra/.test(n)) return aOcc(wk); return aMeaning(wk); }
     const tops = findTopics(q); if (tops.length) return aTopic(tops[0]);
     if (ctxWord() && /raiz|pronuncia|aparece/.test(n)) return aRoot(ctxWord());
     const P0 = CH._kb ? partial(CH._kb) : null; const top0 = CH._kb && CH._kb[0];
@@ -630,7 +672,7 @@
     'mc-share': async el => { const m = el.closest('.mc-b'); const t = (m ? m.innerText.replace(/\n?(🔊 Escuchar|🔊 En hebreo|Copiar|☆ Guardar|★ Guardada|Compartir|Profundizar)\n?/g, '\n').trim() : '').slice(0, 3500) + '\n\n— Moreh Gabriel ben Eliyah · Beit Hatzirah'; if (navigator.share) { try { await navigator.share({ title: 'Estudio con el Moreh', text: t }); } catch (e) { } } else { try { await navigator.clipboard.writeText(t); B.toast('Copiado para compartir'); } catch (e) { } } },
     'mc-confirm': el => {
       const d = el.dataset.do; el.parentNode.querySelectorAll('button').forEach(b => b.disabled = true);
-      if (d === 'save') { const L = D.LX[el.dataset.k]; if (EXT.saveWord) EXT.saveWord({ id: 'lx-' + el.dataset.k, he: L[0], tr: pron(el.dataset.k), es: L[3] || L[4] }); B.toast('Palabra guardada en tus palabras para repasar'); }
+      if (d === 'save') { const L = D.LX[el.dataset.k]; if (EXT.saveWord) EXT.saveWord({ id: 'lx-' + el.dataset.k, he: L[0], tr: pron(el.dataset.k), es: BH_glosa(L) }); B.toast('Palabra guardada en tus palabras para repasar'); }
       else if (d === 'studied') { const s = B.Store.get('studied', {}) || {}; s[el.dataset.n] = Date.now(); B.Store.set('studied', s); B.toast('Parashá marcada como estudiada'); }
       else B.toast('De acuerdo, no hice ningún cambio');
     },
@@ -653,7 +695,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'mc-q') { e.preventDefault(); const q = e.target.value; e.target.value = ''; ask(q); } });
   Object.assign(EXT.routes, { moreh: vChat, estudiemos: vEstudiemos, 'moreh-guardadas': vGuardadas, 'moreh-memoria': vMemoria }); EXT.tabs['moreh-guardadas'] = ''; EXT.tabs['moreh-memoria'] = '';
   EXT.tabs.moreh = ''; EXT.tabs.estudiemos = '';
-  EXT.morehChat = { respond: q => respond(q) };
+  EXT.morehChat = { respond: q => respond(q), validar };
   const prevLeave = EXT.leave;
   EXT.leave = () => { if (prevLeave) prevLeave(); if (!/^#moreh$/.test(location.hash)) CH.from = location.hash; if (window.speechSynthesis && !/^#moreh/.test(location.hash)) speechSynthesis.cancel(); };
 })();

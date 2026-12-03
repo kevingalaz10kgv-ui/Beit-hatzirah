@@ -92,10 +92,10 @@
       '<div class="group-title"><h3>✓ Verbos aprendidos</h3></div>' + list(s.learned, 'Marca un verbo como aprendido o aprueba su práctica con 80 %.') +
       '<div class="group-title"><h3>🔁 Verbos con errores para repasar</h3></div>' + list(errVerbs, 'Aquí aparecen los verbos en los que te equivocaste al practicar.') +
       '<div class="group-title"><h3>Los más frecuentes en la Biblia</h3></div><div class="rows">' + IDX.slice(0, 30).map(rowHTML).join('') + '</div></div>' +
-      '<p class="muted" style="font-size:.8rem;margin:20px 0">Los 250 verbos más frecuentes tienen su significado en español; para los demás se muestra por ahora la definición en inglés del léxico de Strong. Formas y análisis: Open Scriptures Hebrew Bible (CC BY 4.0).</p></div>';
+      '<p class="muted" style="font-size:.8rem;margin:20px 0">Los 250 verbos más frecuentes tienen su significado en español; para los demás el significado en español está pendiente. Formas y análisis: Open Scriptures Hebrew Bible (CC BY 4.0).</p></div>';
     if (Q) search(Q);
   }
-  const rowHTML = v => '<a class="row" href="#pealim-' + v.id + '"><span class="t"><b>' + esc(v.tr) + '</b><span>' + esc(v.es || v.en || '') + (v.es ? '' : ' (inglés)') + ' · ' + v.n + ' veces</span></span><span class="he" lang="he">' + esc(v.he) + '</span></a>';
+  const rowHTML = v => '<a class="row" href="#pealim-' + v.id + '"><span class="t"><b>' + esc(v.tr) + '</b><span>' + esc(v.es || 'significado en español pendiente') + ' · ' + v.n + ' veces</span></span><span class="he" lang="he">' + esc(v.he) + '</span></a>';
   async function search(q) {
     Q = q; const out = document.getElementById('presults'); const home = document.getElementById('phome'); if (!out) return;
     if (home) home.hidden = !!q.trim();
@@ -132,7 +132,7 @@
     B.view().innerHTML = B.top(esc(v.tr), { back: 'pealim', right: '<button class="icon-btn" data-act="pl-fav" data-id="' + id + '" aria-pressed="' + fav + '" aria-label="Favorito">' + (fav ? '★' : '☆') + '</button>' }) +
       '<div class="wrap pl">' +
       '<div class="pl-head"><p class="he pl-lex" lang="he">' + esc(v.he) + '</p><h2>' + esc(v.tr) + '</h2>' +
-      '<p class="pl-es">' + (v.es ? esc(v.es) : esc(v.en || '') + ' <span class="muted">(léxico de Strong, en inglés; significado en español pendiente)</span>') + '</p>' +
+      '<p class="pl-es">' + (v.es ? esc(v.es) : '<span class="muted">Significado en español pendiente</span>') + '</p>' +
       '<div class="pl-root"><span>Raíz (shóresh)</span>' + v.r.split('־').map(l => '<b class="he" lang="he">' + esc(l) + '</b>').join('') + '</div>' +
       '<p class="muted" style="margin:6px 0 0">Aparece ' + v.n + ' veces en el Tanaj · Binyanim: ' + stems.map(binName).join(', ') + '</p>' +
       (v.arc ? '' : EXT.verbClass ? (c => c.length ? '<div class="pl-class"><span>Clase del verbo</span>' + c.map(x => '<b title="' + esc(x[1]) + '">' + esc(x[0]) + '</b>').join('') + '<p>' + c.map(x => esc(x[1])).join(' ') + ' <a href="#bib-g-verbos-debiles">Más sobre los verbos débiles</a></p></div>' : '<div class="pl-class"><span>Clase del verbo</span><b>Regular (fuerte)</b></div>')(EXT.verbClass(v.r)) : '') +
@@ -141,7 +141,7 @@
       tables +
       '<p class="notice" style="font-size:.88rem">Solo se muestran las formas que aparecen en la Biblia hebrea, sin sufijos pronominales. «—» significa que esa forma no está atestiguada en el Tanaj (no que no exista en el hebreo). Toca una forma para abrir su primer versículo.</p>' +
       '<div class="group-title"><h3>Hebreo bíblico y moderno</h3></div><p style="font-size:.95rem">La Biblia usa un sistema de aspecto: <b>qatal</b> (acción completa), <b>yiqtol</b> (incompleta o futura), y en los relatos <b>vayiqtol</b> («y dijo») para el pasado y <b>veqatal</b> («y dirá») para el futuro o las instrucciones. El hebreo moderno tiene tres tiempos: pasado (formas qatal), presente (el participio) y futuro (formas yiqtol), y ya no usa vayiqtol ni veqatal.</p>' +
-      (related.length ? '<div class="group-title"><h3>Palabras con las mismas letras</h3></div><div class="rows">' + related.map(([k, L]) => '<a class="row" href="#lema-' + k + '"><span class="t"><b>' + esc(L[1]) + '</b><span>' + esc(L[3] || L[4] || '') + (L[3] ? '' : ' (inglés)') + '</span></span><span class="he" lang="he">' + esc(L[0]) + '</span></a>').join('') + '</div>' : '') +
+      (related.length ? '<div class="group-title"><h3>Palabras con las mismas letras</h3></div><div class="rows">' + related.map(([k, L]) => '<a class="row" href="#lema-' + k + '"><span class="t"><b>' + esc(BH_tr(L)) + '</b><span>' + esc(BH_glosa(L)) + '</span></span><span class="he" lang="he">' + esc(L[0]) + '</span></a>').join('') + '</div>' : '') +
       '<div class="group-title"><h3>Ejemplos en la Biblia</h3></div><div id="pl-ex"><div class="loading">Cargando versículos…</div></div>' +
       '<p class="muted" style="font-size:.8rem">Formas y análisis: Open Scriptures Hebrew Bible (CC BY 4.0).</p></div>';
     examples(d.refs, v);
@@ -208,12 +208,12 @@
     const R = await B.getJSON('lemas.json'); const refs = R[id] || [];
     const isVerb = L[2] === 'v';
     const related = Object.entries(LX).filter(([k, x]) => k !== id && unfinal(x[0]) === unfinal(L[0])).slice(0, 12);
-    B.view().innerHTML = B.top(esc(L[1]), { back: 'biblia' }) + '<div class="wrap pl">' +
-      '<div class="pl-head"><p class="he pl-lex" lang="he">' + esc(L[0]) + '</p><h2>' + esc(L[1]) + '</h2>' +
-      '<p class="pl-es">' + (L[3] ? esc(L[3]) : esc(L[4]) + ' <span class="muted">(léxico de Strong, en inglés)</span>') + '</p>' +
+    B.view().innerHTML = B.top(esc(BH_tr(L)), { back: 'biblia' }) + '<div class="wrap pl">' +
+      '<div class="pl-head"><p class="he pl-lex" lang="he">' + esc(L[0]) + '</p><h2>' + esc(BH_tr(L)) + '</h2>' +
+      '<p class="pl-es">' + esc(BH_glosa(L)) + '</p>' +
       '<p class="muted" style="margin:0">' + esc(POS[L[2]] || (L[2].startsWith('n-pr') ? 'nombre propio' : L[2])) + ' · aparece ' + L[5] + ' veces · letras: ' + esc(plain(L[0]).split('').join('־')) + '</p>' +
       '<div class="btns" style="justify-content:center">' + (isVerb ? '<a class="btn solid" href="#pealim-' + id + '">Ver conjugaciones</a>' : '') + (L[3] ? '<button class="btn" data-act="pl-saveword" data-k="' + id + '">Guardar para repasar</button>' : '') + '</div></div>' +
-      (related.length ? '<div class="group-title"><h3>Palabras con las mismas letras</h3></div><div class="rows">' + related.map(([k, x]) => '<a class="row" href="#' + (x[2] === 'v' ? 'pealim-' : 'lema-') + k + '"><span class="t"><b>' + esc(x[1]) + '</b><span>' + esc(x[3] || x[4] || '') + '</span></span><span class="he" lang="he">' + esc(x[0]) + '</span></a>').join('') + '</div>' : '') +
+      (related.length ? '<div class="group-title"><h3>Palabras con las mismas letras</h3></div><div class="rows">' + related.map(([k, x]) => '<a class="row" href="#' + (x[2] === 'v' ? 'pealim-' : 'lema-') + k + '"><span class="t"><b>' + esc(x[1]) + '</b><span>' + esc(BH_glosa(x)) + '</span></span><span class="he" lang="he">' + esc(x[0]) + '</span></a>').join('') + '</div>' : '') +
       (refs.length ? '<div class="group-title"><h3>Dónde aparece</h3></div><p>' + refs.map(r => { const [b, cv] = r.split(' '); const [c, v] = cv.split(':'); return '<a href="#leer-' + b + '-' + c + '-' + v + '">' + esc(B.bookName(b) + ' ' + cv) + '</a>'; }).join(', ') + (L[5] > refs.length ? '…' : '') + '</p>' : '') +
       '</div>';
   }
@@ -226,7 +226,7 @@
   EXT.act['pl-fav'] = el => { const s = st(); const id = el.dataset.id; s.fav = s.fav.includes(id) ? s.fav.filter(x => x !== id) : [id].concat(s.fav); save(s); const on = s.fav.includes(id); el.textContent = on ? '★' : '☆'; el.setAttribute('aria-pressed', on); B.toast(on ? 'Agregado a favoritos' : 'Quitado de favoritos'); };
   EXT.act['pl-learned'] = el => { const s = st(); const id = el.dataset.id; s.learned = s.learned.includes(id) ? s.learned.filter(x => x !== id) : [id].concat(s.learned); save(s); el.textContent = s.learned.includes(id) ? '✓ Aprendido' : 'Marcar como aprendido'; };
   EXT.act['pl-say'] = el => { if (EXT.speak) EXT.speak(el.dataset.h); };
-  EXT.act['pl-saveword'] = async el => { const LX = await B.getJSON('lexico.json'); const L = LX[el.dataset.k]; if (L && EXT.saveWord) { EXT.saveWord({ id: 'lx-' + el.dataset.k, he: L[0], tr: L[1], es: L[3] }); el.textContent = 'Guardada ✓'; el.disabled = true; } };
+  EXT.act['pl-saveword'] = async el => { const LX = await B.getJSON('lexico.json'); const L = LX[el.dataset.k]; if (L && EXT.saveWord) { EXT.saveWord({ id: 'lx-' + el.dataset.k, he: L[0], tr: BH_tr(L), es: L[3] }); el.textContent = 'Guardada ✓'; el.disabled = true; } };
   EXT.act['pl-practice'] = async el => {
     const id = el.dataset.id; await indice(); const v = BYID[id]; const d = await para(id);
     const keys = Object.keys(d.f).filter(k => k[1] !== 'a').sort((a, b) => d.f[b][0][1] - d.f[a][0][1]);

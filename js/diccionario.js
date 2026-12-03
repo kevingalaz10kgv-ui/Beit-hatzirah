@@ -40,11 +40,11 @@
   const save = s => B.Store.set('dic', s);
   const POS = { v: 'verbo', 'n-m': 'sustantivo masculino', 'n-f': 'sustantivo femenino', 'n-m-f': 'sustantivo masculino o femenino', n: 'sustantivo', a: 'adjetivo', adv: 'adverbio', prep: 'preposición', conj: 'conjunción', prt: 'partícula', p: 'pronombre', d: 'demostrativo', i: 'interrogativo', r: 'relativo', inj: 'interjección', 'n-pr-m': 'nombre propio de persona (masculino)', 'n-pr-f': 'nombre propio de persona (femenino)', 'n-pr-loc': 'nombre de lugar', 'n-pr': 'nombre propio', 'a-m': 'adjetivo masculino', 'a-f': 'adjetivo femenino' };
   const posName = p => POS[p] || (p && p.startsWith('n-pr') ? 'nombre propio' : (p || '—'));
-  const gloss = L => L[3] ? esc(L[3]) : esc(L[4] || '') + ' <span class="muted">(léxico de Strong, en inglés)</span>';
+  const gloss = L => { const g = BH_glosaInfo(L); return g.t ? esc(g.t) : '<span class="muted">Significado en español pendiente</span>'; };
   // Transliteración sencilla a partir de la del léxico de Strong (ʼ, ʻ, signos de vocal larga, ch → j, ç → s, q → k, ts → tz)
   const simple = x => (x || '').replace(/[ʼʻ'’]/g, '').replace(/ôw/g, 'o').replace(/ûw/g, 'u').replace(/[âàä]/g, 'a').replace(/[êèë]/g, 'e').replace(/[îì]/g, 'i').replace(/[ôò]/g, 'o').replace(/[ûù]/g, 'u').replace(/ă/g, 'a').replace(/ĕ/g, 'e').replace(/ŏ/g, 'o').replace(/ch/g, 'j').replace(/Ch/g, 'J').replace(/ç/g, 's').replace(/q/g, 'k').replace(/Q/g, 'K').replace(/ts/g, 'tz').replace(/Ts/g, 'Tz').replace(/(.)\1/g, '$1').replace(/^(.)/, m => m);
-  const trOf = k => { const v = PI && PI.find(x => x.id === k); return v ? v.tr : simple(LX[k][1]); };
-  const row = (k, sub) => { const L = LX[k]; return '<a class="row" href="#dic-' + k + '"><span class="t"><b>' + esc(trOf(k)) + '</b><span>' + (L[3] ? esc(L[3]) : esc((L[4] || '').slice(0, 60)) + ' (inglés)') + (sub ? ' · ' + sub : '') + '</span></span>' + he(L[0]) + '</a>'; };
+  const trOf = k => { const v = PI && PI.find(x => x.id === k); return v ? v.tr : BH_tr(LX[k]); };
+  const row = (k, sub) => { const L = LX[k]; return '<a class="row" href="#dic-' + k + '"><span class="t"><b>' + esc(trOf(k)) + '</b><span>' + esc(BH_glosa(L)) + (sub ? ' · ' + sub : '') + '</span></span>' + he(L[0]) + '</a>'; };
 
   /* ---------- Inicio del diccionario ---------- */
   async function vHome() {
@@ -57,7 +57,7 @@
       (s.fav.length ? '<div class="group-title"><h3>★ Favoritas</h3></div><div class="rows">' + s.fav.filter(k => LX[k]).map(k => row(k)).join('') + '</div>' : '') +
       (s.hist.length ? '<div class="group-title"><h3>Historial</h3></div><div class="rows">' + s.hist.filter(k => LX[k]).slice(0, 8).map(k => row(k)).join('') + '</div>' : '') +
       '<div class="rows" style="margin-top:16px"><a class="row" href="#vocabulario"><span class="t"><b>Vocabulario del curso y glosario de Beit Hatzirah</b><span>Las palabras del curso «Yo aprendo hebreo», con su pronunciación</span></span></a></div>' +
-      '<p class="dc-note">Significados en español redactados por Beit Hatzirah para las palabras más frecuentes; para las demás se muestra el léxico de Strong (en inglés). Raíces según el índice Brown-Driver-Briggs del Open Scriptures Hebrew Lexicon (CC BY 4.0). Primera aparición y concordancia calculadas sobre el texto hebreo.</p></div>';
+      '<p class="dc-note">Significados en español redactados por Beit Hatzirah para las palabras más frecuentes; para las demás el significado en español está pendiente. Raíces según el índice Brown-Driver-Briggs del Open Scriptures Hebrew Lexicon (CC BY 4.0). Primera aparición y concordancia calculadas sobre el texto hebreo.</p></div>';
   }
   function search(q) {
     q = q.trim(); if (!q) return [];
@@ -92,8 +92,9 @@
       '<div class="btns" style="justify-content:center"><button class="btn" data-act="dc-say" data-h="' + esc(L[0]) + '">🔊 Pronunciación</button>' + (L[2] === 'v' ? '<a class="btn" href="#pealim-' + k + '">Conjugaciones (PEALIM)</a>' : '') + '<a class="btn" href="#concordancia-' + k + '">Concordancia</a>' + (L[3] ? '<button class="btn" data-act="dc-save" data-k="' + k + '">Guardar para repasar</button>' : '') + '</div></div>' +
       '<dl class="meta dc-meta"><dt>Categoría</dt><dd>' + esc(posName(L[2])) + '</dd>' +
       (/^n-[mf]/.test(L[2]) ? '<dt>Género y número</dt><dd>' + (L[2].startsWith('n-f') ? 'femenino' : 'masculino') + ', forma de diccionario (singular)</dd>' : '') +
-      '<dt>Raíz (shóresh)</dt><dd>' + (L[7] ? '<a href="#raiz-' + encodeURIComponent(plain(L[7])) + '" class="he" lang="he">' + esc((L[7].match(/[\u05D0-\u05EA][\u05C1\u05C2]?/g) || []).join('־')) + '</a>' : '<span class="muted">sin raíz registrada en el índice BDB</span>') + '</dd>' +
-      '<dt>Frecuencia</dt><dd>' + L[5].toLocaleString('es') + ' veces en el Tanaj</dd>' +
+      (/n-pr/.test(L[2] || '') ? '<dt>Raíz (shóresh)</dt><dd><span class="muted">Nombre propio: no se le asigna una raíz verbal.' + (L[7] ? ' El léxico Brown-Driver-Briggs lo clasifica junto a <span class="he" lang="he">' + esc((L[7].match(/[\u05D0-\u05EA][\u05C1\u05C2]?/g) || []).join('־')) + '</span>; la etimología de los nombres propios suele ser discutida.' : '') + '</span></dd>' :
+      '<dt>Raíz (shóresh)</dt><dd>' + (L[7] ? '<a href="#raiz-' + encodeURIComponent(plain(L[7])) + '" class="he" lang="he">' + esc((L[7].match(/[\u05D0-\u05EA][\u05C1\u05C2]?/g) || []).join('־')) + '</a> <span class="muted">(según el léxico Brown-Driver-Briggs)</span>' : '<span class="muted">sin raíz registrada en el índice BDB</span>') + '</dd>') +
+      '<dt>Frecuencia</dt><dd>' + L[5].toLocaleString('es') + ' veces en el Tanaj <span class="muted">(todas sus formas, según el análisis morfológico del texto)</span></dd>' +
       '<dt>Primera aparición</dt><dd>' + (L[6] ? '<a href="#' + B.refRoute(L[6]) + '">' + esc(B.refLabel(L[6])) + '</a>' : '—') + '</dd>' +
       '<dt>Gematría</dt><dd><a href="#gematria" data-act="dc-gem" data-w="' + esc(plain(L[0])) + '">' + g.std + '</a> <span class="muted">(estándar) · ' + g.katan + ' (reducida) · ' + g.siduri + ' (ordinal)</span></dd>' +
       '<dt>Strong</dt><dd>H' + k + '</dd></dl>' + '<div class="btns" style="margin:10px 0"><a class="btn solid" href="#estudio-palabra-' + k + '">Estudio completo con el Moreh</a></div><div id="dc-flex" data-k="' + k + '"></div>' + (EXT.moreh ? EXT.moreh.tip('diccionario', k, 'Consejo lingüístico') : '') +
@@ -165,7 +166,7 @@
     const extra = [['Fiestas bíblicas (estudio)', '#besora-fiestas'], ['Profecías del Mashíaj', '#besora-profecias'], ['Verbos hebreos (PEALIM)', '#pealim'], ['Nombres divinos', '#dicnombres'], ['Expresiones idiomáticas', '#dicexpr'], ['Lugares y personajes', '#dictemas-lp']];
     if (p[1] === 'lp') {
       const ks = Object.keys(LX).filter(k => LX[k][2].startsWith('n-pr')).sort((a, b) => LX[b][5] - LX[a][5]).slice(0, 150);
-      B.view().innerHTML = B.top('Lugares y personajes', { back: 'dictemas' }) + '<div class="wrap dc"><p class="muted" style="margin-top:12px">Los 150 nombres propios más frecuentes del Tanaj. Transliteración del léxico de Strong.</p><div class="rows">' + ks.map(k => '<a class="row" href="#dic-' + k + '"><span class="t"><b>' + esc(simple(LX[k][1])) + '</b><span>' + esc(posName(LX[k][2])) + ' · ' + LX[k][5] + ' veces</span></span>' + he(LX[k][0]) + '</a>').join('') + '</div></div>';
+      B.view().innerHTML = B.top('Lugares y personajes', { back: 'dictemas' }) + '<div class="wrap dc"><p class="muted" style="margin-top:12px">Los 150 nombres propios más frecuentes del Tanaj. Transliteración del léxico de Strong.</p><div class="rows">' + ks.map(k => '<a class="row" href="#dic-' + k + '"><span class="t"><b>' + esc(BH_tr(LX[k])) + '</b><span>' + esc(posName(LX[k][2])) + ' · ' + LX[k][5] + ' veces</span></span>' + he(LX[k][0]) + '</a>').join('') + '</div></div>';
       return;
     }
     B.view().innerHTML = B.top('Diccionario temático', { back: 'diccionario' }) + '<div class="wrap dc"><div class="rows" style="margin-top:12px">' + cats.map((c, j) => '<a class="row" href="#dictemas-' + j + '"><span class="t"><b>' + esc(c) + '</b><span>' + DD.temas[c].length + ' palabras</span></span></a>').join('') + extra.map(([t, h]) => '<a class="row" href="' + h + '"><span class="t"><b>' + esc(t) + '</b></span></a>').join('') + '</div></div>';
@@ -204,7 +205,7 @@
   function renderFC() {
     const k = FC.list[FC.i]; const L = LX[k];
     B.view().innerHTML = B.top('Flashcards', { back: 'diccionario' }) + '<div class="wrap dc"><p class="muted" style="margin:14px 0 6px">Practicando ' + esc(FC.label) + ' · ' + (FC.i + 1) + ' de ' + FC.list.length + '</p>' +
-      '<button class="dc-card' + (FC.flip ? ' flip' : '') + '" data-act="dc-flip" aria-label="Voltear tarjeta"><span class="front">' + he(L[0], 'dc-word') + '<small>Toca para ver el significado</small></span><span class="back">' + he(L[0], 'dc-nh') + '<b>' + esc(trOf(k)) + '</b><span>' + (L[3] ? esc(L[3]) : esc(L[4])) + '</span></span></button>' +
+      '<button class="dc-card' + (FC.flip ? ' flip' : '') + '" data-act="dc-flip" aria-label="Voltear tarjeta"><span class="front">' + he(L[0], 'dc-word') + '<small>Toca para ver el significado</small></span><span class="back">' + he(L[0], 'dc-nh') + '<b>' + esc(trOf(k)) + '</b><span>' + esc(BH_glosa(L)) + '</span></span></button>' +
       '<div class="btns" style="justify-content:center"><button class="btn" data-act="dc-say" data-h="' + esc(L[0]) + '">🔊</button><button class="btn" data-act="dc-fcnext" data-r="0">Repasar luego</button><button class="btn solid" data-act="dc-fcnext" data-r="1">La sé</button></div>' +
       '<p class="dc-note">«Repasar luego» la agrega a «Mis palabras por repasar» del curso de hebreo.</p></div>';
   }
@@ -246,7 +247,7 @@
     const T = await B.getJSON('tefilot.json').catch(() => null), BS = await B.getJSON('besora.json').catch(() => null), P = await B.getJSON('parashiot.json'), A = await B.getJSON('aprender.json'), MO = await B.getJSON('moedim.json');
     if (EXT.kb) { try { const R = (await EXT.kb.search(q, { limit: 24 })).filter(r => r.s > 4); const G = { hallazgo: 'Arqueología', manuscrito: 'Arqueología', personaje: 'Arqueología', curso: 'Bet Midrash', sefer: 'Sefarim Jitzonim', sefcmp: 'Sefarim Jitzonim', bib: 'Biblioteca del Moreh', tema: 'Besorá' }; const by = {}; R.forEach(r => { const g = G[r.d.type]; if (g) (by[g] = by[g] || []).push(['#' + r.d.route, r.d.title, '']); }); Object.entries(by).forEach(([g, L]) => add(g, L)); } catch (e) { } }
     if (EXT.cuaderno) { const nq2 = q.toLowerCase(); const C = EXT.cuaderno.items().filter(x => ((x.title || '') + ' ' + (x.text || '')).toLowerCase().includes(nq2)).map(x => ['#' + x.route, x.title, 'Mi cuaderno']).concat(EXT.cuaderno.docs().filter(x => x.title.toLowerCase().includes(nq2)).map(x => ['#estudio-doc-' + x.id, x.title, 'Estudio'])).concat((B.Store.get('bm:clases', []) || []).filter(c => (c.titulo || '').toLowerCase().includes(nq2)).map(c => ['#bm-clase-' + c.id, c.titulo, 'Clase'])); add('Mi cuaderno y mis clases', C); }
-    add('Diccionario', search(q).slice(0, 6).map(([k]) => ['#dic-' + k, trOf(k) + ' — ' + (LX[k][3] || LX[k][4]), LX[k][0]]));
+    add('Diccionario', search(q).slice(0, 6).map(([k]) => ['#dic-' + k, trOf(k) + ' — ' + (BH_glosa(LX[k])), LX[k][0]]));
     if (T) add('Tefilot', T.tefilot.filter(t => loose(t.es + ' ' + t.momento + ' ' + t.tags.join(' ')).includes(nq)).map(t => ['#tefilot-t-' + t.id, t.es, t.he]));
     if (BS) add('Besorá', BS.temas.filter(t => loose(t.t + ' ' + t.b).includes(nq)).map(t => ['#besora-tema-' + t.id, t.t, '']).concat(BS.faq.map((f, i) => [f, i]).filter(([f]) => loose(f.q).includes(nq)).map(([f, i]) => ['#besora-faq-' + i, f.q, ''])));
     add('Parashiot', P.filter(p => loose(p.tr + ' ' + p.sig + ' ' + p.res).includes(nq)).map(p => ['#parasha-' + p.n, p.tr + ' — ' + p.sig, p.he]));

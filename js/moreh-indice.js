@@ -60,7 +60,7 @@
       const GE = await g('genealogias.json'); if (GE) { const kids = {}; GE.personas.forEach(p => [p.padre, p.madre].filter(Boolean).forEach(x => (kids[x] = kids[x] || []).push(p.es))); GE.personas.forEach(p => add('persona', p.id, p.es, [p.es.split(' (')[0], p.he && heb(p.he)], ['genealogía familia padre hijos', p.nota, (kids[p.id] || []).join(' ')].join(' '), 'genealogias-p-' + p.id, Object.assign({ hijos: kids[p.id] || [], by: GE.personas }, p), 0.95)); }
       const EN = await g('enciclopedia.json'); if (EN) EN.entradas.forEach(e => add('elemento', e.id, e.es, [e.he && heb(e.he), e.es.split(/[ ,(]/)[0]], [e.cat, e.ident, e.uso, e.simb].join(' '), 'enciclopedia-e-' + e.id, e, 1.1));
       const RC = await g('recorridos.json'); if (RC) { RC.lugares.forEach(l => add('lugar', l.id, l.es, [l.es.split(' (')[0], l.he && heb(l.he)], [l.nota, 'lugar ubicación'].join(' '), 'recorridos-mapa-' + l.id, l, 0.9)); RC.rutas.forEach(r => add('ruta', r.id, r.t, [], [r.nota, 'recorrido viaje ruta', r.paradas.map(id => (RC.lugares.find(l => l.id === id) || {}).es).join(' ')].join(' '), 'recorridos-r-' + r.id, Object.assign({ lugares: RC.lugares }, r), 1.15)); }
-      Object.entries(LX || {}).forEach(([k, L]) => add('lex', k, (L[3] || L[4] || ''), [heb(L[0]), L[1], EXT.translit ? EXT.translit(L[0]) : ''], '', 'dic-' + k, { k, L }, L[3] ? 0.75 : 0.45));
+      Object.entries(LX || {}).forEach(([k, L]) => add('lex', k, (BH_glosa(L)), [heb(L[0]), L[1], EXT.translit ? EXT.translit(L[0]) : ''], '', 'dic-' + k, { k, L }, L[3] ? 0.75 : 0.45));
       // índices invertidos
       const post = new Map(), alias = new Map(), df = new Map();
       docs.forEach((d, i) => {

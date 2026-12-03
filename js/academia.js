@@ -32,7 +32,7 @@
   EXT.formaHint = async (q, out) => {
     if (!EXT.analizar || !/[\u05D0-\u05EA]/.test(q) || q.trim().length < 2) return; const R = await EXT.analizar(q); if (!R.forms || !R.forms.length || !document.body.contains(out)) return;
     await base(); const seen = new Set(); const rows = [];
-    R.forms.forEach(F => F.an.forEach(a => { if (a.lemma && LX[a.lemma] && !seen.has(a.lemma)) { seen.add(a.lemma); rows.push('<a class="row" href="#dic-' + a.lemma + '"><span class="t"><b>' + esc(F.form) + ' → ' + esc(LX[a.lemma][3] || LX[a.lemma][4]) + '</b><span>' + esc(a.segs.map(s => s.txt).join(' + ')) + '</span></span><span class="he" lang="he">' + esc(LX[a.lemma][0]) + '</span></a>'); } }));
+    R.forms.forEach(F => F.an.forEach(a => { if (a.lemma && LX[a.lemma] && !seen.has(a.lemma)) { seen.add(a.lemma); rows.push('<a class="row" href="#dic-' + a.lemma + '"><span class="t"><b>' + esc(F.form) + ' → ' + esc(BH_glosa(LX[a.lemma])) + '</b><span>' + esc(a.segs.map(s => s.txt).join(' + ')) + '</span></span><span class="he" lang="he">' + esc(LX[a.lemma][0]) + '</span></a>'); } }));
     if (rows.length) out.insertAdjacentHTML('afterbegin', '<h3 class="h-sec" style="margin:10px 0 4px">Forma flexionada en el texto</h3><div class="rows">' + rows.slice(0, 4).join('') + '</div>');
   };
 
@@ -45,7 +45,7 @@
       '<p class="muted">' + ks.length.toLocaleString('es') + ' nombres del Tanaj, ordenados por frecuencia. Toca un nombre para ver su ficha, sus apariciones y su primera mención.</p><div class="field">' + B.ic('search') + '<input id="np-q" type="search" placeholder="Buscar un nombre (hebreo o transliteración)" autocomplete="off"></div><div class="rows" id="np-l">' + rowsHTML(ks.slice(0, 120)) + '</div></div>';
     document.getElementById('np-q').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); const c = q.replace(/[^\u05D0-\u05EA]/g, ''); const f = !q ? ks.slice(0, 120) : ks.filter(k => (c && LX[k][0].replace(/[^\u05D0-\u05EA]/g, '').startsWith(c)) || (!c && (LX[k][1] || '').toLowerCase().includes(q))).slice(0, 120); document.getElementById('np-l').innerHTML = rowsHTML(f); });
   }
-  const rowsHTML = ks => ks.map(k => '<a class="row" href="#dic-' + k + '"><span class="t"><b>' + esc(LX[k][1]) + '</b><span>' + LX[k][5] + ' veces' + (LX[k][6] ? ' · primera: ' + esc(B.refLabel(LX[k][6])) : '') + '</span></span><span class="he" lang="he">' + esc(LX[k][0]) + '</span></a>').join('');
+  const rowsHTML = ks => ks.map(k => '<a class="row" href="#dic-' + k + '"><span class="t"><b>' + esc(BH_tr(LX[k])) + '</b><span>' + LX[k][5] + ' veces' + (LX[k][6] ? ' · primera: ' + esc(B.refLabel(LX[k][6])) : '') + '</span></span><span class="he" lang="he">' + esc(LX[k][0]) + '</span></a>').join('');
 
   /* ---------- Análisis interlineal de un capítulo ---------- */
   async function chapterData(b, c) {
@@ -75,7 +75,7 @@
     const par = (await B.getJSON('parashiot.json')).find(x => x.lec.b === b && +x.lec.s.split(':')[0] <= c && c <= +x.lec.e.split(':')[0]);
     const verseHTML = V => {
       let cola = ''; if (poet && /\u0591/.test(V.heT)) { const ws = V.heT.split(' '); const i = ws.findIndex(w => /\u0591/.test(w)); cola = '<div class="il-cola"><p class="he" lang="he" dir="rtl">' + esc(ws.slice(0, i + 1).join(' ').replace(/[\u0591-\u05AF]/g, '')) + '</p><p class="he" lang="he" dir="rtl">' + esc(ws.slice(i + 1).join(' ').replace(/[\u0591-\u05AF]/g, '')) + '</p></div>'; }
-      return '<div class="il-v" id="v' + V.v + '"><div class="il-n">' + V.v + '</div>' + cola + (V.words.length ? '' : '<p class="muted">Sin análisis palabra por palabra en este pasaje.</p>') + '<div class="il-ws" dir="rtl">' + V.words.map((w, i) => { const k = lemNum(w[1]); const L = LX[k]; const f = w[0].replace(/\//g, ''); return '<button class="il-w" data-act="il-word" data-v="' + V.v + '" data-i="' + i + '"><span class="he" lang="he">' + esc(f) + '</span><small>' + esc(tr(f)) + '</small><em>' + esc(L ? (L[3] || L[4] || '').split(/[,;]/)[0] : '') + '</em></button>'; }).join('') + '</div><p class="il-es">' + esc(V.es) + '</p></div>';
+      return '<div class="il-v" id="v' + V.v + '"><div class="il-n">' + V.v + '</div>' + cola + (V.words.length ? '' : '<p class="muted">Sin análisis palabra por palabra en este pasaje.</p>') + '<div class="il-ws" dir="rtl">' + V.words.map((w, i) => { const k = lemNum(w[1]); const L = LX[k]; const f = w[0].replace(/\//g, ''); return '<button class="il-w" data-act="il-word" data-v="' + V.v + '" data-i="' + i + '"><span class="he" lang="he">' + esc(f) + '</span><small>' + esc(tr(f)) + '</small><em>' + esc(L ? (BH_glosa(L)).split(/[,;]/)[0] : '') + '</em></button>'; }).join('') + '</div><p class="il-es">' + esc(V.es) + '</p></div>';
     };
     B.view().innerHTML = B.top('Análisis de ' + esc(B.bookName(b)) + ' ' + c, { back: 'leer-' + b + '-' + c }) + '<div class="wrap il">' +
       '<section class="il-sum"><h3 class="h-sec">Vocabulario y estructura</h3><p>' + C.verses.length + ' versículos, ' + S.words.toLocaleString('es') + ' palabras, ' + Object.keys(S.lem).length + ' lemas distintos' + (par ? ', parashá <a href="#parasha-' + par.n + '">' + esc(par.tr) + '</a>' : '') + '.</p>' +
@@ -136,7 +136,7 @@
     'il-word': async el => {
       const V = CUR.verses.find(x => x.v === +el.dataset.v); const w = V.words[+el.dataset.i]; const k = lemNum(w[1]); const L = LX[k]; const segs = EXT.decodeMorph ? EXT.decodeMorph(w[2]) : []; const f = w[0].replace(/\//g, ''); const vb = segs.find(s => s.kind === 'verbo'); const obj = segs.find(s => s.obj);
       B.sheet('<div class="il-sheet"><p class="he an-he" lang="he" dir="rtl">' + esc(f) + '</p><p class="muted" style="text-align:center">' + esc(tr(f)) + '</p><div class="an-segs">' + segs.map(s => '<span class="an-seg k-' + (s.kind || 'x') + '">' + esc(s.txt) + '</span>').join('') + '</div>' +
-        (L ? '<p>Lema: <a href="#dic-' + k + '" data-act="close-sheet-nav"><b class="he" lang="he">' + esc(L[0]) + '</b></a> — ' + esc(L[3] || L[4]) + (L[7] ? ' · raíz <span class="he" lang="he">' + esc(rootStr(L[7])) + '</span>' : '') + ' · ' + L[5] + ' apariciones.</p>' : '') +
+        (L ? '<p>Lema: <a href="#dic-' + k + '" data-act="close-sheet-nav"><b class="he" lang="he">' + esc(L[0]) + '</b></a> — ' + esc(BH_glosa(L)) + (L[7] ? ' · raíz <span class="he" lang="he">' + esc(rootStr(L[7])) + '</span>' : '') + ' · ' + L[5] + ' apariciones.</p>' : '') +
         (vb ? '<p><b>' + esc(vb.binyan) + ', ' + esc(vb.forma) + '</b>: ' + esc(vb.formaInfo) + '. ' + (vb.persona ? 'Realiza la acción: <b>' + esc(vb.persona) + '</b>. ' : '') + (obj ? 'Se dirige: <b>' + esc(obj.obj) + '</b>.' : '') + '</p>' : '') +
         '<div class="btns"><button class="btn" data-act="mo-say" data-h="' + esc(f) + '">🔊 Escuchar</button>' + (L ? '<a class="btn" href="#concordancia-' + k + '" data-act="close-sheet-nav">Otras apariciones</a>' + (L[7] ? '<a class="btn" href="#raiz-' + encodeURIComponent(L[7].replace(/[^\u05D0-\u05EA]/g, '')) + '" data-act="close-sheet-nav">Familia de la raíz</a>' : '') + '<button class="btn" data-act="dc-save" data-k="' + k + '">Guardar para estudiar</button>' : '') + '</div></div>');
     }

@@ -738,7 +738,7 @@
       }));
     });
     const ids = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 15);
-    const items = ids.map(k => { const L = LX[k]; const it = { id: 'lx-' + k, he: L[0], tr: TR[k] || L[1], es: L[3], ref: first[k], kind: 'words', lm: k }; if (!ITEMS[it.id]) ITEMS[it.id] = it; return ITEMS[it.id]; });
+    const items = ids.map(k => { const L = LX[k]; const it = { id: 'lx-' + k, he: L[0], tr: TR[k] || BH_tr(L), es: L[3], ref: first[k], kind: 'words', lm: k }; if (!ITEMS[it.id]) ITEMS[it.id] = it; return ITEMS[it.id]; });
     EXT._parashaItems = items;
     B.view().innerHTML = B.top('Hebreo de la parashá', { back: 'aprender' }) + '<div class="wrap">' +
       '<div class="lx-hero"><p class="he" lang="he" style="font-size:2.4rem">' + esc(p.he) + '</p><h2>' + esc(p.tr) + '</h2><p class="muted" style="margin:0">' + esc(p.sig) + '. ' + esc(B.fmtRange(p.lec)) + '</p></div>' +

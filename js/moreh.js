@@ -411,7 +411,7 @@
     } else if (id === 'raiz') {
       const R = await B.getJSON('raices.json'); const L = await B.getJSON('lexico.json'); const key = Object.keys(R).find(k => plain(k) === 'שמר'); const famAll = (R[key] || []).filter(k => L[k]); const fam = famAll.filter(k => L[k][3]).concat(famAll.filter(k => !L[k][3])).slice(0, 5);
       S.push({ pose: 'teach', t: 'Casi todas las palabras hebreas nacen de una raíz (shóresh): normalmente tres consonantes que llevan una idea básica.' });
-      S.push({ pose: 'explain', big: 'ש־מ־ר', t: 'Por ejemplo, la raíz ש־מ־ר (sh-m-r) tiene la idea de «guardar, cuidar». Con distintas vocales y prefijos forma varias palabras:' , list: fam.map(k => [L[k][0], L[k][3] || (L[k][4] + ' (léxico de Strong, en inglés)'), k]) });
+      S.push({ pose: 'explain', big: 'ש־מ־ר', t: 'Por ejemplo, la raíz ש־מ־ר (sh-m-r) tiene la idea de «guardar, cuidar». Con distintas vocales y prefijos forma varias palabras:' , list: fam.map(k => [L[k][0], BH_glosa(L[k]), k]) });
       S.push({ pose: 'explain', t: 'Por eso, al leer una palabra, conviene buscar sus tres letras principales y quitar prefijos como וְ «y», הַ «el», בְּ «en» o לְ «a».' });
       S.push({ pose: 'nod', t: 'En el diccionario puedes explorar 1.472 raíces del Tanaj, según el índice Brown-Driver-Briggs.', link: ['dicraices', 'Explorar las raíces'] });
     } else if (id === 'leer') {
@@ -421,7 +421,7 @@
       const hk = Object.keys(H2E).find(k => H2E[k] === c + ':' + v && k.startsWith(b + ' ')); const hcv = hk ? hk.split(' ')[1] : c + ':' + v;
       const MO = await B.getJSON('morph/' + b + '.json'); const L = await B.getJSON('lexico.json'); const words = MO[hcv] || [];
       S.push({ pose: 'teach', t: 'Leamos juntos ' + B.refLabel(ref) + '. Primero el texto completo; luego lo recorremos palabra por palabra.', big: B.heb(cell[1] || '').replace(/[\u0591-\u05AF]/g, ''), small: true, es: B.es(cell[0] || '') });
-      words.forEach((w, k) => { const lem = w[1].split('/').filter(x => /^\d/.test(x)).map(x => x.replace(/\D/g, '').split(' ')[0]).pop(); const Lx = lem && L[lem]; S.push({ pose: k % 2 ? 'explain' : 'teach', big: w[0].replace(/\//g, ''), say: w[0].replace(/\//g, ''), t: (k + 1) + ' de ' + words.length + ': ' + (EXT.translit ? EXT.translit(w[0].replace(/\//g, '')) + ' — ' : '') + (Lx ? (Lx[3] || (/^n-pr/.test(Lx[2]) ? 'nombre propio: ' + Lx[1] : Lx[4] + ' (léxico de Strong, en inglés)')) : 'partícula o forma gramatical') + (w[0].includes('/') ? '. Tiene prefijo: ' + w[0].split('/')[0] : '') + '.', dic: lem }); });
+      words.forEach((w, k) => { const lem = w[1].split('/').filter(x => /^\d/.test(x)).map(x => x.replace(/\D/g, '').split(' ')[0]).pop(); const Lx = lem && L[lem]; S.push({ pose: k % 2 ? 'explain' : 'teach', big: w[0].replace(/\//g, ''), say: w[0].replace(/\//g, ''), t: (k + 1) + ' de ' + words.length + ': ' + (EXT.translit ? EXT.translit(w[0].replace(/\//g, '')) + ' — ' : '') + (Lx ? (BH_glosa(Lx)) : 'partícula o forma gramatical') + (w[0].includes('/') ? '. Tiene prefijo: ' + w[0].split('/')[0] : '') + '.', dic: lem }); });
       S.push({ pose: 'celebrate', t: 'Muy bien. Toca cualquier versículo en la Biblia y elige «Analizar las palabras hebreas» para estudiarlo así.', link: ['leer-' + b + '-' + c + '-' + v, 'Abrir el versículo'] });
     } else if (id === 'gematria') {
       const g = EXT.gematria ? EXT.gematria('שלום') : null;
