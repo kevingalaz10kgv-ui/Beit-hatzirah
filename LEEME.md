@@ -193,7 +193,7 @@ La app usará la grabación en ese capítulo, con tiempo exacto y la misma sincr
 
 Menú → Besorá, o la tarjeta del inicio.
 
-- **¿Con quién voy a conversar?** 35 temas: judío tradicional o secular (15), Testigo de Jehová (6), evangélico (6), católico (4) y ateo o agnóstico (4). Cada tema tiene respuesta breve, desarrollo bíblico, los textos (hebreo y español, tomados del texto de la app), palabras hebreas, las distintas interpretaciones con sus textos, preguntas que pueden surgir, una respuesta respetuosa y preguntas para continuar.
+- **¿Con quién voy a conversar?** 35 temas: judío tradicional o secular (15), Testigos (Watch Tower) (6), evangélico (6), católico (4) y ateo o agnóstico (4). Cada tema tiene respuesta breve, desarrollo bíblico, los textos (hebreo y español, tomados del texto de la app), palabras hebreas, las distintas interpretaciones con sus textos, preguntas que pueden surgir, una respuesta respetuosa y preguntas para continuar.
 - **Profecías del Mashíaj:** 28 profecías en dos columnas (Tanaj y Escrituras apostólicas), organizadas por tema, con un indicador que distingue cumplimiento explícito, interpretación mesiánica, tipología, cumplimiento parcial y expectativa futura.
 - **Shabat y fiestas bíblicas:** las ocho fiestas de Levítico 23 con su mandato, historia, celebración, significado espiritual y relación mesiánica (presentada como interpretación), y «¿Por qué estudiar las fiestas?».
 - **Raíces hebreas:** 14 conceptos con pronunciación (audio), raíz, primera aparición en el Tanaj (calculada sobre el texto hebreo), pasajes, aplicación y relación con el Mashíaj. Se aclara cuando un término es posterior a la Biblia (Shejiná, kedushá).
@@ -204,7 +204,7 @@ Menú → Besorá, o la tarjeta del inicio.
 
 Incluye buscador, favoritos, historial y progreso. Todas las referencias se verifican automáticamente al generar `data/besora.json`.
 
-**Pendiente:** los temas restantes de la lista original (por ejemplo, el Reino de Elohim y la resurrección para Testigos de Jehová, la oración para católicos, el origen de la creación para ateos) y más escenarios para el simulador. El contenido debe ser revisado por la autoridad rabínica y la dirección de contenido.
+**Pendiente:** los temas restantes de la lista original (por ejemplo, el Reino de Elohim y la resurrección para Testigos (Watch Tower), la oración para católicos, el origen de la creación para ateos) y más escenarios para el simulador. El contenido debe ser revisado por la autoridad rabínica y la dirección de contenido.
 
 ## 14. Tefilot (תְּפִלּוֹת): sidur digital
 
@@ -233,7 +233,7 @@ Aparece en: pantalla de bienvenida, encabezado de todas las pantallas (en el lec
 
 **Identidad.** Inicio renovado con logo, lema y créditos («Pertenece a Ha’roeh Eliyah ben Eleazar · Desarrollado por Moreh Gabriel ben Eliyah»), cuadrícula de módulos con íconos propios y «Continuar leyendo / escuchando». «Acerca de» con lema, créditos, quiénes somos, misión, visión y propósito educativo.
 
-**Nombres divinos (YAH).** En español, el Nombre se presenta como YAH en las cuatro traducciones y en todo el contenido: Jehová/Yahvé/YAVÉ/JAH/Jah/YA → YAH; «Señor Jehová» → Adonay YAH; «Jehová de los ejércitos» → YAH Tzevaot; Aleluya → AleluYAH; Jesús/Jesu → Yahshúa. El hebreo original nunca se modifica. La palabra hebrea אֲדֹנָי (Adonai, «Señor») se conserva como Adonay, y el nombre de la organización «Testigos de Jehová» no se cambia. La voz lee el Nombre como «YAH». El generador de audio usa las mismas reglas.
+**Nombres divinos (YAH).** En español, el Nombre se presenta como YAH en las cuatro traducciones y en todo el contenido: todas las formas tradicionales del Nombre de las traducciones → YAH; «Señor» + el Nombre → Adonay YAH; el Nombre + «de los ejércitos» → YAH Tzevaot; JAH/Jah/YA → YAH; Aleluya → AleluYAH; Jesús/Jesu → Yahshúa. El hebreo original nunca se modifica. La palabra hebrea אֲדֹנָי (Adonai, «Señor») se conserva como Adonay, y la organización se nombra «Testigos (Watch Tower)». La voz lee el Nombre como «YAH». El generador de audio usa las mismas reglas.
 
 **Diccionario bíblico** (Menú → Diccionario): ficha de 8.638 palabras (hebreo, transliteración, pronunciación, significado, categoría, género, raíz, familia de palabras, frecuencia, primera aparición verificada, gematría, ejemplos y explicación cuando existe); explorador de 1.472 raíces (índice BDB); 21 nombres y títulos divinos; diccionario temático; 10 expresiones idiomáticas; lugares y personajes; concordancia completa calculada sobre el texto hebreo; flashcards; favoritos e historial; buscador por hebreo, español, transliteración, raíz o número.
 
@@ -616,3 +616,22 @@ Beit Hatzirah pasa a ser una plataforma privada. Funciona en **Cloudflare Worker
 **Pruebas:** 74 pruebas de extremo a extremo con el simulador oficial de Cloudflare (Wrangler/Miniflare). La guía de puesta en marcha está en `GUIA-acceso-privado.md`.
 
 **Versión 0.27.2.** Al crear un usuario o generarle una contraseña temporal, el panel muestra el mensaje de bienvenida listo para enviar, con la dirección de la app, el usuario y la contraseña temporal. Hay tres variantes: todo en un mensaje; enlace y usuario por un lado y contraseña por otro, que es la más segura; y nueva contraseña. Cada una tiene botones para copiar, compartir y enviar por WhatsApp.
+
+## 42. Regla permanente del Nombre: siempre YAH (versión 0.27.3)
+
+**Regla.** En ninguna parte de Beit Hatzirah se muestran las formas tradicionales del Nombre de las traducciones (la familia «J-h-v-h» y la familia «Y-h-w-h» en todas sus grafías) ni las siglas del tetragrámaton en letras latinas. El Nombre se presenta como **YAH**. El hebreo no se modifica.
+
+**Corrección en el origen.**
+- Biblias en español (Reina-Valera 1909, Palabra de Dios para ti, Biblia Libre, Reina-Valera 1965): 26.787 apariciones del Nombre pasadas a YAH en los archivos de datos (`data/b`, `data/es/*`), con las mismas reglas de presentación de siempre («Señor» + el Nombre → Adonay YAH; el Nombre + «de los ejércitos» → YAH Tzevaot). Prueba de equivalencia: cada versículo se ve exactamente igual que antes, salvo 20 versículos en mayúsculas (p. ej. Éxodo 6:3, Jeremías 23:6, Salmo 83:18) que antes se escapaban y ahora muestran YAH. El texto original de cada traducción queda conservado en el historial del repositorio.
+- Léxico (`data/lexico.json`): transliteración de las entradas 3068, 3069 y 3071 (YAH, YAH nisi) y 5 definiciones de origen (8 campos).
+- Besorá, guía del Moreh y documentación: la organización se nombra «Testigos (Watch Tower)» y se quitaron los paréntesis que repetían la forma tradicional.
+- Lector: la ficha de cada palabra usa la transliteración de Beit Hatzirah (antes mostraba la del léxico de Strong).
+- Descripciones de las traducciones y ajuste «Nombres hebreos»: el Nombre es YAH con o sin el ajuste.
+
+**Control global (`js/nombre.js`).** Revisa todo texto antes de que se vea (pantalla, títulos, ventanas, campos), y también lo que sale de la app: copiar, compartir, lectura en voz alta, imágenes generadas, archivos descargados, título de la página y avisos del versículo del día (service worker). Si encuentra una forma prohibida la adapta a YAH, registra el incidente con la pantalla y el origen, y avisa al servidor. Los datos guardados en el dispositivo se corrigen en el origen y se sincronizan corregidos. Las búsquedas (Biblia y buscador general) y las preguntas al Moreh con una forma tradicional se responden con YAH y lo indican.
+
+**Servidor.** Usa el mismo núcleo de la regla (lo copia `herramientas/acceso/construir.py`): corrige los datos personales al guardarlos y al leerlos (también los antiguos, en la base de datos), adapta el registro y recibe los incidentes en `POST /api/nombre/incidente`. El administrador los ve en **Registro de actividad → Control del Nombre**.
+
+**Moreh.** Regla permanente n.º 1 en `js/moreh-chat.js`: toda respuesta (también las directas) pasa por `validar()`, que adapta título, bloques y sugerencias antes de mostrarlos.
+
+**Pruebas (0.27.3).** 100 casos de la regla (52 variantes, 8 contextos, 40 palabras que no deben tocarse, como Yehoshua, Yehoyakim, AleluYAH o la transliteración de יָבֵא); 431 pantallas a 390 px con el control en pausa (prueba de que los datos ya están corregidos) y 431 a 1280 px con el control activo: 0 apariciones; 13 búsquedas con variantes; 11 preguntas al Moreh; 10 salidas (copiar, voz, imagen, archivo, título, datos guardados…); 13 pruebas del servidor; 74 del acceso; 400 rutas; 30 respuestas del Moreh.

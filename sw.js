@@ -1,9 +1,9 @@
-importScripts('js/vdd-core.js');
+importScripts('js/vdd-core.js', 'js/nombre.js');
 /* Service Worker de Beit Hatzirah: funcionamiento sin conexión */
-const VERSION = 'bh-0.27.2';
-const LIBROS = 'bh-libros-a52dd6600b'; // huella de los datos: herramientas/actualizar-cache.py
+const VERSION = 'bh-0.27.3';
+const LIBROS = 'bh-libros-0c1c8263ae'; // huella de los datos: herramientas/actualizar-cache.py
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/books.js', 'js/aprender.js', 'js/pealim.js', 'js/audio.js', 'js/besora.js', 'js/tefilot.js', 'js/diccionario.js', 'js/avispa-arte.js', 'js/moreh.js', 'js/moreh-chat.js', 'js/moreh-indice.js', 'js/biblioteca.js', 'js/analizador.js', 'js/academia.js', 'js/vdd-core.js', 'js/versiculo.js', 'js/academia-hebreo.js', 'js/sefarim.js', 'data/sefarim.json', 'js/estudio.js', 'js/betmidrash.js', 'js/arqueologia.js', 'data/betmidrash.json', 'data/arqueologia.json', 'js/tiempos.js', 'js/mundo.js', 'js/evaluaciones.js', 'data/mishkan.json', 'data/genealogias.json', 'data/enciclopedia.json', 'data/recorridos.json', 'data/academia.json', 'data/versiculo.json', 'data/calendario-extra.json', 'data/biblioteca.json', 'img/moreh/body.webp', 'img/moreh/head.webp', 'img/moreh/arm.webp', 'img/moreh/avatar.webp', 'js/imagen.js', 'js/cuenta.js', 'js/usuarios.js', 'js/app.js',
+  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/books.js', 'js/aprender.js', 'js/pealim.js', 'js/audio.js', 'js/besora.js', 'js/tefilot.js', 'js/diccionario.js', 'js/avispa-arte.js', 'js/moreh.js', 'js/moreh-chat.js', 'js/moreh-indice.js', 'js/biblioteca.js', 'js/analizador.js', 'js/academia.js', 'js/vdd-core.js', 'js/versiculo.js', 'js/academia-hebreo.js', 'js/sefarim.js', 'data/sefarim.json', 'js/estudio.js', 'js/betmidrash.js', 'js/arqueologia.js', 'data/betmidrash.json', 'data/arqueologia.json', 'js/tiempos.js', 'js/mundo.js', 'js/evaluaciones.js', 'data/mishkan.json', 'data/genealogias.json', 'data/enciclopedia.json', 'data/recorridos.json', 'data/academia.json', 'data/versiculo.json', 'data/calendario-extra.json', 'data/biblioteca.json', 'img/moreh/body.webp', 'img/moreh/head.webp', 'img/moreh/arm.webp', 'img/moreh/avatar.webp', 'js/imagen.js', 'js/nombre.js', 'js/cuenta.js', 'js/usuarios.js', 'js/app.js',
   'img/logo.webp', 'img/logo-sm.webp', 'img/logo.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
   'fonts/noto-serif-hebrew-hebrew-700-normal.woff2', 'fonts/spectral-latin-400-normal.woff2', 'fonts/spectral-latin-400-italic.woff2',
   'fonts/spectral-latin-600-normal.woff2', 'fonts/spectral-latin-ext-400-normal.woff2',
@@ -57,6 +57,7 @@ async function vddShow(opts) {
   const n = e ? self.BH_VDD.notif(e, p) : { title: '☀️ Tu encuentro diario con la Palabra', body: 'Tu versículo del día te está esperando.' };
   if (opts.recordatorio) n.body = 'Aún estás a tiempo de dedicar unos minutos a la Palabra hoy.';
   // una sola notificación por día: la etiqueta reemplaza a cualquier aviso anterior del mismo día
+  if (self.BH_NOMBRE) { n.title = self.BH_NOMBRE.limpiar(n.title); n.body = self.BH_NOMBRE.limpiar(n.body); }
   await self.registration.showNotification(n.title, { body: n.body, tag: 'vdd-' + hoy + (opts.recordatorio ? '-r' : ''), renotify: !!opts.prueba, icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', data: { url: './#versiculo-' + hoy }, lang: 'es' });
   p.ultimo = hoy; await vddSave(p);
 }
