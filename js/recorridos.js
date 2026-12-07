@@ -112,7 +112,10 @@
     const w = document.getElementById('rc2'); if (!w) return;
     const h = document.querySelector('#view header.top'); const tb = document.querySelector('.tabbar');
     w.style.top = (h ? Math.max(0, h.getBoundingClientRect().bottom) : 0) + 'px';
-    w.style.bottom = (tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect().height : 0) + 'px';
+    const tr = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect() : null;
+    const side = tr && tr.height > innerHeight * .6; // barra lateral (tablet y escritorio)
+    w.style.bottom = (tr && !side ? Math.max(0, innerHeight - tr.top) : 0) + 'px';
+    w.style.left = (side ? tr.right : 0) + 'px';
     if (MAP) MAP.resize();
   }
   const desk = () => window.innerWidth >= 900;

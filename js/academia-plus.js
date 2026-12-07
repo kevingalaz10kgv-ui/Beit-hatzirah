@@ -909,5 +909,5 @@
       it('desafio-diario', '☀', 'Desafío diario', 'Siete retos nuevos cada día') + it('repaso-palabras', '↻', 'Repaso espaciado', 'Fácil, difícil o no la recordé') + it('moreh-clase', '✦', 'Aprende con el Moreh', 'Clase guiada según tus resultados') + it('escritura', '✍', 'Escritura', 'Traza las letras con el dedo') +
       it('lectura-voz', '🔊', 'Lectura en voz alta', 'Escucha, repite y grábate') + it('examenes', '🎓', 'Exámenes y certificados', '14 exámenes con certificado') + (esAdmin() && window.BH_CUENTA && window.BH_CUENTA.mode === 'cuenta' ? it('academia-admin', '⚙', 'Administrar la academia', 'Preguntas, lecciones y reportes') : '') + '</div>';
   };
-  EXT.academiaPlus = { JUEGOS, pdata, estad, GENG, palabra, estado: () => G2, AS };
+  EXT.academiaPlus = { JUEGOS, pdata, estad, GENG, palabra, estado: () => G2, AS, logros: E => LOGROS(E) };
 })();

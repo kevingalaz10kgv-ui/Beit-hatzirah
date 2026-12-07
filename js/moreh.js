@@ -111,7 +111,7 @@
   /* ---------- Los Compañeros: coreografía del Moreh y la avispa ---------- */
   // Lugares de la avispa, en % de la figura del Moreh (874 × 1600): hombro, mano que señala, junto a la cabeza, al frente, lejos
   const SPOT = { behind: [40, 24], cheek: [70, 12], shoulder: [65.5, 22.5], hand: [95, 26.3], head: [62, 4], front: [108, 32], near: [96, 11], low: [104, 46], left: [-12, 20], away: [165, -22] };
-  const motionOn = () => P().anim && P().nivel !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionOn = () => P().anim && P().nivel !== 'off' && document.documentElement.dataset.motion !== 'reduce' && (document.documentElement.dataset.motion === 'full' || !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const fullMotion = () => motionOn() && P().nivel !== 'reducido';
   function wEl(t) { return t && t.querySelector(':scope > .mo-wasp'); }
   function fEl(t) { return t && t.querySelector(':scope > .mo-fig'); }
@@ -542,9 +542,9 @@
   const seen = {};
   function onRoute() {
     if (!B || !active() || TI >= 0) return; checkGoals();
-    const p = P(); const c = ctxOf(); if (p.mode !== 'guia' || c === 'otro' || c === 'aprender' || /^#(leccion|repaso|contrarreloj|prueba|aprende-|imagen|camino)/.test(location.hash)) return;
+    const p = P(); const c = ctxOf(); if (p.mode !== 'guia' || c === 'otro' || c === 'aprender' || /^#(leccion|repaso|contrarreloj|prueba|aprende-|imagen|camino|leer|lectura-|haftara|juego|examen|diario-|audio-)/.test(location.hash)) return;
     const today = new Date().toDateString(); const key = c + '|' + today; const log = B.Store.get('moreh:log', {}) || {};
-    const limit = p.freq === 'alta' ? 0 : p.freq === 'baja' ? 7 * 86400000 : 86400000;
+    const limit = p.freq === 'alta' ? 86400000 : p.freq === 'baja' ? 14 * 86400000 : 3 * 86400000; // aparece con medida: aporta sin saturar
     if (seen[c] || (log[c] && Date.now() - log[c] < limit)) return;
     seen[c] = 1; log[c] = Date.now(); B.Store.set('moreh:log', log);
     if (c === 'inicio' && !p.tour) return setTimeout(() => appear('Shalom (paz). Soy el Moreh de Beit Hatzirah. ¿Quieres que te muestre la aplicación?', [['Ahora no', 'dismiss-tour'], ['Comenzar recorrido', '!tour']], { big: true, pose: 'enter', after: 'welcome', stay: true }), 900);

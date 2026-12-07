@@ -2,7 +2,7 @@
    Aplicación principal (JavaScript sin dependencias). */
 (function () {
   'use strict';
-  const VERSION = '0.29.0';
+  const VERSION = '0.30.0';
   const EMBED = window.__BH_EMBED || null;
   const LOGO = (EMBED && EMBED.logo) || 'img/logo.webp';
   const LOGO_SM = (EMBED && (EMBED.logoSm || EMBED.logo)) || 'img/logo-sm.webp';
@@ -32,7 +32,9 @@
   function applyPrefs() {
     const r = document.documentElement;
     if (prefs.theme === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', prefs.theme);
+    if (!prefs.motion || prefs.motion === 'auto') r.removeAttribute('data-motion'); else r.setAttribute('data-motion', prefs.motion);
     r.style.setProperty('--scale', prefs.scale);
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m, i) => { m.content = prefs.theme === 'dark' ? '#13110E' : prefs.theme === 'light' ? '#F4EEE2' : (i ? '#13110E' : '#F4EEE2'); });
   }
   applyPrefs();
 
@@ -195,6 +197,20 @@
 
   /* ---------- Iconos ---------- */
   const I = {
+    expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    map: '<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6Z"/><path d="M9 4v14M15 6v14"/>',
+    temple: '<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20.5h18"/>',
+    flask: '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/>',
+    column: '<path d="M5 4h14M6 7h12M7 7v11M17 7v11M12 7v11M4 20.5h16M5 18h14"/>',
+    cap: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5Z"/><path d="M6.5 11v5c1.5 1.6 3.5 2.5 5.5 2.5s4-.9 5.5-2.5v-5"/><path d="M21.5 9v5"/>',
+    headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+    fire: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.3-5.1 3.6-7.6.4 1.6 1.1 2.6 2.1 3.2C11.5 7 12.6 4.6 14.6 3c-.2 2.8 1 4.6 2.3 6.3 1 1.3 1.6 2.9 1.6 4.9C18.5 18.1 15.9 21 12 21Z"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20.5h7M10 17h4"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
+    lyre: '<path d="M7 4c-2 3-2 7 0 10M17 4c2 3 2 7 0 10"/><path d="M7 14c1 4 9 4 10 0M9.5 7v9M12 6v10M14.5 7v9"/>',
+    family: '<circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="17" r="2.2"/><circle cx="18" cy="17" r="2.2"/><path d="M12 7.2V11M12 11H6v3.8M12 11h6v3.8"/>',
+    games: '<rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3M15 11.5h.01M17.5 13.5h.01"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
     book: '<path d="M12 6.5C10 5 7 4.5 3 5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5Z"/><path d="M12 6.5v14"/>',
     scroll: '<rect x="3" y="3" width="4" height="18" rx="2"/><rect x="17" y="3" width="4" height="18" rx="2"/><path d="M7 6h10M7 18h10"/><path d="M10 10h4M10 14h4"/>',
@@ -458,19 +474,19 @@
     ['biblia', 'book', 'Biblia', 'Tanaj y Brit Hadashá', 'תַּנַ״ךְ'],
     ['betmidrash', 'study', 'Bet Midrash', 'Cursos, clases y evaluaciones', 'בֵּית מִדְרָשׁ'],
     ['mikra', 'book', 'Mikra', 'Estudio versículo por versículo', 'מִקְרָא'],
-    ['lab', 'alef', 'Laboratorio de palabras', 'Raíces, formas y concordancia', 'מַעְבָּדָה'],
-    ['arqueologia', 'scroll', 'Arqueología e historia', 'Hallazgos, manuscritos y lugares', 'אַרְכֵאוֹלוֹגְיָה'],
+    ['lab', 'flask', 'Laboratorio de palabras', 'Raíces, formas y concordancia', 'מַעְבָּדָה'],
+    ['arqueologia', 'column', 'Arqueología e historia', 'Hallazgos, manuscritos y lugares', 'אַרְכֵאוֹלוֹגְיָה'],
     ['psem', 'scroll', 'Parashá de la semana', 'Estudio semanal de la Torá', 'פָּרָשָׁה'],
-    ['mishkan', 'study', 'Mishkán y Beit Hamikdash', 'Plano, objetos y sacerdocio', 'מִשְׁכָּן'],
+    ['mishkan', 'temple', 'Mishkán y Beit Hamikdash', 'Plano, objetos y sacerdocio', 'מִשְׁכָּן'],
     ['luaj', 'cal', 'Calendario hebreo', 'Mes, Ómer y horarios', 'לוּחַ'],
-    ['tehilim', 'pray', 'Tehilim', 'Los 150 salmos', 'תְּהִלִּים'],
-    ['genealogias', 'book', 'Genealogías', 'Árboles y tribus', 'יוּחֲסִין'],
+    ['tehilim', 'lyre', 'Tehilim', 'Los 150 salmos', 'תְּהִלִּים'],
+    ['genealogias', 'family', 'Genealogías', 'Árboles y tribus', 'יוּחֲסִין'],
     ['enciclopedia', 'dict', 'Enciclopedia bíblica', 'Animales, plantas y símbolos', 'אֶנְצִיקְלוֹפֶּדְיָה'],
-    ['recorridos', 'search', 'Recorridos bíblicos', 'Rutas y lugares', 'מַסָּעוֹת'],
+    ['recorridos', 'map', 'Recorridos bíblicos', 'Rutas y lugares', 'מַסָּעוֹת'],
     ['diccionario', 'dict', 'Diccionario', 'Hebreo, raíces y conceptos', 'מִלּוֹן'],
-    ['academia', 'alef', 'Aprender hebreo', 'Academia con juegos y Torá', 'עִבְרִית'],
+    ['academia', 'cap', 'Aprender hebreo', 'Academia con juegos y Torá', 'עִבְרִית'],
     ['parashiot', 'scroll', 'Parashiot', 'Las 54 porciones', 'פָּרָשׁוֹת'],
-    ['audio', 'play', 'Audio libro', 'Escucha las Escrituras', 'ספר שמע'],
+    ['audio', 'headphones', 'Audio libro', 'Escucha las Escrituras', 'ספר שמע'],
     ['tefilot', 'pray', 'Tefilot', 'Oraciones y bendiciones', 'תְּפִלּוֹת'],
     ['besora', 'chat', 'Besorá', 'Evangelización y raíces', 'בְּשׂוֹרָה'],
     ['gematria', 'hash', 'Gematría', 'Valor de las letras', 'גִּימַטְרִיָּה'],
@@ -499,19 +515,49 @@
     const cont = [];
     if (last) cont.push('<a class="cont" href="#leer-' + last.b + '-' + last.c + '">' + ic('book') + '<span><small>Continuar leyendo</small><b>' + esc(bookName(last.b)) + ' ' + last.c + '</b></span></a>');
     if (al && BY[al.b]) cont.push('<a class="cont" href="#audio-' + al.b + '-' + al.c + '-' + al.v + '">' + ic('play') + '<span><small>Continuar escuchando</small><b>' + esc(bookName(al.b)) + ' ' + al.c + ':' + al.v + '</b></span></a>');
+    // datos del estudiante para la portada (todo es local o de la cuenta; nada se inventa)
+    const user = (window.BH_CUENTA && BH_CUENTA.user) || null;
+    const nombre = (() => { if (!user || !(user.nombre || user.usuario)) return ''; const w = String(user.nombre || user.usuario).trim().split(/\s+/); return /^(moreh|morá|rav|rabí|ha.roeh|dr\.?)$/i.test(w[0]) && w[1] ? w[0] + ' ' + w[1] : w[0]; })();
+    const hora = today.getHours(); const saludo = hora < 12 ? 'Buenos días' : hora < 20 ? 'Buenas tardes' : 'Buenas noches';
+    let est = null; try { est = EXT.academiaPlus && EXT.academiaApi ? EXT.academiaPlus.estad() : null; } catch (e) { est = null; }
+    const ls = EXT.learnApi ? EXT.learnApi.get() : { xp: 0, streak: { n: 0 }, srs: {} };
+    const studied = Object.keys(Store.get('studied', {}) || {}).length;
+    const nivel = EXT.learnApi ? EXT.learnApi.levelOf(ls.xp || 0) : 1;
+    const due = Object.values(ls.srs || {}).filter(r => r.due <= Date.now()).length;
+    const dHoy = est ? (est.s.diario || {})[new Date(today.getFullYear(), today.getMonth(), today.getDate()).toLocaleDateString('sv')] || {} : {};
+    const retos = Object.keys(dHoy).filter(k => k !== 'todo').length;
+    if (!cont.length) cont.push('<a class="cont" href="#leer-GEN-1">' + ic('book') + '<span><small>Comienza a leer</small><b>Bereshit 1</b></span></a>');
+    cont.push('<a class="cont" href="#' + (est ? 'academia-panel' : 'academia') + '">' + ic('cap') + '<span><small>Academia de hebreo</small><b>' + (est && est.nivel ? 'Nivel ' + nivel + ' · tu panel' : 'Yo aprendo hebreo') + '</b></span></a>');
+    const stat = (href, icon, v, t) => '<a class="hm-stat" href="#' + href + '">' + ic(icon) + '<b>' + v + '</b><span>' + t + '</span></a>';
+    const act = (href, icon, t, d, badge) => '<a class="hm-act" href="#' + href + '"><span class="hm-act-ic">' + ic(icon) + '</span><span class="t"><b>' + t + '</b><small>' + d + '</small></span>' + (badge ? '<em>' + badge + '</em>' : '') + '</a>';
     view().innerHTML =
       '<header class="top"><div class="wrap"><div class="brand"><img src="' + LOGO_SM + '" alt="" width="34" height="36"><span>Beit Hatzirah</span></div>' +
       (EXT.moreh && EXT.moreh.headerBtn ? EXT.moreh.headerBtn() : '') + '<a class="icon-btn" href="#buscar-todo" aria-label="Buscar en toda la aplicación">' + ic('search') + '</a>' +
       '<a class="icon-btn" href="#menu" aria-label="Menú">' + ic('menu') + '</a></div></header>' +
-      '<div class="wrap home">' +
-      '<section class="hero2"><img src="' + LOGO + '" alt="Logotipo de Beit Hatzirah" width="150" height="157"><p class="he" lang="he">בית הצרעה</p><h2>BEIT HATZIRAH</h2>' +
+      '<div class="wrap home hm">' +
+      '<section class="hm-hero"><div class="hm-hero-t"><p class="hm-date">' + esc(fmtDate(today, { weekday: 'long', day: 'numeric', month: 'long' })) + ' · <span>' + esc(hebDate(today)) + '</span></p>' +
+      '<h2>' + esc(saludo) + (nombre ? ', ' + esc(nombre) : '') + '</h2><p class="he hm-shalom" lang="he">שָׁלוֹם</p>' +
       '<p class="tagline">Una plataforma de estudio de las Escrituras, aprendizaje del hebreo bíblico y conocimiento de las raíces de nuestra emunah.</p>' +
+      '<div class="btns"><a class="btn solid" href="#' + (last ? 'leer-' + last.b + '-' + last.c : 'biblia') + '">' + ic('book') + (last ? 'Continuar leyendo' : 'Abrir la Biblia') + '</a><a class="btn" href="#moreh">' + ic('chat') + 'Preguntar al Moreh</a></div></div>' +
+      '<div class="hm-hero-logo"><img src="' + LOGO + '" alt="Logotipo de Beit Hatzirah" width="150" height="157"><p class="he" lang="he">בית הצרעה</p><b>BEIT HATZIRAH</b></div>' +
       '<a class="credits-mini" href="#acerca"><span>Pertenece a Ha’roeh Eliyah ben Eleazar</span><span>Desarrollado por Moreh Gabriel ben Eliyah</span></a></section>' +
-      (cont.length ? '<section class="cont-row">' + cont.join('') + '</section>' : '') + '<div id="home-vdd"></div>' +
+      '<div class="hm-grid"><div class="hm-main">' +
+      '<section class="section hm-cont"><h3 class="h-sec">Continuar estudiando</h3><div class="cont-row">' + cont.join('') + '</div></section>' +
+      '<div id="home-vdd" class="hm-vdd"></div>' +
+      '<div class="hm-par">' + parHTML + '</div>' +
+      '<section class="section hm-mods"><div class="hm-sec-h"><h3 class="h-sec">Módulos principales</h3><a href="#menu">Menú completo</a></div><div class="mod-grid">' + MODS.map(([r, i, t, sub, h]) => '<a class="mod" href="#' + r + '"><span class="mod-ic">' + ic(i) + '</span><b>' + esc(t) + '</b><small>' + esc(sub) + '</small><span class="he mod-he" lang="he">' + esc(h) + '</span></a>').join('') + '</div><button class="btn hm-more" data-act="hm-mods" aria-expanded="false">Ver todos los módulos (' + MODS.length + ')</button></section>' +
+      '</div><aside class="hm-side">' +
+      '<section class="section hm-prog"><div class="hm-sec-h"><h3 class="h-sec">Tu progreso</h3><a href="#' + (est ? 'academia-panel' : 'academia') + '">Panel</a></div><div class="hm-stats">' +
+      stat('academia-panel', 'cap', nivel, 'nivel') + stat('academia-panel', 'fire', (ls.streak && ls.streak.n) || 0, 'días seguidos') + stat('repaso-palabras', 'alef', est ? est.vocab : 0, 'palabras') + stat('parashiot', 'scroll', studied + '/54', 'parashiot') + '</div></section>' +
+      '<section class="section hm-mo"><a class="hm-moreh" href="#moreh">' + (EXT.moreh ? EXT.moreh.inline('still', 64, 'avatar', 'msg-wsp') : '') + '<span><small>Tu maestro</small><b>Moreh Gabriel ben Eliyah</b><span>Pregúntale sobre un versículo, una palabra hebrea o la parashá. Siempre muestra sus fuentes.</span></span></a></section>' +
+      '<section class="section hm-actsec"><h3 class="h-sec">Actividades y desafíos</h3><div class="hm-acts">' +
+      act('desafio-diario', 'target', 'Desafío diario', 'Siete retos nuevos cada día', retos >= 7 ? '✓' : retos + '/7') +
+      act('juegos', 'games', 'Juegos de hebreo', '26 juegos con récords') +
+      act('repaso-palabras', 'ret', 'Repaso espaciado', due ? due + ' palabras para hoy' : 'Al día', due || '') +
+      act('evaluaciones', 'trophy', 'Evaluaciones', 'Pon a prueba lo aprendido') + '</div></section>' +
+      '<section class="section hm-dest"><h3 class="h-sec">Destacados</h3><a class="card-msg" href="#mensaje">' + (EXT.moreh ? EXT.moreh.inline('still', 56, 'avatar', 'msg-wsp') : '') + '<small>Mensaje diario · דְּבַר הַיּוֹם</small><b>' + esc(msg.titulo) + '</b><span>' + esc(refLabel(msg.ref)) + '</span></a>' +
       (EXT.moreh && EXT.moreh.presenter ? (!EXT.moreh.presSeen('v014') ? EXT.moreh.presenter({ title: 'Nuevo: los Compañeros de Beit Hatzirah', text: 'El Moreh y su compañera te acompañan en la aplicación. Tócalos para ver cómo interactúan; tócalos dos veces seguidas para una sorpresa.', cta: ['Conversar con el Moreh', 'moreh'], close: 'v014' }) : (w ? EXT.moreh.presenter({ title: 'Parashá de la semana: ' + w.list.map(p => p.tr).join('–'), text: '«' + w.list.map(p => p.sig).join(' / ') + '». Estudiémosla juntos, paso a paso.', cta: ['Estudiemos juntos', 'estudiemos-' + w.list[0].n] }) : '')) : '') +
-      parHTML +
-      '<section class="section"><h3 class="h-sec">Explorar</h3><div class="mod-grid">' + MODS.map(([r, i, t, sub, h]) => '<a class="mod" href="#' + r + '"><span class="mod-ic">' + ic(i) + '</span><b>' + esc(t) + '</b><small>' + esc(sub) + '</small><span class="he mod-he" lang="he">' + esc(h) + '</span></a>').join('') + '</div></section>' +
-      '<section class="section two"><a class="card-msg" href="#mensaje">' + (EXT.moreh ? EXT.moreh.inline('still', 56, 'avatar', 'msg-wsp') : '') + '<small>Mensaje diario · דְּבַר הַיּוֹם</small><b>' + esc(msg.titulo) + '</b><span>' + esc(refLabel(msg.ref)) + '</span></a></section>' +
+      '</section></aside></div>' +
       '<section class="section"><h3 class="h-sec">Versículo destacado</h3><div class="verses feat">' + verseHTML(fb, fc, fv, fd) + '</div></section>' +
       '<section class="section"><h3 class="h-sec">Últimas publicaciones</h3><div class="rows">' +
       E.publicaciones.map(p => '<div class="row"><span class="t"><b>' + esc(p.titulo) + '</b><span>' + esc(fmtDate(fromISO(p.fecha), { day: 'numeric', month: 'long', year: 'numeric' })) + '. ' + esc(p.texto) + '</span></span></div>').join('') +
@@ -553,7 +599,8 @@
   }
   function readerTools(markId, label) {
     const m = Store.get('marks', []).some(x => x.id === markId);
-    return '<button class="icon-btn" data-act="toggle-view" aria-label="Cambiar idioma visible">' + ic('bilingual') + '</button>' +
+    return '<button class="icon-btn" data-act="focus" aria-pressed="' + document.body.classList.contains('bh-focus') + '" aria-label="Modo lectura sin distracciones">' + ic('expand') + '</button>' +
+      '<button class="icon-btn" data-act="toggle-view" aria-label="Cambiar idioma visible">' + ic('bilingual') + '</button>' +
       '<button class="icon-btn" data-act="text-size" aria-label="Tamaño de letra">' + ic('text') + '</button>' +
       (markId ? '<button class="icon-btn" data-act="mark" data-id="' + markId + '" data-label="' + esc(label) + '" aria-pressed="' + m + '" aria-label="' + (m ? 'Quitar marcador' : 'Añadir marcador') + '">' + ic('mark', m ? ' fill="currentColor"' : '') + '</button>' : '');
   }
@@ -757,9 +804,9 @@
 
   /* ----- Menú ----- */
   function vMenu() {
-    const items = [['cuaderno', 'bookmark', 'Mi cuaderno', 'מַחְבֶּרֶת'], ['betmidrash', 'study', 'Bet Midrash', 'בֵּית מִדְרָשׁ'], ['mikra', 'book', 'Mikra', 'מִקְרָא'], ['lab', 'alef', 'Laboratorio de palabras', 'מַעְבָּדָה'], ['arqueologia', 'scroll', 'Arqueología e historia', 'אַרְכֵאוֹלוֹגְיָה'], ['psem', 'scroll', 'Parashá de la semana', 'פָּרָשָׁה'], ['mishkan', 'study', 'Mishkán y Beit Hamikdash', 'מִשְׁכָּן'], ['luaj', 'cal', 'Calendario hebreo', 'לוּחַ'], ['tehilim', 'pray', 'Tehilim', 'תְּהִלִּים'], ['genealogias', 'book', 'Genealogías', 'יוּחֲסִין'], ['enciclopedia', 'dict', 'Enciclopedia bíblica', 'אֶנְצִיקְלוֹפֶּדְיָה'], ['recorridos', 'search', 'Recorridos bíblicos', 'מַסָּעוֹת'], ['contenidos-admin', 'text', 'Administración de contenidos', 'נִהוּל'], ['versiculo-hoy', 'star', 'Versículo del día', 'פָּסוּק הַיּוֹם'], ['sefarim', 'scroll', 'Sefarim Jitzonim', 'סְפָרִים חִיצוֹנִים'], ['biblioteca', 'study', 'Biblioteca del Moreh', 'סִפְרִיָּה'], ['camino', 'star', 'Mi camino de aprendizaje', 'דֶּרֶךְ'], ['buscar-todo', 'search', 'Buscar en toda la aplicación', 'חִפּוּשׂ'], ['diccionario', 'dict', 'Diccionario bíblico', 'מִלּוֹן'], ['gematria', 'hash', 'Gematría', 'גִּימַטְרִיָּה'], ['tefilot', 'pray', 'Tefilot: oraciones y bendiciones', 'תְּפִלּוֹת'], ['besora', 'chat', 'Besorá: evangelización y raíces hebreas', 'בְּשׂוֹרָה'], ['audio', 'play', 'Audio libro', 'ספר שמע'], ['estudios', 'study', 'Estudios', 'בֵּית מִדְרָשׁ'], ['academia', 'alef', 'Yo aprendo hebreo con la Torá', 'עִבְרִית'], ['pealim', 'text', 'PEALIM: verbos hebreos', 'פְּעָלִים'], ['guardados-destacados', 'star', 'Mis versículos destacados', ''], ['guardados-notas', 'copy', 'Mis notas bíblicas', ''], ['mensaje', 'day', 'Mensaje diario', 'דְּבַר הַיּוֹם'], ['calendario', 'cal', 'Calendario bíblico', 'לוּחַ'], ['vocabulario', 'alef', 'Vocabulario del curso', ''], ['historial', 'hist', 'Historial de lectura', ''], ['acerca', 'info', 'Acerca de Beit Hatzirah', ''], ['ajustes', 'gear', 'Configuración', '']];
+    const items = [['cuaderno', 'bookmark', 'Mi cuaderno', 'מַחְבֶּרֶת'], ['betmidrash', 'study', 'Bet Midrash', 'בֵּית מִדְרָשׁ'], ['mikra', 'book', 'Mikra', 'מִקְרָא'], ['lab', 'alef', 'Laboratorio de palabras', 'מַעְבָּדָה'], ['arqueologia', 'column', 'Arqueología e historia', 'אַרְכֵאוֹלוֹגְיָה'], ['psem', 'scroll', 'Parashá de la semana', 'פָּרָשָׁה'], ['mishkan', 'study', 'Mishkán y Beit Hamikdash', 'מִשְׁכָּן'], ['luaj', 'cal', 'Calendario hebreo', 'לוּחַ'], ['tehilim', 'pray', 'Tehilim', 'תְּהִלִּים'], ['genealogias', 'book', 'Genealogías', 'יוּחֲסִין'], ['enciclopedia', 'dict', 'Enciclopedia bíblica', 'אֶנְצִיקְלוֹפֶּדְיָה'], ['recorridos', 'search', 'Recorridos bíblicos', 'מַסָּעוֹת'], ['contenidos-admin', 'text', 'Administración de contenidos', 'נִהוּל'], ['versiculo-hoy', 'star', 'Versículo del día', 'פָּסוּק הַיּוֹם'], ['sefarim', 'scroll', 'Sefarim Jitzonim', 'סְפָרִים חִיצוֹנִים'], ['biblioteca', 'study', 'Biblioteca del Moreh', 'סִפְרִיָּה'], ['camino', 'star', 'Mi camino de aprendizaje', 'דֶּרֶךְ'], ['buscar-todo', 'search', 'Buscar en toda la aplicación', 'חִפּוּשׂ'], ['diccionario', 'dict', 'Diccionario bíblico', 'מִלּוֹן'], ['gematria', 'hash', 'Gematría', 'גִּימַטְרִיָּה'], ['tefilot', 'pray', 'Tefilot: oraciones y bendiciones', 'תְּפִלּוֹת'], ['besora', 'chat', 'Besorá: evangelización y raíces hebreas', 'בְּשׂוֹרָה'], ['audio', 'headphones', 'Audio libro', 'ספר שמע'], ['estudios', 'study', 'Estudios', 'בֵּית מִדְרָשׁ'], ['academia', 'alef', 'Yo aprendo hebreo con la Torá', 'עִבְרִית'], ['pealim', 'text', 'PEALIM: verbos hebreos', 'פְּעָלִים'], ['guardados-destacados', 'star', 'Mis versículos destacados', ''], ['guardados-notas', 'copy', 'Mis notas bíblicas', ''], ['mensaje', 'day', 'Mensaje diario', 'דְּבַר הַיּוֹם'], ['calendario', 'cal', 'Calendario bíblico', 'לוּחַ'], ['vocabulario', 'alef', 'Vocabulario del curso', ''], ['historial', 'hist', 'Historial de lectura', ''], ['acerca', 'info', 'Acerca de Beit Hatzirah', ''], ['ajustes', 'gear', 'Configuración', '']];
     view().innerHTML = top('Menú', { back: 'inicio' }) + '<div class="wrap"><div class="menu-brand"><img src="' + LOGO + '" alt="Logotipo de Beit Hatzirah" width="110" height="115"><div><p class="he" lang="he">בית הצרעה</p><b>Beit Hatzirah</b></div></div><div class="rows" style="margin-top:12px">' +
-      (window.BH_CUENTA && BH_CUENTA.mode === 'servidor' && BH_CUENTA.user ? [['mi-cuenta', 'user', 'Mi cuenta · ' + BH_CUENTA.user.usuario, '']].concat(BH_CUENTA.user.rol !== 'usuario' ? [['usuarios', 'gear', 'Administración de usuarios', '']] : []) : []).concat(items.filter(([r]) => !window.BH_CUENTA || BH_CUENTA.allowed(r))).map(([r, i, t, h]) => '<a class="row" href="#' + r + '"><span style="color:var(--accent)">' + ic(i, ' width="22" height="22"') + '</span><span class="t"><b>' + t + '</b></span>' + (h ? '<span class="he" lang="he">' + h + '</span>' : '') + '</a>').join('') +
+      [['perfil', 'user', 'Mi perfil', '']].concat(window.BH_CUENTA && BH_CUENTA.mode === 'servidor' && BH_CUENTA.user ? [['mi-cuenta', 'gear', 'Mi cuenta · ' + BH_CUENTA.user.usuario, '']].concat(BH_CUENTA.user.rol !== 'usuario' ? [['usuarios', 'gear', 'Administración de usuarios', '']] : []) : []).concat(items.filter(([r]) => !window.BH_CUENTA || BH_CUENTA.allowed(r))).map(([r, i, t, h]) => '<a class="row" href="#' + r + '"><span style="color:var(--accent)">' + ic(i, ' width="22" height="22"') + '</span><span class="t"><b>' + t + '</b></span>' + (h ? '<span class="he" lang="he">' + h + '</span>' : '') + '</a>').join('') +
       '</div><p class="muted center" style="font-size:.85rem;margin-top:24px">Versión ' + VERSION + '</p></div>';
   }
 
@@ -892,7 +939,7 @@
       '<div class="opt"><span class="t">Traducción al español<span>' + esc(VERDESC[prefs.ver]) + '</span></span><select data-act="set-ver-sel">' + Object.keys(VERS).map(k => '<option value="' + k + '"' + (prefs.ver === k ? ' selected' : '') + '>' + esc(VERS[k].short) + '</option>').join('') + '</select></div>' +
       (prefs.ver === 'rv' ? '<div class="opt"><span class="t">Ortografía actualizada<span>Moderniza los acentos de 1909</span></span>' + sw(prefs.orto, 'tg-orto', 'Ortografía actualizada') + '</div>' : '') +
       '<div class="group-title"><h3>Apariencia</h3></div>' +
-      '<div class="opt"><span class="t">Tema</span><select data-act="set-theme"><option value="auto"' + (prefs.theme === 'auto' ? ' selected' : '') + '>Según el teléfono</option><option value="dark"' + (prefs.theme === 'dark' ? ' selected' : '') + '>Oscuro</option><option value="light"' + (prefs.theme === 'light' ? ' selected' : '') + '>Claro</option></select></div>' +
+      '<div class="opt"><span class="t">Tema<span>Claro, oscuro o según el dispositivo</span></span><select data-act="set-theme"><option value="auto"' + (prefs.theme === 'auto' ? ' selected' : '') + '>Según el teléfono</option><option value="dark"' + (prefs.theme === 'dark' ? ' selected' : '') + '>Oscuro</option><option value="light"' + (prefs.theme === 'light' ? ' selected' : '') + '>Claro</option></select></div>' + '<div class="opt"><span class="t">Animaciones<span>Movimiento de pantallas, tarjetas y personajes</span></span><select data-act="set-motion"><option value="auto"' + (!prefs.motion || prefs.motion === 'auto' ? ' selected' : '') + '>Según el dispositivo</option><option value="reduce"' + (prefs.motion === 'reduce' ? ' selected' : '') + '>Reducidas</option><option value="full"' + (prefs.motion === 'full' ? ' selected' : '') + '>Completas</option></select></div>' +
       '<div class="group-title"><h3>Calendario</h3></div>' +
       '<div class="opt"><span class="t">Lecturas y fiestas<span>Israel y la diáspora a veces leen parashiot distintas</span></span><select data-act="set-cal"><option value="diaspora"' + (prefs.cal === 'diaspora' ? ' selected' : '') + '>Diáspora</option><option value="israel"' + (prefs.cal === 'israel' ? ' selected' : '') + '>Israel</option></select></div>' +
       '<div class="opt"><span class="t">Costumbre de la haftará</span><select data-act="set-haft"><option value="ash"' + (prefs.haft === 'ash' ? ' selected' : '') + '>Ashkenazí</option><option value="seph"' + (prefs.haft === 'seph' ? ' selected' : '') + '>Sefaradí</option></select></div>' +
@@ -963,7 +1010,11 @@
     const parts = h.split('-'); const r = EXT.routes[h] ? h : parts[0];
     if (EXT.leave) EXT.leave();
     if (window.BH_CUENTA && !BH_CUENTA.allowed(h)) { view().innerHTML = top('Acceso restringido', { back: 'inicio' }) + '<div class="wrap"><div class="empty"><p><b>No tienes acceso a esta sección.</b></p><p class="muted">El administrador de Beit Hatzirah no habilitó este módulo para tu cuenta.</p><p><a class="btn" href="#inicio">Volver al inicio</a></p></div></div>'; return; }
-    document.querySelectorAll('.tabbar a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === (TAB[r] || '') ? 'page' : 'false'));
+    document.querySelectorAll('.tabbar a[data-tab]').forEach(a => a.setAttribute('aria-current', a.dataset.tab === (TAB[r] || r) ? 'page' : 'false'));
+    document.body.dataset.route = r;
+    if (r !== 'leer' && r !== 'lectura' && r !== 'haftara') document.body.classList.remove('bh-focus');
+    const pb = document.getElementById('bh-progress'); if (pb) { pb.className = ''; void pb.offsetWidth; pb.className = 'on'; }
+    const vw = view(); clearTimeout(route._e); vw.classList.remove('bh-enter'); void vw.offsetWidth; vw.classList.add('bh-enter');
     try {
       switch (r) {
         case 'inicio': await vInicio(); break;
@@ -990,6 +1041,8 @@
       console.error(e);
       view().innerHTML = top('Beit Hatzirah', { back: 'inicio' }) + '<div class="wrap empty"><p>' + esc(friendlyErr(e)) + '</p><div class="btns" style="justify-content:center"><button class="btn solid" data-act="retry-route">Reintentar</button><a class="btn" href="#inicio">Ir al inicio</a></div></div>';
     }
+    if (pb) pb.className = 'done';
+    route._e = setTimeout(() => vw.classList.remove('bh-enter'), 650);
     if (!['leer', 'buscar'].includes(r)) window.scrollTo(0, 0);
     if (r === 'aprender' && history.scrollRestoration) { /* el mapa empieza arriba */ }
     if (firstRender) { firstRender = false; hideSplash(); }
@@ -1007,6 +1060,7 @@
       const order = ['ambos', 'he', 'es']; prefs.view = order[(order.indexOf(prefs.view) + 1) % 3]; savePrefs();
       toast(prefs.view === 'ambos' ? 'Hebreo y español' : prefs.view === 'he' ? 'Solo hebreo' : 'Solo español'); route();
     },
+    'focus': () => { const on = !document.body.classList.contains('bh-focus'); document.body.classList.toggle('bh-focus', on); document.querySelectorAll('[data-act="focus"]').forEach(b => b.setAttribute('aria-pressed', on)); if (on) { if (!document.querySelector('.bh-focus-exit')) document.body.insertAdjacentHTML('beforeend', '<button class="btn bh-focus-exit" data-act="focus">' + ic('expand') + 'Salir del modo lectura</button>'); toast('Modo lectura: toca «Salir del modo lectura» para volver'); } },
     'text-size': () => sheet('<h4>Tamaño de letra</h4><div class="opt"><span class="t">' + Math.round(prefs.scale * 100) + '%</span><span class="size-ctl"><button data-act="size-">A−</button><button data-act="size+">A+</button></span></div>'),
     'size-': () => { prefs.scale = Math.max(.8, +(prefs.scale - .1).toFixed(2)); savePrefs(); refreshSize(); },
     'size+': () => { prefs.scale = Math.min(1.8, +(prefs.scale + .1).toFixed(2)); savePrefs(); refreshSize(); },
@@ -1015,6 +1069,7 @@
       m = has ? m.filter(x => x.id !== id) : [{ id, label: el.dataset.label, t: Date.now() }].concat(m);
       Store.set('marks', m); toast(has ? 'Marcador quitado' : 'Marcador añadido');
       el.setAttribute('aria-pressed', !has); el.innerHTML = ic('mark', !has ? ' fill="currentColor"' : '');
+      if (!has) { el.classList.remove('bh-pop'); void el.offsetWidth; el.classList.add('bh-pop'); }
     },
     'v-copy': async el => { closeSheet(); copy(await verseText(el.dataset.id) + SIGN); },
     'v-wa': async el => { closeSheet(); shareWA(await verseText(el.dataset.id) + SIGN); },
@@ -1022,7 +1077,7 @@
     'v-fav': el => {
       const id = el.dataset.id; const now = toggleFav({ id, type: 'v' }); closeSheet();
       const art = document.querySelector('[data-v="' + id + '"] .ref');
-      if (art) { const f = art.querySelector('.fav'); if (now && !f) art.insertAdjacentHTML('beforeend', '<span class="fav">★</span>'); if (!now && f) f.remove(); }
+      if (art) { const f = art.querySelector('.fav'); if (now && !f) { art.insertAdjacentHTML('beforeend', '<span class="fav bh-pop">★</span>'); const v = art.closest('.v'); if (v) { v.classList.add('bh-saved'); setTimeout(() => v.classList.remove('bh-saved'), 900); } } if (!now && f) f.remove(); }
     },
     'v-img': el => { closeSheet(); go('imagen-' + el.dataset.id); },
     'img-share': () => shareCanvas(),
@@ -1091,6 +1146,7 @@
   EXT._hasAct = n => !!(ACT[n] || EXT.act[n]);
   EXT._routeKnown = h => { const p = h.split('-'); const r = EXT.routes[h] ? h : p[0]; return ["inicio", "biblia", "libro", "leer", "buscar", "parashiot", "parasha", "lectura", "haftara", "estudios", "guardados", "menu", "mensaje", "calendario", "vocabulario", "historial", "acerca", "ajustes"].includes(r) || !!EXT.routes[r]; };
   EXT._mainRoutes = ["inicio", "biblia", "libro", "leer", "buscar", "parashiot", "parasha", "lectura", "haftara", "estudios", "guardados", "menu", "mensaje", "calendario", "vocabulario", "historial", "acerca", "ajustes"];
+  EXT.act['hm-mods'] = el => { const g = el.previousElementSibling; const on = !g.classList.contains('all'); g.classList.toggle('all', on); el.setAttribute('aria-expanded', on); el.textContent = on ? 'Mostrar menos' : 'Ver todos los módulos (' + g.children.length + ')'; };
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-act],[data-go],.v');
     if (!a) return;
@@ -1107,6 +1163,7 @@
     const a = e.target.dataset.act;
     if (a === 'set-view') { prefs.view = e.target.value; savePrefs(); }
     if (a === 'set-theme') { prefs.theme = e.target.value; savePrefs(); }
+    if (a === 'set-motion') { prefs.motion = e.target.value; savePrefs(); toast(prefs.motion === 'reduce' ? 'Animaciones reducidas' : 'Preferencia guardada'); }
     if (a === 'set-cal') { prefs.cal = e.target.value; savePrefs(); }
     if (a === 'set-haft') { prefs.haft = e.target.value; savePrefs(); }
     if (a === 'set-ver-sel') { prefs.ver = e.target.value; savePrefs(); vAjustes(); }
