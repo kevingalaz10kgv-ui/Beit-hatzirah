@@ -26,6 +26,25 @@
   const loading = t => { B.view().innerHTML = head(t) + '<div class="wrap"><p class="muted">Cargando…</p></div>'; };
   const fail = (t, r) => { B.view().innerHTML = head(t) + '<div class="wrap">' + msg(r.error || 'No se pudo cargar la información.') + '</div>'; };
   const nav = '<nav class="us-nav">' + [['usuarios', 'Panel'], ['usuarios-nuevo', 'Nuevo usuario'], ['usuarios-solicitudes', 'Solicitudes'], ['usuarios-registro', 'Registro'], ['usuarios-ajustes', 'Ajustes']].map(([r, t]) => '<a href="#' + r + '" class="' + (location.hash === '#' + r ? 'on' : '') + '">' + t + '</a>').join('') + '</nav>';
+  /* Mensajes listos para enviar por WhatsApp, SMS o correo */
+  const MSGS = {}; let msgN = 0;
+  const firma = () => { const u = me(); return (u && u.nombre ? u.nombre + '\n' : '') + 'Beit Hatzirah'; };
+  const appUrl = () => location.origin + '/';
+  const instalar = '\n\nPara tenerla como app en tu teléfono:\n• iPhone: abre el enlace en Safari → botón Compartir → «Agregar a pantalla de inicio».\n• Android: abre el enlace en Chrome → menú ⋮ → «Instalar app» o «Agregar a pantalla principal».';
+  function msgBienvenida(u, pw, separado) {
+    return 'Shalom 🌿\n\nTe doy la bienvenida a Beit Hatzirah (בֵּית הַצְּרָעָה), nuestra plataforma privada de estudio de las Escrituras y del hebreo.\n\nEntra aquí:\n' + appUrl() + '\n\nTu usuario: ' + u.usuario + '\n' +
+      (separado ? '(En un mensaje aparte te envío tu contraseña temporal.)' : 'Tu contraseña temporal: ' + pw) +
+      '\n\nAl ingresar por primera vez, la app te pedirá crear tu propia contraseña (al menos 8 caracteres, con letras y números).' + (separado ? '' : ' La contraseña temporal sirve una sola vez.') +
+      instalar + '\n\nTus favoritos, notas y avances quedan guardados en tu cuenta y los recuperas en cualquier dispositivo.\n\nSi olvidas tu contraseña, toca «¿Olvidaste tu contraseña?» en la pantalla de acceso y te ayudaré a recuperarla.\n\nEl acceso es personal: por favor no compartas tu usuario ni tu contraseña.\n\nBendiciones,\n' + firma();
+  }
+  const msgSoloClave = (u, pw) => 'Tu contraseña temporal de Beit Hatzirah es: ' + pw + '\n(Usuario: ' + u.usuario + '. Sirve una sola vez: al entrar crearás tu propia contraseña.)';
+  const msgRestablecer = (u, pw) => 'Shalom 🌿\n\nTe generé una nueva contraseña temporal para Beit Hatzirah.\n\nEntra aquí:\n' + appUrl() + '\n\nTu usuario: ' + u.usuario + '\nTu contraseña temporal: ' + pw + '\n\nAl ingresar, la app te pedirá crear tu propia contraseña. La contraseña temporal sirve una sola vez.\n\nBendiciones,\n' + firma();
+  function msgBox(title, list) {
+    return '<div class="us-share"><p><b>' + esc(title) + '</b></p>' + list.map(([lab, txt]) => { const k = 'm' + (++msgN); MSGS[k] = txt;
+      return '<div class="us-share-item"><p class="us-share-lab">' + esc(lab) + '</p><textarea readonly rows="7" aria-label="' + esc(lab) + '">' + esc(txt) + '</textarea><div class="us-actions"><button class="btn primary" data-act="us-msg-copy" data-k="' + k + '">Copiar mensaje</button>' +
+        (navigator.share ? '<button class="btn" data-act="us-msg-share" data-k="' + k + '">Compartir…</button>' : '') +
+        '<a class="btn" href="https://wa.me/?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">WhatsApp</a></div></div>'; }).join('') + '</div>';
+  }
   const secretBox = (title, value, note) => '<div class="us-secret"><p><b>' + esc(title) + '</b></p><p class="us-code" lang="und">' + esc(value) + '</p><button class="btn" data-act="us-copy" data-v="' + esc(value) + '">Copiar</button><p class="muted">' + esc(note) + '</p></div>';
 
   /* ================= Mi cuenta ================= */
@@ -99,7 +118,7 @@
       '<section class="us-card us-hero"><h2>' + esc(u.nombre || u.usuario) + '</h2><p><b>' + esc(u.usuario) + '</b> · ' + esc(ROL[u.rol]) + ' ' + badge(u.estado) + (u.dos_pasos ? ' <span class="us-badge us-ok">Dos pasos</span>' : '') + '</p>' +
       '<dl class="us-dl"><dt>Cuenta creada</dt><dd>' + esc(fmt(u.creado)) + '</dd><dt>Primer ingreso</dt><dd>' + esc(fmt(u.primer_acceso)) + '</dd><dt>Último acceso</dt><dd>' + esc(fmt(u.ultimo_acceso)) + '</dd><dt>Contraseña</dt><dd>' + (u.cambiar_clave ? 'Temporal: deberá cambiarla al ingresar' : 'Personal' + (u.clave_cambiada ? ' (cambiada el ' + esc(fmt(u.clave_cambiada)) + ')' : '')) + '</dd><dt>Datos guardados</dt><dd>' + r.datos.claves + ' registros' + (r.datos.ultima ? ' · última sincronización ' + esc(rel(r.datos.ultima)) : '') + '</dd></dl>' +
       (!ed ? '<p class="muted">' + (u.rol === 'principal' ? 'La cuenta del administrador principal está protegida: solo él puede modificarla desde «Mi cuenta».' : 'Solo el administrador principal puede administrar a otros administradores.') + '</p>' : '') + '</section>' +
-      estados + (ed && can('usuarios.claves') ? '<section class="us-card"><h3>Contraseña</h3><p class="muted">Genera una contraseña temporal de un solo uso. Sus sesiones se cerrarán y deberá crear una contraseña personal al ingresar. Verifica la identidad de la persona antes de entregársela.</p><button class="btn" data-act="us-restablecer" data-id="' + u.id + '">Generar contraseña temporal</button><div class="us-out" id="us-pw"></div></section>' : '') +
+      estados + (ed && can('usuarios.claves') ? '<section class="us-card"><h3>Contraseña</h3><p class="muted">Genera una contraseña temporal de un solo uso. Sus sesiones se cerrarán y deberá crear una contraseña personal al ingresar. Verifica la identidad de la persona antes de entregársela.</p><button class="btn" data-act="us-restablecer" data-id="' + u.id + '" data-u="' + esc(u.usuario) + '">Generar contraseña temporal</button><div class="us-out" id="us-pw"></div></section>' : '') +
       sesiones + info + permisos +
       (r.registro ? '<section class="us-card"><h3>Actividad de esta cuenta</h3>' + (r.registro.length ? regRows(r.registro) : '<p class="muted">Sin actividad registrada.</p>') + '</section>' : '') +
       (P && ed ? '<section class="us-card us-dangerzone"><h3>Eliminar cuenta</h3><p class="muted">Operación definitiva. Si solo quieres impedir el acceso, usa «Bloquear» o «Desactivar».</p><form data-us="eliminar" data-id="' + u.id + '"><label>Para confirmar, escribe el nombre de usuario <b>' + esc(u.usuario) + '</b><input name="confirmar" autocomplete="off" autocapitalize="none"></label><label class="us-chk"><input type="checkbox" name="borrar"> Borrar también sus datos personales (favoritos, notas, progreso)</label><button class="btn danger" type="submit">Eliminar cuenta</button><div class="us-out"></div></form></section>' : '') +
@@ -136,7 +155,7 @@
     loading('Solicitudes de contraseña');
     const r = await api('admin/solicitudes'); if (!r.ok) return fail('Solicitudes de contraseña', r);
     const pend = r.solicitudes.filter(s => s.estado === 'pendiente'), rest = r.solicitudes.filter(s => s.estado !== 'pendiente').slice(0, 20);
-    const row = s => '<div class="row us-sol"><span class="t"><b>' + esc(s.nombre || s.usuario) + ' (' + esc(s.usuario) + ')</b><span>' + esc(fmt(s.ts)) + (s.mensaje ? ' · «' + esc(s.mensaje) + '»' : '') + (s.estado !== 'pendiente' ? ' · ' + esc(s.estado) : '') + '</span></span>' + (s.estado === 'pendiente' && s.usuario_id ? '<span class="us-actions"><button class="btn primary" data-act="us-restablecer" data-id="' + s.usuario_id + '" data-sol="' + s.id + '">Contraseña temporal</button><button class="btn" data-act="us-descartar" data-id="' + s.id + '">Descartar</button></span>' : '') + '</div>';
+    const row = s => '<div class="row us-sol"><span class="t"><b>' + esc(s.nombre || s.usuario) + ' (' + esc(s.usuario) + ')</b><span>' + esc(fmt(s.ts)) + (s.mensaje ? ' · «' + esc(s.mensaje) + '»' : '') + (s.estado !== 'pendiente' ? ' · ' + esc(s.estado) : '') + '</span></span>' + (s.estado === 'pendiente' && s.usuario_id ? '<span class="us-actions"><button class="btn primary" data-act="us-restablecer" data-id="' + s.usuario_id + '" data-u="' + esc(s.usuario) + '" data-sol="' + s.id + '">Contraseña temporal</button><button class="btn" data-act="us-descartar" data-id="' + s.id + '">Descartar</button></span>' : '') + '</div>';
     B.view().innerHTML = head('Solicitudes de contraseña') + '<div class="wrap us">' + nav + '<section class="us-card"><h3>Pendientes</h3><p class="muted">Antes de entregar una contraseña temporal, confirma por un medio conocido (teléfono, en persona) que la solicitud es de esa persona.</p>' + (pend.length ? '<div class="rows">' + pend.map(row).join('') + '</div>' : '<p class="muted">No hay solicitudes pendientes.</p>') + '<div class="us-out" id="us-pw"></div></section>' +
       (rest.length ? '<section class="us-card"><h3>Atendidas</h3><div class="rows">' + rest.map(row).join('') + '</div></section>' : '') + '</div>';
   }
@@ -161,6 +180,11 @@
   const out = (el, html) => { const f = el.closest('form') || el.closest('section'); const o = f && f.querySelector('.us-out'); if (o) o.innerHTML = html; else B.toast(html.replace(/<[^>]+>/g, '')); };
   Object.assign(EXT.act, {
     'us-q': () => { },
+    'us-msg-copy': el => { const t = MSGS[el.dataset.k] || ''; const ta = el.closest('.us-share-item').querySelector('textarea');
+      const done = () => { B.toast('Mensaje copiado: pégalo en WhatsApp, SMS o correo'); el.textContent = '✓ Copiado'; setTimeout(() => { el.textContent = 'Copiar mensaje'; }, 2500); };
+      const manual = () => { ta.focus(); ta.select(); try { if (document.execCommand('copy')) return done(); } catch (e) { } B.toast('Mantén presionado el texto y elige Copiar'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, manual); else manual(); },
+    'us-msg-share': el => { const t = MSGS[el.dataset.k] || ''; navigator.share({ text: t }).catch(() => { }); },
     'us-copy': el => { const v = el.dataset.v; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => B.toast('Copiado'), () => B.toast('Mantén presionado el texto para copiarlo')); },
     'us-salir': () => C().logout(),
     'us-cerrar-otras': async () => { const r = await api('auth/cerrar-otras', { method: 'POST' }); B.toast(r.ok ? 'Se cerraron tus otras sesiones' : r.error); vMiCuenta(); },
@@ -181,7 +205,8 @@
       if (!confirm('¿Generar una contraseña temporal? La contraseña actual dejará de funcionar y se cerrarán sus sesiones.')) return;
       const r = await api('admin/usuarios/' + el.dataset.id + '/restablecer', { method: 'POST', body: el.dataset.sol ? { solicitud: +el.dataset.sol } : {} });
       const box = document.getElementById('us-pw');
-      const html = r.ok ? secretBox('Contraseña temporal', r.clave_temporal, 'Se muestra solo esta vez. Entrégala en persona o por un medio seguro; deberá cambiarla al ingresar.') : msg(r.error);
+      const who = { usuario: el.dataset.u || '' };
+      const html = r.ok ? secretBox('Contraseña temporal', r.clave_temporal, 'Se muestra solo esta vez. Envíala solo a esa persona; deberá cambiarla al ingresar.') + msgBox('Mensaje listo para enviar', [['Nueva contraseña temporal', msgRestablecer(who, r.clave_temporal)]]) : msg(r.error);
       if (box) box.innerHTML = html; else B.sheet(html);
       if (r.ok && el.dataset.sol) el.closest('.us-sol').querySelector('.us-actions').remove();
     },
@@ -206,7 +231,7 @@
         if (d.modo === 'manual') body.clave = d.clave;
         const r = await api('admin/usuarios', { method: 'POST', body });
         if (!r.ok) return say(r.error);
-        f.closest('section').innerHTML = '<h3>Usuario creado</h3><p><b>' + esc(r.usuario.nombre || r.usuario.usuario) + '</b> · usuario <b>' + esc(r.usuario.usuario) + '</b> · ' + badge(r.usuario.estado) + '</p>' + secretBox('Contraseña temporal', r.clave_temporal, 'Se muestra solo esta vez. Entrégala en persona o por un medio seguro; deberá cambiarla al ingresar.') + '<p class="us-actions"><a class="btn primary" href="#usuario-' + r.usuario.id + '">Ver ficha del usuario</a><a class="btn" href="#usuarios">Volver al panel</a></p>';
+        f.closest('section').innerHTML = '<h3>Usuario creado</h3><p><b>' + esc(r.usuario.nombre || r.usuario.usuario) + '</b> · usuario <b>' + esc(r.usuario.usuario) + '</b> · ' + badge(r.usuario.estado) + '</p>' + secretBox('Contraseña temporal', r.clave_temporal, 'Se muestra solo esta vez. Envíala solo a esa persona; deberá cambiarla al ingresar.') + msgBox('Mensaje listo para enviar', [['Todo en un mensaje', msgBienvenida(r.usuario, r.clave_temporal, false)], ['Más seguro: enlace y usuario (1.er mensaje)', msgBienvenida(r.usuario, r.clave_temporal, true)], ['Contraseña aparte (2.º mensaje)', msgSoloClave(r.usuario, r.clave_temporal)]]) + (r.usuario.estado === 'pendiente' ? '<p class="muted">La cuenta está pendiente de activación: actívala en su ficha antes de enviar el mensaje.</p>' : '') + '<p class="us-actions"><a class="btn primary" href="#usuario-' + r.usuario.id + '">Ver ficha del usuario</a><a class="btn" href="#usuarios">Volver al panel</a></p>';
       } else if (k === 'editar') {
         const r = await api('admin/usuarios/' + f.dataset.id, { method: 'PATCH', body: { nombre: d.nombre, correo: d.correo, notas: d.notas } }); say(r.ok ? 'Datos guardados.' : r.error, r.ok ? 'ok' : 'err');
       } else if (k === 'permisos') {
