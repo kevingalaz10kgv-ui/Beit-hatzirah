@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Acceso — Beit Hatzirah</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#13110E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,16 +14,17 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <style>
-@font-face{font-family:"BH Hebrew";src:url("/fonts/noto-serif-hebrew-hebrew-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"BH Hebrew";src:url("/fonts/noto-serif-hebrew-wght.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"BH Sans";src:url("/fonts/inter-latin-wght.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"BH Serif";src:url("/fonts/spectral-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"BH Serif";src:url("/fonts/spectral-latin-ext-400-normal.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F}
 @font-face{font-family:"BH Serif";src:url("/fonts/spectral-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
 :root{--negro:#111;--dorado:#C6A15B;--dorado-claro:#E4C989;--marfil:#F6F1E7;--error:#E8907F;--ok:#9FD3A8;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#0d0d0c}
+html,body{margin:0;min-height:100%;background:#13110E}
 body{font:17px/1.5 "BH Serif",Georgia,serif;color:var(--marfil);min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
   padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
-  background:radial-gradient(90% 60% at 50% -10%,rgba(198,161,91,.28),transparent 62%),radial-gradient(60% 50% at 50% 115%,rgba(198,161,91,.12),transparent 70%),#0d0d0c}
+  background:radial-gradient(90% 60% at 50% -10%,rgba(198,161,91,.28),transparent 62%),radial-gradient(60% 50% at 50% 115%,rgba(198,161,91,.12),transparent 70%),#13110E}
 .card{width:100%;max-width:400px;padding:34px 28px 28px;border-radius:24px;background:linear-gradient(180deg,rgba(32,29,23,.92),rgba(20,19,16,.94));
   border:1px solid rgba(228,201,137,.22);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04)}
 .brand{text-align:center;margin-bottom:22px}
@@ -56,6 +57,15 @@ a:hover,.lnk:hover{text-decoration:underline}
 .hint{font-size:13px;color:rgba(246,241,231,.55);margin-top:6px}
 .view{display:none}.view.on{display:block}
 .foot{text-align:center;margin-top:22px;font-size:12px;color:rgba(246,241,231,.42)}
+label,input,.sub,.hint,.msg,.links,.foot,.eye,button.main{font-family:"BH Sans",-apple-system,"Segoe UI",Roboto,sans-serif}
+label{font-weight:550;letter-spacing:.01em}
+button.main{font-weight:650;letter-spacing:.01em;transition:transform .12s,filter .2s;box-shadow:0 8px 24px rgba(198,161,91,.25)}
+button.main:active{transform:scale(.98)}
+.card{animation:rise .5s cubic-bezier(.16,1,.3,1) both}
+.brand img{animation:rise .7s cubic-bezier(.16,1,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.msg.show{animation:rise .3s ease both}
+@media (prefers-reduced-motion:reduce){.card,.brand img,.msg.show{animation:none}}
 @media (max-width:360px){.card{padding:26px 18px 22px}.brand img{width:92px}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
 </style>
