@@ -681,3 +681,29 @@ Nada de la academia anterior se quitó: el curso por mundos, los 14 juegos, los 
 **Administración** (`#academia-admin`, solo principal y administradores): preguntas propias (la referencia bíblica se verifica), lecciones, vocabulario por número del léxico, juegos de preguntas, publicar u ocultar exámenes, editar niveles y ver los reportes de error que envían los estudiantes desde cada pregunta (también en el Registro de actividad, «Reporte de error en la academia»). Los cambios se exportan como `data/academia-plus.json`.
 
 **Servidor**: nuevo `POST /api/academia/reporte` (máximo 30 por hora y usuario), registrado como `reporte_contenido`.
+
+## 45. Renovación visual integral (versión 0.30.0)
+
+Todas las funciones, contenidos, datos y progresos se conservan: la renovación es una capa de diseño nueva (`css/diseno.css`, `js/diseno.js`) sobre la estructura existente, más una portada y un perfil nuevos. Copia de seguridad previa: versión 0.29.0 en el repositorio.
+
+**Sistema de diseño.** Paleta oficial (marfil, crema, arena, beige, dorado, marrón profundo, negro cálido y verde oscuro como secundario) con colores de estado (correcto, error, aviso, información), superficies, bordes, radios, sombras y tiempos de animación definidos como variables. Modo oscuro diseñado aparte (tonos cálidos con detalles dorados), no una inversión automática.
+
+**Tipografía.** Spectral para títulos y lectura, Inter para la interfaz (botones, etiquetas, menús) y Noto Serif Hebrew variable para el hebreo, con nikud y teamim completos, peso 500 en versículos y 600–700 en títulos. Las tres tienen licencia SIL Open Font License (`fonts/licencias`).
+
+**Navegación.** En el teléfono, barra inferior flotante translúcida. En tablet, riel lateral con iconos; en computador, barra lateral completa con la marca, las secciones, Buscar, Moreh, Menú, Perfil y Ajustes. Encabezados translúcidos. En escritorio las ventanas se abren centradas, las listas largas (Biblia, Menú, Parashiot) se muestran en dos columnas y el texto de lectura conserva un ancho cómodo.
+
+**Portada.** Saludo personalizado con la fecha civil y hebrea, logotipo original, continuar estudiando, versículo del día, tu progreso (nivel, racha, palabras, parashiot), parashá de la semana, actividades y desafíos, módulos principales (nueve visibles y «Ver todos»), acceso al Moreh y destacados. En computador, en dos columnas.
+
+**Mi perfil** (`#perfil`): cuenta, progreso general, cursos, logros, actividad reciente, palabras guardadas, versículos favoritos, estudios personales, evaluaciones y configuración.
+
+**Componentes y movimiento.** Tarjetas, botones (normal, presionado, deshabilitado, cargando, confirmación), chips, campos, hojas y avisos unificados. Transición al cambiar de pantalla, aparición escalonada de tarjetas, barra de progreso de carga, respuesta animada al acertar o fallar en juegos y evaluaciones, versículo guardado y marcador. Iconos de línea de una misma familia en lugar de emojis en botones y mosaicos. Encabezados de módulo con la misma presentación en toda la app.
+
+**Lector bíblico.** Modo de lectura sin distracciones (botón con cuatro esquinas), título del capítulo siempre visible en el teléfono con las herramientas debajo, ventana de palabras y de acciones del versículo renovada.
+
+**Preferencias.** Tema claro, oscuro o según el dispositivo; tamaño de letra; animaciones según el dispositivo, reducidas o completas (también frenan las animaciones del Moreh). Se guardan con la cuenta.
+
+**El Moreh** conserva su apariencia y animaciones; sus apariciones espontáneas son más medidas (cada tres días por sección como máximo, nunca durante la lectura, juegos ni exámenes).
+
+**Acceso.** Pantalla de ingreso con las nuevas tipografías, animación de entrada, mostrar u ocultar contraseña, recuperación por el administrador, mensajes claros e indicador de carga. Los permisos y bloqueos no cambiaron. Las nuevas rutas de la academia quedaron dentro del módulo «Academia» en los permisos por usuario.
+
+**Auditoría.** 168 pantallas revisadas en teléfono (390 px), tablet (820 px) y computador (1366 px), y en modo oscuro: sin desbordes horizontales, sin errores y sin formas prohibidas del Nombre. Corrección: el mapa de Recorridos se ajusta a la barra lateral.
