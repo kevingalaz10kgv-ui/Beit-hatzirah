@@ -364,6 +364,15 @@ async function api(ctx, path) {
     return json({ ok: true, registrados: n });
   }
 
+  /* --- academia: un estudiante reporta un error en una pregunta o un contenido --- */
+  if (path === 'academia/reporte' && M === 'POST') {
+    const b = await body(req); const txt = String(b.texto || '').trim().slice(0, 400); if (!txt) return err(400, 'Falta la descripción.');
+    const hora = await DB.prepare("SELECT COUNT(*) n FROM registro WHERE actor_id = ? AND accion = 'reporte_contenido' AND ts > ?").bind(me.id, now() - 3600000).first();
+    if ((hora.n || 0) >= 30) return err(429, 'Demasiados reportes en una hora.');
+    await audit(DB, req, me, null, 'reporte_contenido', 'Academia #' + String(b.ruta || '').slice(0, 80) + ' · ' + txt);
+    return json({ ok: true });
+  }
+
   /* --- administración (permisos verificados aquí) --- */
   if (!path.startsWith('admin/')) return err(404, 'No encontrado.');
   if (me.rol === 'usuario') { await audit(DB, req, me, null, 'acceso_denegado', 'Intento de usar la administración: ' + path); return err(403, 'No tienes permisos de administración.'); }

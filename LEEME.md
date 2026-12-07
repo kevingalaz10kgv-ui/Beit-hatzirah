@@ -649,3 +649,35 @@ Beit Hatzirah pasa a ser una plataforma privada. Funciona en **Cloudflare Worker
 **Moreh.** Responde sobre cada lugar con su nivel de certeza y alternativas, y no da distancias cuando una ubicación no es segura.
 
 **Fuentes y herramientas:** `herramientas/recorridos/`. Pruebas: 27 recorridos completos, 143 fichas, capas, búsqueda y animación en teléfono y escritorio; 400 rutas de la app; 30 respuestas del Moreh; regla del Nombre en 250 pantallas.
+
+## 44. Academia «Yo aprendo hebreo con la Torá»: gran ampliación (versión 0.29.0)
+
+Nada de la academia anterior se quitó: el curso por mundos, los 14 juegos, los Desafíos de la Torá, las pruebas, los logros y el repaso de errores siguen igual. Lo nuevo está en `js/academia-plus.js` y `data/academia-plus.json` (generado por `herramientas/academia/build_acad.py` a partir de la biblioteca, el curso y el léxico).
+
+**Panel del estudiante** (`#academia-panel`). Porcentaje del programa, nivel y experiencia, racha, meta semanal (100, 200 o 400 puntos), unidades completas, letras dominadas, palabras aprendidas y dominadas, raíces, verbos, partidas, exámenes aprobados, próxima actividad, desafío diario, repaso pendiente, recomendaciones del Moreh, 12 logros (Maestro de las 22 letras, Dominio del nikud, Explorador de raíces, Maestro del vocabulario, Experto en PEALIM, Lector de la Torá, Investigador del hebreo bíblico y otros) y récords. Se guarda en la cuenta del usuario y se sincroniza.
+
+**Programa de 7 niveles** (`#programa`). Fundamentos (introducción, 22 letras con sus finales, nikud, sílabas), vocabulario (19 categorías), raíces, gramática, verbos con PEALIM, comprensión de lectura y hebreo avanzado (morfología, sintaxis, poesía y paralelismo). Cada nivel reúne lecciones del curso, fichas de la biblioteca, ejercicios y juegos, con examen final. Si faltan bases, el sistema lo aconseja sin bloquear.
+
+**Ejercicios de gramática con palabras reales de la Torá**: número, género, estado absoluto o constructo, artículo, prefijos, posesivos, clase de palabra, binyán, forma verbal y persona, a partir del análisis morfológico del Open Scriptures Hebrew Bible. Cuando una forma es ambigua (por ejemplo «tú» y «ella» en el yiqtol), no se ofrecen las dos como alternativas.
+
+**Juegos de hebreo** (`#juegos`, «מִשְׂחָקֵי עִבְרִית»). 26 juegos: los 12 anteriores y 13 nuevos con mecánica propia (Desafío de las 22 letras, Escalera de letras, ¿Qué palabra escuchaste?, Memoria con tableros de 6, 8 o 10 parejas y cinco tipos de tarjetas, Une las parejas con arrastrar y soltar, Bingo, Adivina la palabra con pistas y teclado hebreo, Traductor desafío, Carrera de vocabulario con o sin reloj, Caza de raíces, Laboratorio de verbos con formas de PEALIM, Detective bíblico, Supera al Moreh), más los juegos de gramática y los juegos de preguntas que cree la administración.
+
+**Aprendizaje adaptativo.** Registra qué letras confunde el estudiante (por ejemplo ה y ח), su acierto por binyán, en nikud y por área; recomienda actividades y ofrece un entrenamiento para diferenciar dos letras.
+
+**Repaso espaciado** (`#repaso-palabras`): «No la recordé», «Difícil» o «Fácil»; vuelve a los 10 minutos o a los 1, 2, 4, 7, 15 y 30 días. Estados: nueva, aprendiendo, aprendida, para repasar, dominada.
+
+**Desafío diario** (`#desafio-diario`): cinco letras, diez palabras, nikud, una raíz, una conjugación, un pasaje y un juego sorpresa; distinto cada día; 10 puntos por reto y 30 de bonificación.
+
+**Aprende con el Moreh** (`#moreh-clase`): elige el tema según los resultados, explica con la ficha de la biblioteca y practica seis preguntas corregidas.
+
+**Escritura** (`#escritura`): trazo con el dedo o el ratón sobre el modelo, letras finales y palabras, comparación superpuesta y autoevaluación. No se califica automáticamente ni se indica un orden de trazos que las fuentes no documentan.
+
+**Lectura en voz alta** (`#lectura-voz`): velocidad regulable, palabra por palabra, versículos (Shemá, bendición sacerdotal y otros) y grabación propia para comparar. El Nombre se lee «YAH». No se evalúa la pronunciación.
+
+**Biblioteca de vocabulario** (`#biblioteca-vocab`): 226 palabras en 19 categorías con hebreo vocalizado, significado, transliteración, categoría gramatical, raíz, frecuencia, primera aparición, palabras de la misma raíz, audio y botón para añadirlas al repaso.
+
+**Exámenes y certificados** (`#examenes`): 7 exámenes por unidad y 7 por nivel, de 15 preguntas; resultado, porcentaje, respuestas incorrectas con explicación y qué repasar. Con 80 % o más, certificado digital imprimible y compartible como imagen (constancia interna, no título oficial).
+
+**Administración** (`#academia-admin`, solo principal y administradores): preguntas propias (la referencia bíblica se verifica), lecciones, vocabulario por número del léxico, juegos de preguntas, publicar u ocultar exámenes, editar niveles y ver los reportes de error que envían los estudiantes desde cada pregunta (también en el Registro de actividad, «Reporte de error en la academia»). Los cambios se exportan como `data/academia-plus.json`.
+
+**Servidor**: nuevo `POST /api/academia/reporte` (máximo 30 por hora y usuario), registrado como `reporte_contenido`.
