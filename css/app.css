@@ -1534,3 +1534,8 @@ a.us-tr:hover{background:var(--surface-2)}
 .us .btn.danger{border-color:#B0392E;color:#B0392E}
 :root[data-theme="dark"] .us .btn.danger{border-color:#F0A096;color:#F0A096}
 .us-cols{align-items:start}
+.us-share{margin-top:14px;padding:14px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.us-share-item{margin-top:12px}.us-share-item:first-of-type{margin-top:4px}
+.us-share-lab{margin:0 0 6px;font-size:.88rem;color:var(--muted)}
+.us-share textarea{display:block;width:100%;font:inherit;font-size:.92rem;line-height:1.45;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;white-space:pre-wrap}
+.us-share .us-actions .btn{margin-top:8px}
