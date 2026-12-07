@@ -583,9 +583,9 @@ Centro de evaluaciones (`#evaluaciones`, `js/evaluaciones.js`), también desde c
 
 ## 41. Acceso privado y administración de usuarios (versión 0.27.0)
 
-Beit Hatzirah pasa a ser una plataforma privada. Funciona en **Cloudflare Pages** conectado al repositorio de GitHub. Nadie puede registrarse por su cuenta: el administrador principal crea, activa, suspende, bloquea y elimina las cuentas.
+Beit Hatzirah pasa a ser una plataforma privada. Funciona en **Cloudflare Workers con archivos estáticos** (`wrangler.jsonc`, `.assetsignore`), conectado al repositorio de GitHub; el mismo `_worker.js` también funciona en Cloudflare Pages. Nadie puede registrarse por su cuenta: el administrador principal crea, activa, suspende, bloquea y elimina las cuentas.
 
-**Servidor (`_worker.js`, en la raíz).** Recibe todas las peticiones. Sin una sesión válida solo entrega la pantalla de acceso, el logo, los íconos y las fuentes; la app, la Biblia y los datos responden 401 o redirigen a `/acceso/`. Guarda las cuentas en una base de datos **D1** (enlace `DB`) y crea sus tablas solo la primera vez. `_worker.js` se genera con `herramientas/acceso/construir.py` a partir de `herramientas/acceso/servidor.js` y `herramientas/acceso/pantalla-acceso.html`.
+**Servidor (`_worker.js`, en la raíz).** Recibe todas las peticiones. Sin una sesión válida solo entrega la pantalla de acceso, el logo, los íconos y las fuentes; la app, la Biblia y los datos responden 401 o redirigen a `/acceso/`. Guarda las cuentas en una base de datos **D1** (enlace `DB`, base `beit-hatzirah`, que Wrangler crea en el primer despliegue si no existe) y crea sus tablas solo la primera vez. `.assetsignore` impide publicar `_worker.js`, `wrangler.jsonc` y `herramientas/`. `_worker.js` se genera con `herramientas/acceso/construir.py` a partir de `herramientas/acceso/servidor.js` y `herramientas/acceso/pantalla-acceso.html`.
 
 **Seguridad.**
 - Contraseñas con PBKDF2-SHA256 (100.000 iteraciones y sal aleatoria); nunca se guardan ni se registran en texto plano, y nadie puede verlas.

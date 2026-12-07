@@ -1,20 +1,31 @@
 # Beit Hatzirah privado: guía de puesta en marcha
 
-Esta guía se sigue **una sola vez** y se puede hacer completa desde el iPhone, con Safari. Al terminar, Beit Hatzirah tendrá una nueva dirección (`https://…pages.dev`) a la que solo entran las personas que tú autorices.
+Esta guía se sigue **una sola vez** y se puede hacer completa desde el iPhone, con Safari. Usa Cloudflare Workers (el formato que ofrece hoy el panel); el mismo servidor también funciona en Cloudflare Pages. Al terminar, Beit Hatzirah tendrá una nueva dirección (`https://beit-hatzirah.….workers.dev`) a la que solo entran las personas que tú autorices.
 
 Todo es gratuito. El plan gratuito de Cloudflare admite 100.000 peticiones al día, suficiente para un grupo privado de decenas de personas.
 
 ---
 
-## Paso 1. Subir la versión 0.27.0 a GitHub
+## Paso 1. Subir los archivos a GitHub
 
-Sube los archivos de `actualizacion-0.27.0.zip` igual que en las versiones anteriores, entrando primero a cada carpeta y luego usando «⋯» → «Upload files»:
+1. Sube los archivos de la versión 0.27.0 (ya hecho) y, en la página principal del repositorio, `_worker.js` y `wrangler.jsonc` de `actualizacion-0.27.1.zip`.
+2. Crea el archivo `.assetsignore`, que empieza con punto y no se ve en la app Archivos del iPhone:
+   - En la página principal del repositorio toca **«⋯» → «Create new file»** (o **Add file → Create new file**).
+   - Nombre del archivo: `.assetsignore`
+   - Contenido (una palabra por línea):
 
-| Dónde | Archivos |
-|---|---|
-| Página principal del repositorio | `_worker.js`, `index.html`, `sw.js`, `LEEME.md`, `GUIA-acceso-privado.md` |
-| `css` | `app.css` |
-| `js` | `cuenta.js`, `usuarios.js`, `app.js`, `tiempos.js` |
+```
+.git
+.github
+.wrangler
+node_modules
+_worker.js
+wrangler.jsonc
+.assetsignore
+herramientas
+```
+
+   - Toca **Commit changes**.
 
 Mientras sigas en GitHub Pages, la app funciona igual que antes, sin cuentas.
 
@@ -22,46 +33,36 @@ Mientras sigas en GitHub Pages, la app funciona igual que antes, sin cuentas.
 
 Entra a **dash.cloudflare.com**, toca «Sign up» y crea una cuenta con tu correo. Confirma el correo que te envían.
 
-## Paso 3. Crear la base de datos de usuarios
+## Paso 3. La base de datos de usuarios
 
-1. En el menú de Cloudflare abre **Storage & Databases → D1 SQL Database**.
-2. Toca **Create database**.
-3. Ponle de nombre `beit-hatzirah` y toca **Create**.
+No tienes que hacer nada: se crea sola en el primer despliegue, con el nombre `beit-hatzirah`. Si ya creaste una base D1 con ese nombre, se usa esa.
 
-No hace falta crear tablas: el servidor las crea solo la primera vez.
+## Paso 4. Crear la aplicación en Cloudflare (conectada a GitHub)
 
-## Paso 4. Crear el sitio en Cloudflare Pages
+Antes de este paso, el repositorio debe tener `_worker.js`, `wrangler.jsonc` y `.assetsignore` (ver paso 1). **No toques «Deploy» si faltan**: sin esos archivos, Cloudflare podría publicar la app sin protección.
 
-1. Abre **Workers & Pages → Create**. Elige la pestaña **Pages** y luego **Import an existing Git repository** (o «Connect to Git»).
-2. Toca **Connect GitHub**, autoriza a Cloudflare y elige el repositorio **Beit-hatzirah**.
-3. Configura el proyecto:
-   - **Project name:** el que quieras, por ejemplo `beit-hatzirah`. Será tu dirección: `beit-hatzirah.pages.dev`.
-   - **Production branch:** `main`.
-   - **Framework preset:** `None`.
+1. Abre **Workers & Pages → Create application → From Git repository → Connect GitHub**, autoriza el repositorio **Beit-hatzirah**, elígelo y toca **Next**.
+2. En «Set up your application»:
+   - **Project name:** `beit-hatzirah`.
    - **Build command:** déjalo vacío.
-   - **Build output directory:** `/` (o déjalo vacío si no te pide valor).
-4. Toca **Save and Deploy** y espera a que diga «Success».
+   - **Deploy command:** `npx wrangler deploy` (ya viene escrito).
+   - **Enable Preview builds:** puedes desactivarlo.
+   - **Protect with Cloudflare Access:** déjalo desactivado; Beit Hatzirah tiene su propio inicio de sesión.
+3. Toca **Deploy** y espera a que termine con éxito.
 
-Si abres la dirección ahora, verás un mensaje de que falta la base de datos. Es normal: se resuelve en el paso 5.
+La dirección queda como `https://beit-hatzirah.TU-SUBDOMINIO.workers.dev` y aparece en la pantalla del proyecto. Si al abrirla ves un mensaje de que falta la base de datos, revisa que `wrangler.jsonc` esté en el repositorio.
 
-## Paso 5. Conectar la base de datos y la clave de configuración
+## Paso 5. Agregar la clave de configuración
 
-En el proyecto de Pages abre **Settings** (en algunas versiones del panel, las conexiones están en **Settings → Functions**):
-
-1. En **Bindings**, toca **Add** → **D1 database**:
-   - **Variable name:** `DB` (en mayúsculas, exactamente así).
-   - **D1 database:** `beit-hatzirah`.
-   - Guarda.
-2. En **Variables and Secrets**, toca **Add**:
+1. En el proyecto abre **Settings → Variables and Secrets → Add**:
    - **Type:** `Secret`.
    - **Variable name:** `SETUP_TOKEN`.
    - **Value:** una clave larga que inventes, por ejemplo cuatro palabras y números (al menos 20 caracteres). No la compartas con nadie.
-   - Guarda.
-3. Ve a **Deployments**, toca los tres puntos del último despliegue y elige **Retry deployment**, para que tome estos cambios.
+2. Toca **Deploy** (o **Save and deploy**).
 
 ## Paso 6. Crear tu cuenta de administrador principal
 
-1. Abre en Safari tu dirección `https://beit-hatzirah.pages.dev` (con el nombre que elegiste).
+1. Abre en Safari la dirección de tu proyecto (`https://beit-hatzirah.….workers.dev`).
 2. Aparecerá **«Administrador principal — configuración inicial»**. Completa:
    - **Clave de configuración del servidor:** la `SETUP_TOKEN` del paso 5.
    - Tu nombre, tu nombre de usuario y una contraseña de al menos 12 caracteres (letras y números).
@@ -95,7 +96,7 @@ Lo que tenían guardado en el teléfono (favoritos, notas, progreso) se sube a s
 
 ## Paso 10. Servidores opcionales
 
-Si ya configuraste el servidor de avisos del versículo del día o el servidor de IA del Moreh, cambia en ellos la variable `ORIGEN` por tu nueva dirección `https://beit-hatzirah.pages.dev`.
+Si ya configuraste el servidor de avisos del versículo del día o el servidor de IA del Moreh, cambia en ellos la variable `ORIGEN` por tu nueva dirección de Cloudflare.
 
 ---
 
