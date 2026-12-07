@@ -176,7 +176,6 @@
     s += '<g class="mk-sel" data-id="masaj" role="button" tabindex="0" aria-label="Cortina de la entrada"><rect x="22" y="19" width="56" height="29" fill="url(#mk-bordado)" opacity=".95"/>';
     for (let i = 0; i < 5; i++) s += '<rect x="' + (22 + i * 13.5) + '" y="18" width="2" height="30.5" fill="url(#mk-oro-v)"/><rect x="' + (21.6 + i * 13.5) + '" y="48" width="2.8" height="1.6" fill="url(#mk-bronce)"/>';
     s += '</g><g class="mk-sel" data-id="hejatzer" role="button" tabindex="0" aria-label="Atrio"><rect x="0" y="40" width="9" height="9" fill="url(#mk-lino)"/><rect x="91" y="40" width="9" height="9" fill="url(#mk-lino)"/></g>';
-    s += '<text x="50" y="58" class="mk-lbl">Fachada oriental del Ohel Moed: cinco columnas con la cortina bordada (Shemot 26:36-37)</text>';
     return '<svg class="mk-svg" viewBox="0 0 100 62" role="img" aria-label="Vista frontal">' + DEFS + s + '</svg>';
   }
 
@@ -198,7 +197,6 @@
     s += '<g class="mk-sel" data-id="menora" role="button" tabindex="0" aria-label="Menorá" filter="url(#mk-sombra)" transform="translate(28 50) scale(.42)">' + menoraPath() + '</g>';
     s += '<g class="mk-sel" data-id="shuljan" role="button" tabindex="0" aria-label="Mesa de los panes" filter="url(#mk-sombra)"><polygon points="140,86 176,86 182,92 146,92" fill="#F1D27E"/><rect x="146" y="92" width="36" height="4" fill="url(#mk-oro-v)"/><rect x="147" y="96" width="2.5" height="17" fill="url(#mk-oro-v)"/><rect x="178" y="96" width="2.5" height="17" fill="url(#mk-oro-v)"/>' +
       [0, 1].map(k => [0, 1, 2, 3, 4, 5].map(i => '<ellipse cx="' + (152 + k * 18) + '" cy="' + (89 - i * 2.4) + '" rx="6.5" ry="1.6" fill="#E9CFA0" stroke="#B9935E" stroke-width=".4"/>').join('')).join('') + '</g>';
-    s += '<text x="100" y="125" class="mk-lbl mk-lbl-c">Menorá al sur · mesa al norte · altar del incienso ante el velo</text>';
     return '<svg class="mk-svg mk-interior" viewBox="0 0 200 130" role="img" aria-label="Interior del Lugar Santo">' + DEFS + s + '</svg>';
   }
   function santisimo() {  // sobrio: el Arca con la kaporet; los querubines solo como alas
@@ -206,7 +204,6 @@
     s += '<polygon points="0,0 40,26 40,104 0,130" fill="url(#mk-oro-v)" opacity=".55"/><polygon points="200,0 160,26 160,104 200,130" fill="url(#mk-oro-v)" opacity=".55"/><rect x="40" y="26" width="120" height="78" fill="#2a2016"/>';
     s += '<ellipse cx="100" cy="70" rx="70" ry="45" fill="url(#mk-luz)"/>';
     s += '<g class="mk-sel" data-id="aron" role="button" tabindex="0" aria-label="Arca del Pacto" filter="url(#mk-sombra)" transform="translate(48 30) scale(.52)">' + arcaPath() + '</g>';
-    s += '<text x="100" y="125" class="mk-lbl mk-lbl-c" fill="#E9DCC6">La Torá no describe la figura de los querubines: solo se dibujan sus alas</text>';
     return '<svg class="mk-svg mk-santisimo" viewBox="0 0 200 130" role="img" aria-label="Lugar Santísimo">' + DEFS + s + '</svg>';
   }
 

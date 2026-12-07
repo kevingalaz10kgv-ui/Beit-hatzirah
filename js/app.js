@@ -2,7 +2,7 @@
    Aplicación principal (JavaScript sin dependencias). */
 (function () {
   'use strict';
-  const VERSION = '0.31.0';
+  const VERSION = '0.31.1';
   const EMBED = window.__BH_EMBED || null;
   const LOGO = (EMBED && EMBED.logo) || 'img/logo.webp';
   const LOGO_SM = (EMBED && (EMBED.logoSm || EMBED.logo)) || 'img/logo-sm.webp';
@@ -1189,10 +1189,19 @@
     setTimeout(() => { s.classList.add('out'); setTimeout(() => s.remove(), 600); }, wait);
   }
   if ('serviceWorker' in navigator && !EMBED && location.protocol.startsWith('http')) {
+    // Al instalarse una versión nueva, la página se recarga una sola vez para no mezclar archivos nuevos con copias
+    // guardadas de la versión anterior (salvo en lecturas, juegos y evaluaciones en curso, donde solo se avisa).
+    const hadCtl = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadCtl || reloaded) return; reloaded = true;
+      const r = (location.hash.slice(1).split('-')[0] || '');
+      if (/^(examen|juego|evaluacion|diario|leer|lectura)$/.test(r) && performance.now() > 20000) { toast('Nueva versión instalada: se aplicará al volver a abrir la app'); return; }
+      location.reload();
+    });
     navigator.serviceWorker.register('sw.js').then(reg => {
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing; if (!nw) return;
-        nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('Nueva versión disponible: cierra y vuelve a abrir la app'); });
+        nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('Instalando la nueva versión…'); });
       });
     }).catch(() => { });
   }
