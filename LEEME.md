@@ -614,3 +614,5 @@ Beit Hatzirah pasa a ser una plataforma privada. Funciona en **Cloudflare Worker
 **Sin servidor** (vista previa o copia local) la app funciona como antes, sin cuentas.
 
 **Pruebas:** 74 pruebas de extremo a extremo con el simulador oficial de Cloudflare (Wrangler/Miniflare). La guía de puesta en marcha está en `GUIA-acceso-privado.md`.
+
+**Versión 0.27.2.** Al crear un usuario o generarle una contraseña temporal, el panel muestra el mensaje de bienvenida listo para enviar, con la dirección de la app, el usuario y la contraseña temporal. Hay tres variantes: todo en un mensaje; enlace y usuario por un lado y contraseña por otro, que es la más segura; y nueva contraseña. Cada una tiene botones para copiar, compartir y enviar por WhatsApp.
