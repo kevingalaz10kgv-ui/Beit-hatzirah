@@ -431,6 +431,9 @@
   async function respondNombre(q) {
     const m = mode(); let q2 = q; const n0 = norm(q);
     // Pregunta sobre un lugar de los recorridos (botón «Preguntar al Moreh» de la ficha del mapa)
+    // Pregunta desde una ficha del museo del Mishkán («Sobre el Mishkán, <elemento>: <pregunta>»)
+    const mq = String(q).match(/^\s*sobre el mishk[aá]n,\s*(.+?):\s*(.+)$/i);
+    if (mq && EXT.mishkanMuseo) { const r = await EXT.mishkanMuseo.responderMoreh(mq[1], mq[2]); if (r) return { expr: 'explicativo', title: r.title, blocks: r.blocks.map(([t, h]) => blk(t, h)), sources: [['Ficha en el museo del Mishkán', r.route], ['Explorar el Mishkán', 'mishkan-explorar']], refsAll: r.refs }; }
     const lm = n0.match(/lugar biblico (.+?)\??$/);
     if (lm && EXT.mundo) { const RC = await EXT.mundo.load('recorridos.json'); const t = lm[1].trim(); const l = RC.lugares.find(x => norm(x.es) === t) || RC.lugares.find(x => norm(x.es.split(' (')[0]) === t) || RC.lugares.find(x => norm(x.es).startsWith(t));
       if (l) return answerDoc({ type: 'lugar', data: l, route: 'recorridos-mapa-' + l.id, title: l.es }, q, n0); }
