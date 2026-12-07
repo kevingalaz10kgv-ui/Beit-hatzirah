@@ -1,6 +1,6 @@
 importScripts('js/vdd-core.js', 'js/nombre.js');
 /* Service Worker de Beit Hatzirah: funcionamiento sin conexión */
-const VERSION = 'bh-0.31.0';
+const VERSION = 'bh-0.31.1';
 const LIBROS = 'bh-libros-feb9c9e227'; // huella de los datos: herramientas/actualizar-cache.py
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'css/diseno.css', 'fonts/inter-latin-wght.woff2', 'fonts/noto-serif-hebrew-wght.woff2', 'js/books.js', 'js/aprender.js', 'js/pealim.js', 'js/audio.js', 'js/besora.js', 'js/tefilot.js', 'js/diccionario.js', 'js/avispa-arte.js', 'js/moreh.js', 'js/moreh-chat.js', 'js/moreh-indice.js', 'js/biblioteca.js', 'js/analizador.js', 'js/academia.js', 'js/vdd-core.js', 'js/versiculo.js', 'js/academia-hebreo.js', 'js/academia-plus.js', 'data/academia-plus.json', 'js/sefarim.js', 'data/sefarim.json', 'js/estudio.js', 'js/betmidrash.js', 'js/arqueologia.js', 'data/betmidrash.json', 'data/arqueologia.json', 'js/tiempos.js', 'js/mundo.js', 'js/mishkan-arte.js', 'js/mishkan.js', 'data/mishkan-museo.json', 'js/recorridos.js', 'js/evaluaciones.js', 'data/mishkan.json', 'data/genealogias.json', 'data/enciclopedia.json', 'data/recorridos.json', 'data/academia.json', 'data/versiculo.json', 'data/calendario-extra.json', 'data/biblioteca.json', 'img/moreh/body.webp', 'img/moreh/head.webp', 'img/moreh/arm.webp', 'img/moreh/avatar.webp', 'js/imagen.js', 'js/nombre.js', 'js/cuenta.js', 'js/usuarios.js', 'js/diseno.js', 'js/perfil.js', 'js/app.js',
