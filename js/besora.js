@@ -21,7 +21,7 @@
   const PERFILES = [
     ['judio', 'Un judío tradicional o secular', '✡️', 'Desde el Tanaj, sin imponer el Brit Hadashá como autoridad compartida.'],
     ['evangelico', 'Un evangélico', '✝️', 'Shabat, fiestas, Torá, gracia y el olivo de Israel.'],
-    ['tj', 'Un Testigo de Jehová', '📘', 'La identidad de Yahshúa: Juan 1:1, «Yo soy», Colosenses 1 y Hebreos 1.'],
+    ['tj', 'Un Testigo (Watch Tower)', '📘', 'La identidad de Yahshúa: Juan 1:1, «Yo soy», Colosenses 1 y Hebreos 1.'],
     ['catolico', 'Un católico', '⛪', 'Mediación, intercesión, imágenes, salvación y tradición.'],
     ['ateo', 'Una persona atea o agnóstica', '🔭', 'Creador, sufrimiento, sentido de la vida e historia.']];
   const PNAME = Object.fromEntries(PERFILES.map(p => [p[0], p[1]]));

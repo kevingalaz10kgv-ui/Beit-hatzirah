@@ -2,7 +2,7 @@
    Aplicación principal (JavaScript sin dependencias). */
 (function () {
   'use strict';
-  const VERSION = '0.27.2';
+  const VERSION = '0.27.3';
   const EMBED = window.__BH_EMBED || null;
   const LOGO = (EMBED && EMBED.logo) || 'img/logo.webp';
   const LOGO_SM = (EMBED && (EMBED.logoSm || EMBED.logo)) || 'img/logo-sm.webp';
@@ -99,15 +99,12 @@
   const L = '\\p{L}';
   const NB = '(^|[^' + L + 'ʼ])';
   const NE = '(?=[^' + L + ']|$)';
-  // Nombres divinos (Beit Hatzirah): el Nombre se presenta como YAH en español; el hebreo nunca se modifica.
-  const NOMBRE_DIVINO = new RegExp(NB + '(?:(el|del|al) )?((?:Señor|ʼAdonay) (?:Jehová|Yahvé|YAVÉ|Yavé))' + NE, 'gu');
-  const TZEVAOT = new RegExp(NB + '((?:Jehová|Yahvé|YAVÉ|Yavé) de (?:los [eE]jércitos|las huestes))' + NE, 'gu');
-  const ART_ADONAY = new RegExp(NB + '(el|del|al) (Jehová|Yahvé|YAVÉ|Yavé)' + NE, 'gu');
+  // Nombres (Beit Hatzirah): el Nombre se presenta como YAH (regla permanente en js/nombre.js); el hebreo nunca se modifica.
   const NOMBRES = [
     ['Jesucristo', 'Yahshúa HaMashíaj'], ['Jesús', 'Yahshúa'], ['Cristos', 'Mashíaj'], ['Cristo', 'Mashíaj'],
     ['Espíritu Santo', 'Ruaj HaKodesh'],
     ['Jesu', 'Yahshúa'], ['Jesus', 'Yahshúa'],
-    ['Jehová', 'YAH'], ['Yahvé', 'YAH'], ['YAVÉ', 'YAH'], ['Yavé', 'YAH'], ['Alelu-\\s?[JY]ah', 'AleluYAH'], ['Yah', 'YAH'], ['JAH', 'YAH'], ['Jah', 'YAH'], ['YA', 'YAH'], ['Aleluya', 'AleluYAH'], ['aleluya', 'AleluYAH'],
+    ['Alelu-\\s?[JY]ah', 'AleluYAH'], ['Yah', 'YAH'], ['JAH', 'YAH'], ['Jah', 'YAH'], ['YA', 'YAH'], ['Aleluya', 'AleluYAH'], ['aleluya', 'AleluYAH'],
     ['ʼElohim', 'Elohim'], ['ʼAdonay', 'Adonay'], ['ʼEL', 'El'], ['ʼEl', 'El'], ['Dios', 'Elohim']
   ].map(([a, b]) => [new RegExp(NB + '(' + a + ')' + NE, 'gu'), b]);
   const ORTO = [['á', 'a'], ['Á', 'A'], ['é', 'e'], ['É', 'E'], ['ó', 'o'], ['Ó', 'O'], ['fué', 'fue'], ['Fué', 'Fue'], ['fuí', 'fui'], ['dió', 'dio'], ['Dió', 'Dio'], ['vió', 'vio'], ['Vió', 'Vio'], ['ví', 'vi'], ['Ví', 'Vi']]
@@ -138,16 +135,16 @@
     if (prefs.orto && prefs.ver === 'rv') ORTO.forEach(([re, b]) => { t = t.replace(re, '$1' + b); });
     const marks = [];
     const tok = (orig, b) => { marks.push([orig, b]); return '\uE000' + (marks.length - 1) + '\uE001'; };
+    // Regla permanente del Nombre: siempre YAH, con o sin el ajuste «Nombres hebreos» (js/nombre.js)
+    if (window.BH_NOMBRE) t = BH_NOMBRE.limpiar(t);
     if (prefs.nombres) {
-      t = t.replace(NOMBRE_DIVINO, (m, pre, art, orig) => pre + (art === 'del' ? 'de ' : art === 'al' ? 'a ' : '') + tok(orig, 'Adonay YAH'));
-      t = t.replace(TZEVAOT, (m, pre, orig) => pre + tok(orig, 'YAH Tzevaot'));
-      t = t.replace(ART_ADONAY, (m, pre, art, orig) => pre + (art === 'del' ? 'de ' : art === 'al' ? 'a ' : '') + tok(orig, 'YAH'));
       NOMBRES.forEach(([re, b]) => { t = t.replace(re, (m, pre, orig) => pre + tok(orig, b)); });
     }
     if (html) t = esc(t);
     return t.replace(/\uE000(\d+)\uE001/g, (m, i) => {
       const [orig, b] = marks[+i];
-      return html ? '<span class="adapt" title="' + esc(VERS[prefs.ver].short + ': ' + orig) + '">' + b + '</span>' : b;
+      const nota = /YAH/.test(b) ? 'el Nombre, presentado como YAH' : (window.BH_NOMBRE ? BH_NOMBRE.limpiar(orig) : orig);
+      return html ? '<span class="adapt" title="' + esc(VERS[prefs.ver].short + ': ' + nota) + '">' + b + '</span>' : b;
     });
   }
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -348,7 +345,7 @@
           const gl = L ? esc(BH_glosa(L)) : '';
           const verb = m[0] === 'V';
           const gv = EXT.gematria ? EXT.gematria(seg).std : '';
-          return '<div class="wa-seg"><span class="he" lang="he">' + esc(seg) + '</span><div><b>' + (L ? '<span class="he" lang="he">' + esc(L[0]) + '</span> ' : '') + (L && L[3] ? esc(L[3]) : gl) + '</b><span>' + esc(decodeSeg(m, lang)) + (L && L[1] ? ' · ' + esc(L[1]) : '') + (L && L[7] ? ' · raíz ' + esc(L[7]) : '') + (gv ? ' · gematría ' + gv : '') + '</span>' +
+          return '<div class="wa-seg"><span class="he" lang="he">' + esc(seg) + '</span><div><b>' + (L ? '<span class="he" lang="he">' + esc(L[0]) + '</span> ' : '') + (L && L[3] ? esc(L[3]) : gl) + '</b><span>' + esc(decodeSeg(m, lang)) + (L ? ' · ' + esc(BH_tr(L)) : '') + (L && L[7] ? ' · raíz ' + esc(L[7]) : '') + (gv ? ' · gematría ' + gv : '') + '</span>' +
             '<span class="wa-acts"><a href="#dic-' + key + '" data-act="close-sheet-nav">Diccionario</a>' + (verb ? '<a href="#pealim-' + key + '" data-act="close-sheet-nav">PEALIM</a>' : '') + '<a href="#concordancia-' + key + '" data-act="close-sheet-nav">Apariciones</a>' + (L && L[3] ? '<button data-act="w-save" data-k="' + key + '" data-ref="' + b + ' ' + c + ':' + v + '">Guardar para repasar</button>' : '') + '</span></div></div>';
         }
         return '<div class="wa-seg"><span class="he" lang="he">' + esc(seg) + '</span><div><span>' + esc(m[0] === 'S' ? decodeSeg(m, lang) : (PREFIX[lm] ? 'prefijo ' + PREFIX[lm] : decodeSeg(m, lang))) + '</span></div></div>';
@@ -562,8 +559,8 @@
   }
   const verBtn = () => '<button class="ver-btn" data-act="ver-sheet" aria-label="Elegir traducción al español">' + VERS[prefs.ver].short + '</button>';
   const VERDESC = {
-    pdt: 'Traducción latinoamericana que conserva formas hebreas como ʼElohim y el Nombre (YAVÉ). Texto completo. © 2020 Asociación Bíblica Latinoamericana, CC BY-SA 4.0.',
-    blm: 'Traducción moderna y literal, de dominio público. Distingue el Nombre (Yahvé). Es un borrador en revisión: faltan algunos versículos de Ezequiel.',
+    pdt: 'Traducción latinoamericana que conserva formas hebreas como ʼElohim y distingue el Nombre (en Beit Hatzirah: YAH). Texto completo. © 2020 Asociación Bíblica Latinoamericana, CC BY-SA 4.0.',
+    blm: 'Traducción moderna y literal, de dominio público. Distingue el Nombre (en Beit Hatzirah: YAH). Es un borrador en revisión: faltan algunos versículos de Ezequiel.',
     rv: 'La traducción clásica de 1909, con lenguaje antiguo («crió», «haz de la tierra»).',
     rv65: 'Revisión de 1865 de la Reina-Valera, de dominio público, con lenguaje antiguo.'
   };
@@ -891,7 +888,7 @@
       '<div class="opt"><span class="t">Idioma visible<span>Hebreo y español, solo hebreo o solo español</span></span><select data-act="set-view"><option value="ambos"' + (prefs.view === 'ambos' ? ' selected' : '') + '>Ambos</option><option value="he"' + (prefs.view === 'he' ? ' selected' : '') + '>Hebreo</option><option value="es"' + (prefs.view === 'es' ? ' selected' : '') + '>Español</option></select></div>' +
       (EXT.vddSettings ? EXT.vddSettings(sw) : '') + (EXT.moreh && EXT.moreh.settingsHTML ? EXT.moreh.settingsHTML(sw) : '') +
       '<div class="opt"><span class="t">Signos de cantilación<span>Mostrar los te\'amim además de las vocales</span></span>' + sw(prefs.teamim, 'tg-teamim', 'Signos de cantilación') + '</div>' +
-      '<div class="opt"><span class="t">Nombres hebreos<span>Adaptación de nombres sobre la Reina-Valera 1909</span></span>' + sw(prefs.nombres, 'tg-nombres', 'Nombres hebreos') + '</div>' +
+      '<div class="opt"><span class="t">Nombres hebreos<span>Yahshúa, Elohim, Mashíaj… El Nombre se presenta siempre como YAH, con o sin este ajuste.</span></span>' + sw(prefs.nombres, 'tg-nombres', 'Nombres hebreos') + '</div>' +
       '<div class="opt"><span class="t">Traducción al español<span>' + esc(VERDESC[prefs.ver]) + '</span></span><select data-act="set-ver-sel">' + Object.keys(VERS).map(k => '<option value="' + k + '"' + (prefs.ver === k ? ' selected' : '') + '>' + esc(VERS[k].short) + '</option>').join('') + '</select></div>' +
       (prefs.ver === 'rv' ? '<div class="opt"><span class="t">Ortografía actualizada<span>Moderniza los acentos de 1909</span></span>' + sw(prefs.orto, 'tg-orto', 'Ortografía actualizada') + '</div>' : '') +
       '<div class="group-title"><h3>Apariencia</h3></div>' +
@@ -917,11 +914,12 @@
       '<div id="results">' + (searchQ ? '' : '<p class="muted">Escribe una referencia como «Bereshit 1:1» o «Salmos 23», o palabras en español o en hebreo. En hebreo puedes escribir sin vocales.</p>') + '</div></div>';
     if (searchQ) runSearch(searchQ); else setTimeout(() => { const i = $('#view input'); if (i) i.focus(); }, 50);
   }
-  const QMAP = [['yahshua', 'jesus'], ['mashiaj', 'cristo'], ['elohim', 'dios'], ['adonay', 'jehova'], ['ruaj hakodesh', 'espiritu santo']];
   async function runSearch(q) {
     const tok = ++searchToken; const out = $('#results'); if (!out) return;
     q = q.trim(); if (!q) { out.innerHTML = ''; return; }
-    let html = '';
+    // Si se escribe una forma tradicional del Nombre, se busca YAH (la forma de Beit Hatzirah)
+    let notaNombre = ''; if (window.BH_NOMBRE && BH_NOMBRE.tiene(q)) { q = BH_NOMBRE.limpiar(q); searchQ = q; notaNombre = '<p class="muted" style="margin:8px 0 0">En Beit Hatzirah el Nombre se presenta como YAH: se muestran los resultados de «' + esc(q) + '».</p>'; const i = $('#view input[name=q]'); if (i) i.value = q; }
+    let html = notaNombre;
     const ref = isHeb(q) ? null : parseRef(q);
     if (ref) html += '<a class="row" href="#leer-' + ref.b + '-' + ref.c + (ref.v ? '-' + ref.v : '') + '" style="border-top:1px solid var(--line)"><span class="t"><b>Ir a ' + esc(bookName(ref.b)) + ' ' + ref.c + (ref.v ? ':' + ref.v : '') + '</b><span>' + esc(BY[ref.b].es) + '</span></span><span class="he">' + esc(BY[ref.b].he) + '</span></a>';
     out.innerHTML = html + '<p class="loading" id="sprog">Buscando…</p>';

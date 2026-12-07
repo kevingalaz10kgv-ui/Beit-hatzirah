@@ -375,10 +375,26 @@
 
   /* ---------- Interpretar la pregunta ---------- */
 
+  /* ---------- Reglas permanentes del Moreh Gabriel ben Eliyah ----------
+     1. El Nombre se presenta siempre como YAH (o יה en la convención hebrea de Beit Hatzirah). El Moreh nunca usa
+        las formas tradicionales de las traducciones ni las siglas latinas del tetragrámaton: ni en respuestas breves
+        o extensas, análisis, etimologías, traducciones, estudios, ejemplos, comparaciones, referencias ni citas.
+        Si una fuente (diccionario, traducción, dato histórico) trae una de esas formas, se adapta a YAH al presentarla;
+        no se le atribuye a la fuente nada que no diga y no se inventan significados. El hebreo no se modifica.
+     2. Sin inglés, sin valores técnicos, sin referencias inexistentes; se distingue texto, interpretación e hipótesis.
+     La regla 1 la aplica validar() a cada respuesta (título, bloques, sugerencias) y, además, el control global js/nombre.js. */
+  const REGLAS_MOREH = ['nombre-yah', 'sin-ingles', 'sin-valores-tecnicos', 'referencias-verificadas'];
+  const NOMBRE = () => window.BH_NOMBRE || { tiene: () => false, limpiar: s => s, registrar() { } };
   /* ---------- Revisión de cada respuesta antes de mostrarla ---------- */
   const EN_RX = /\b(the|of|and|from|with|which|who|whose|this|that|their|his|her|its|father|daughter|king|lord|people|city|place|name|be|by|or|an|to|in|for|is|are|was|were|it)\b/gi;
   async function validar(a) {
     const issues = []; if (!a) return a; a.blocks = (a.blocks || []).filter(Boolean);
+    // Regla 1 (el Nombre): antes de cualquier otra revisión
+    const NB = NOMBRE(); let nn = 0;
+    const fx = v => { if (typeof v === 'string' && NB.tiene(v)) { nn += NB.contar ? NB.contar(v) : 1; return NB.limpiar(v); } return v; };
+    a.title = fx(a.title); a.blocks.forEach(b => { b.html = fx(b.html); });
+    if (a.follow) a.follow = a.follow.map(f => Array.isArray(f) ? f.map(fx) : fx(f));
+    if (nn) { issues.push('forma tradicional del Nombre adaptada a YAH (' + nn + ')'); NB.registrar('Moreh: respuesta generada', nn, a.title || ''); }
     const seen = new Set(); a.blocks = a.blocks.filter(b => { const k = (b.html || '').replace(/\s+/g, ' '); if (seen.has(k)) { issues.push('bloque repetido'); return false; } seen.add(k); return true; });
     const box = document.createElement('div');
     for (const b of a.blocks) {
@@ -406,6 +422,13 @@
   const mode = () => (B.Store.get('moreh', {}) || {}).modo || 'ensenanza';
   const MEM = () => Object.assign({ on: false, temas: [], pendientes: [] }, B.Store.get('moreh:memoria', {}) || {});
   async function respond(q) {
+    // Si la pregunta trae una forma tradicional del Nombre, el Moreh responde sobre YAH y lo indica una sola vez
+    let notaNombre = null; if (NOMBRE().tiene(q)) { q = NOMBRE().limpiar(q); notaNombre = blk('dato', '<p>En Beit Hatzirah el Nombre se presenta como <b>YAH</b>; respondo con esa convención.</p>'); }
+    const r = await respondNombre(q);
+    if (r && r.blocks && !r.check) await validar(r);   // toda respuesta pasa por la revisión (también las directas)
+    if (r && r.blocks && notaNombre) r.blocks.unshift(notaNombre); return r;
+  }
+  async function respondNombre(q) {
     const m = mode(); let q2 = q; const n0 = norm(q);
     if (m === 'hebreo' && !/significa|raiz|conjug|analiza|binyan|forma|palabra/.test(n0) && n0.split(' ').length <= 3) q2 = 'Analiza la palabra ' + q;
     if (m === 'comparacion' && !/diferencia|compar|distingu/.test(n0) && /\by\b/.test(n0)) q2 = 'Diferencia entre ' + q.replace(/^\s*(entre)\s+/i, '');
@@ -593,7 +616,7 @@
     inp.addEventListener('focus', () => M().expr(head, 'atento')); inp.addEventListener('input', () => M().expr(head, 'atento'));
   }
   async function ask(q) {
-    q = (q || '').trim(); if (!q) return; const log = document.getElementById('mc-log'); const head = document.querySelector('.mc-head'); if (!log) return;
+    q = (q || '').trim(); if (!q) return; q = NOMBRE().limpiar(q); const log = document.getElementById('mc-log'); const head = document.querySelector('.mc-head'); if (!log) return;
     const H = hist(); const uh = '<p>' + esc(q) + '</p>'; H.push({ w: 'u', h: uh }); log.insertAdjacentHTML('beforeend', bubble('u', uh));
     log.insertAdjacentHTML('beforeend', '<div class="mc-msg m mc-think">' + M().avatar(36, '', 'pensativo', false) + '<div class="mc-b"><p class="mc-thinking">Consultando la biblioteca de Beit Hatzirah…</p></div></div>'); log.scrollTop = log.scrollHeight;
     M().expr(head, 'pensativo'); head.classList.add('w-attn');

@@ -245,6 +245,8 @@
   document.addEventListener('input', e => { if (e.target.id === 'gsq') { clearTimeout(gst); const q = e.target.value; gst = setTimeout(() => globalSearch(q), 250); } });
   async function globalSearch(q) {
     const out = document.getElementById('gsres'); if (!out) return; q = q.trim(); if (q.length < 2) { out.innerHTML = ''; return; }
+    // Regla del Nombre: una forma tradicional escrita en la búsqueda se busca y se muestra como YAH
+    let notaN = ''; if (window.BH_NOMBRE && BH_NOMBRE.tiene(q)) { q = BH_NOMBRE.limpiar(q); notaN = '<p class="muted" style="margin:6px 0">En Beit Hatzirah el Nombre se presenta como YAH: se muestran los resultados de «' + esc(q) + '».</p>'; }
     await data(); const nq = loose(q); const groups = [];
     const add = (name, items) => { if (items.length) groups.push([name, items.slice(0, 6)]); };
     const T = await B.getJSON('tefilot.json').catch(() => null), BS = await B.getJSON('besora.json').catch(() => null), P = await B.getJSON('parashiot.json'), A = await B.getJSON('aprender.json'), MO = await B.getJSON('moedim.json');
@@ -257,7 +259,7 @@
     add('Curso de hebreo', A.worlds.flatMap(w => w.units.flatMap(u => u.items.filter(it => loose((it.tr || '') + ' ' + it.es).includes(nq)).map(it => ['#leccion-' + u.id + '-f', (it.tr || '') + ' — ' + it.es + ' (' + u.name + ')', it.he]))));
     if (PI) add('PEALIM', PI.filter(v => loose(v.tr + ' ' + (v.es || '')).includes(nq)).map(v => ['#pealim-' + v.id, v.tr + ' — ' + (v.es || v.en), v.he]));
     add('Calendario', MO.filter(m => loose(m.tr + ' ' + m.sig + ' ' + m.explicacion).includes(nq)).map(m => ['#calendario', m.tr + ' — ' + m.sig, m.he]));
-    out.innerHTML = '<a class="row" href="#buscar" data-act="gs-bible" data-q="' + esc(q) + '"><span class="t"><b>Buscar «' + esc(q) + '» en la Biblia</b><span>Todos los versículos de la traducción elegida, o en hebreo</span></span></a>' +
+    out.innerHTML = notaN + '<a class="row" href="#buscar" data-act="gs-bible" data-q="' + esc(q) + '"><span class="t"><b>Buscar «' + esc(q) + '» en la Biblia</b><span>Todos los versículos de la traducción elegida, o en hebreo</span></span></a>' +
       (groups.length ? groups.map(([n, items]) => '<div class="group-title"><h3>' + esc(n) + '</h3></div><div class="rows">' + items.map(([h, t, w]) => '<a class="row" href="' + h + '"><span class="t"><b>' + esc(t) + '</b></span>' + (w ? he(w) : '') + '</a>').join('') + '</div>').join('') : '<p class="muted" style="margin-top:12px">No hay resultados en los demás módulos.</p>');
   }
 

@@ -350,7 +350,7 @@
     imagen: 'En la Biblia toca un versículo y elige «Imagen para compartir». Elige una plantilla (la destacada es Jerusalén), el formato (1:1, 4:5, 9:16 u original) y el idioma, y toca «Compartir» o «Descargar».',
     tefilot: 'En Tefilot elige una categoría o usa el buscador. Dentro de cada oración, los botones «Hebreo», «Transliteración» y «Traducción» muestran u ocultan cada parte; A− y A+ cambian el tamaño de la letra.',
     audio: 'El Audio libro lee las Escrituras en hebreo y en español con la voz de tu teléfono, resaltando cada pasuq.',
-    besora: 'En Besorá elige con quién vas a conversar: judío, evangélico, Testigo de Jehová, católico o ateo. Cada tema trae los textos, las distintas interpretaciones y una respuesta respetuosa.',
+    besora: 'En Besorá elige con quién vas a conversar: judío, evangélico, Testigo (Watch Tower), católico o ateo. Cada tema trae los textos, las distintas interpretaciones y una respuesta respetuosa.',
     ajustes: 'En Configuración → «El Moreh» puedes desactivarme, quitar las animaciones, elegir modo guía o discreto, la frecuencia de mis apariciones y los efectos sonoros.'
   };
   const INTENTS = [
