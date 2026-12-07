@@ -36,17 +36,21 @@ def heb_speech(h):
 L = r'[^\W\d_]'
 NB, NE = r'(^|(?<!' + L + r')(?<!ʼ))', r'(?!' + L + r')'
 def _rx(w): return re.compile(r'(?<![^\W\d_ʼ])(' + w + r')(?![^\W\d_])')
+# Formas tradicionales del Nombre en las traducciones (misma regla que js/nombre.js); se leen siempre «YAH»
+N = r'(?:[JjYyIi][eéEÉ]?[hH]?[oóOÓ][vVwW][aáAÁ][hH]?|[JjYyIi][aA][hH]?[vVwW][eéEÉ][hH]?|[YJI]\.?[hH]\.?[wWvV]\.?[hH]\.?)'
 NOMBRES = [('Jesucristo', 'Yahshúa HaMashíaj'), ('Jesús', 'Yahshúa'), ('Cristos', 'Mashíaj'), ('Cristo', 'Mashíaj'),
-           ('Espíritu Santo', 'Ruaj HaKodesh'), ('Jehová', 'YAH'), ('Yahvé', 'YAH'), ('YAVÉ', 'YAH'), ('Yavé', 'YAH'), ('Jesu', 'Yahshúa'), ('Yah', 'YAH'), ('JAH', 'YAH'), ('Jah', 'YAH'), ('YA', 'YAH'), ('Aleluya', 'AleluYAH'),
+           ('Espíritu Santo', 'Ruaj HaKodesh'), ('Jesu', 'Yahshúa'), ('Yah', 'YAH'), ('JAH', 'YAH'), ('Jah', 'YAH'), ('YA', 'YAH'), ('Aleluya', 'AleluYAH'),
            ('ʼElohim', 'Elohim'), ('ʼAdonay', 'Adonay'), ('ʼEL', 'El'), ('ʼEl', 'El'), ('Dios', 'Elohim')]
-DIVINO = re.compile(r'(?<![^\W\d_ʼ])(?:(el|del|al) )?(?:Señor|ʼAdonay) (?:Jehová|Yahvé|YAVÉ|Yavé)(?![^\W\d_])')
-ART = re.compile(r'(?<![^\W\d_ʼ])(el|del|al) (ʼAdonay|Jehová|Yahvé|YAVÉ|Yavé)(?![^\W\d_])')
+DIVINO = re.compile(r'(?<![^\W\d_ʼ])(?:(el|del|al) )?(?:Señor|ʼAdonay) ' + N + r'(?![^\W\d_])')
+ART = re.compile(r'(?<![^\W\d_ʼ])(el|del|al) (?:ʼAdonay|' + N + r')(?![^\W\d_])')
+NOMBRE = re.compile(r'(?<![^\W\d_ʼ])' + N + r'(?![^\W\d_])')
 def es_speech(t, nombres=True):
     if nombres:
         art = lambda a: 'de ' if a == 'del' else 'a ' if a == 'al' else ''
         t = DIVINO.sub(lambda m: art(m.group(1)) + 'Adonay YAH', t)
-        t = re.sub(r'(?<![^\W\d_ʼ])(?:Jehová|Yahvé|YAVÉ|Yavé) de (?:los ejércitos|las huestes)(?![^\W\d_])', 'YAH Tzevaot', t)
+        t = re.sub(r'(?<![^\W\d_ʼ])' + N + r' de (?:los ejércitos|las huestes)(?![^\W\d_])', 'YAH Tzevaot', t)
         t = ART.sub(lambda m: art(m.group(1)) + 'YAH', t)
+        t = NOMBRE.sub('YAH', t)
         for a, b in NOMBRES: t = _rx(re.escape(a)).sub(b, t)
     return re.sub(r'\s+', ' ', t.replace('ʼ', '')).strip()
 

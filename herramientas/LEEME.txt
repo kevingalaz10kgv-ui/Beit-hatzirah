@@ -1,0 +1,7 @@
+Herramientas de «Recorridos bíblicos» (versión 2)
+- lugares_src.py, rutas_src.py, capas_src.py: contenido de autor (lugares, recorridos, capas), con referencias bíblicas y fuentes.
+- build_datos.py: genera data/recorridos.json. Usa OpenBible.info «Bible Geocoding Data» (CC BY 4.0: ancient.jsonl y modern.jsonl)
+  para las coordenadas y las identificaciones, y verifica que cada referencia exista en la Biblia de la app.
+- tiles.py: descarga las teselas de relieve NASA Blue Marble (dominio público) del paquete freetiler/nasa-bluemarble.
+- tono.py y build_mapa.py: entonan las teselas, las empaquetan en data/mapa-relieve.bin y preparan data/mapa-base.json
+  (costas, ríos y lagos de Natural Earth, dominio público; sin fronteras modernas ni canales o embalses modernos).
