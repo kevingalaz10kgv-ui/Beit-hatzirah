@@ -1,9 +1,9 @@
 importScripts('js/vdd-core.js', 'js/nombre.js');
 /* Service Worker de Beit Hatzirah: funcionamiento sin conexión */
-const VERSION = 'bh-0.27.3';
-const LIBROS = 'bh-libros-0c1c8263ae'; // huella de los datos: herramientas/actualizar-cache.py
+const VERSION = 'bh-0.28.0';
+const LIBROS = 'bh-libros-feb9c9e227'; // huella de los datos: herramientas/actualizar-cache.py
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/books.js', 'js/aprender.js', 'js/pealim.js', 'js/audio.js', 'js/besora.js', 'js/tefilot.js', 'js/diccionario.js', 'js/avispa-arte.js', 'js/moreh.js', 'js/moreh-chat.js', 'js/moreh-indice.js', 'js/biblioteca.js', 'js/analizador.js', 'js/academia.js', 'js/vdd-core.js', 'js/versiculo.js', 'js/academia-hebreo.js', 'js/sefarim.js', 'data/sefarim.json', 'js/estudio.js', 'js/betmidrash.js', 'js/arqueologia.js', 'data/betmidrash.json', 'data/arqueologia.json', 'js/tiempos.js', 'js/mundo.js', 'js/evaluaciones.js', 'data/mishkan.json', 'data/genealogias.json', 'data/enciclopedia.json', 'data/recorridos.json', 'data/academia.json', 'data/versiculo.json', 'data/calendario-extra.json', 'data/biblioteca.json', 'img/moreh/body.webp', 'img/moreh/head.webp', 'img/moreh/arm.webp', 'img/moreh/avatar.webp', 'js/imagen.js', 'js/nombre.js', 'js/cuenta.js', 'js/usuarios.js', 'js/app.js',
+  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/books.js', 'js/aprender.js', 'js/pealim.js', 'js/audio.js', 'js/besora.js', 'js/tefilot.js', 'js/diccionario.js', 'js/avispa-arte.js', 'js/moreh.js', 'js/moreh-chat.js', 'js/moreh-indice.js', 'js/biblioteca.js', 'js/analizador.js', 'js/academia.js', 'js/vdd-core.js', 'js/versiculo.js', 'js/academia-hebreo.js', 'js/sefarim.js', 'data/sefarim.json', 'js/estudio.js', 'js/betmidrash.js', 'js/arqueologia.js', 'data/betmidrash.json', 'data/arqueologia.json', 'js/tiempos.js', 'js/mundo.js', 'js/recorridos.js', 'js/evaluaciones.js', 'data/mishkan.json', 'data/genealogias.json', 'data/enciclopedia.json', 'data/recorridos.json', 'data/academia.json', 'data/versiculo.json', 'data/calendario-extra.json', 'data/biblioteca.json', 'img/moreh/body.webp', 'img/moreh/head.webp', 'img/moreh/arm.webp', 'img/moreh/avatar.webp', 'js/imagen.js', 'js/nombre.js', 'js/cuenta.js', 'js/usuarios.js', 'js/app.js',
   'img/logo.webp', 'img/logo-sm.webp', 'img/logo.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
   'fonts/noto-serif-hebrew-hebrew-700-normal.woff2', 'fonts/spectral-latin-400-normal.woff2', 'fonts/spectral-latin-400-italic.woff2',
   'fonts/spectral-latin-600-normal.woff2', 'fonts/spectral-latin-ext-400-normal.woff2',
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Libros bíblicos: primero la copia guardada, se conservan entre versiones
-  if (/\/data\/(b|es|morph|pealim)\//.test(url.pathname) || /\/data\/(lexico|lemas|h2e)\.json$/.test(url.pathname)) {
+  if (/\/data\/(b|es|morph|pealim)\//.test(url.pathname) || /\/data\/(lexico|lemas|h2e)\.json$/.test(url.pathname) || /\/data\/mapa-(relieve\.bin|base\.json)$/.test(url.pathname) || /\/(js\/maplibre-gl\.js|css\/maplibre-gl\.css)$/.test(url.pathname)) {
     e.respondWith(caches.open(LIBROS).then(async c => {
       const hit = await c.match(e.request); if (hit) return hit;
       const res = await fetch(e.request); if (res.ok) c.put(e.request, res.clone()); return res;

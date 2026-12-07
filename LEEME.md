@@ -635,3 +635,17 @@ Beit Hatzirah pasa a ser una plataforma privada. Funciona en **Cloudflare Worker
 **Moreh.** Regla permanente n.º 1 en `js/moreh-chat.js`: toda respuesta (también las directas) pasa por `validar()`, que adapta título, bloques y sugerencias antes de mostrarlos.
 
 **Pruebas (0.27.3).** 100 casos de la regla (52 variantes, 8 contextos, 40 palabras que no deben tocarse, como Yehoshua, Yehoyakim, AleluYAH o la transliteración de יָבֵא); 431 pantallas a 390 px con el control en pausa (prueba de que los datos ya están corregidos) y 431 a 1280 px con el control activo: 0 apariciones; 13 búsquedas con variantes; 11 preguntas al Moreh; 10 salidas (copiar, voz, imagen, archivo, título, datos guardados…); 13 pruebas del servidor; 74 del acceso; 400 rutas; 30 respuestas del Moreh.
+
+## 43. Recorridos bíblicos renovados: mapas interactivos (versión 0.28.0)
+
+**Cartografía propia, gratuita y sin claves.** Motor MapLibre GL JS (licencia BSD) incluido en la app. Relieve NASA Blue Marble (dominio público) entonado en arena, tierra y azul sobrio y empaquetado en un solo archivo (`data/mapa-relieve.bin`, 414 teselas, 2,4 MB) para que funcione sin conexión una vez abierto. Costas, ríos y lagos de Natural Earth (dominio público, `data/mapa-base.json`). No se dibujan fronteras modernas, ni canales o embalses modernos.
+
+**Lugares.** 143 lugares (antes 41) con coordenadas e identificaciones de OpenBible.info, «Bible Geocoding Data» (CC BY 4.0), y cinco niveles de certeza: identificado arqueológicamente, ubicación conocida, localización tradicional, ubicación discutida y reconstrucción hipotética (más «región»). Cada ficha trae nombre en español y hebreo (del texto masorético, o del Brit Hadashá hebreo de Delitzsch, indicado), sitio identificado, descripción, ubicaciones alternativas en el mapa, acontecimientos con sus referencias, personajes, recorridos, foto del sitio de Wikimedia Commons con su crédito, enlaces al diccionario y botón «Preguntar al Moreh».
+
+**Recorridos.** 27 recorridos animados (antes 6) en cinco grupos: Patriarcas, Éxodo, Conquista, Reyes y profetas, Brit Hadashá. La línea avanza con un marcador por el trayecto, con controles de inicio, anterior, reproducir/pausar y siguiente. Cada tramo indica si es corredor reconstruido, vía romana documentada, travesía por mar, hipotético, o si el texto no da el camino (no se dibuja). Solo se citan distancias y tiempos que da el propio texto; las distancias en línea recta solo entre lugares de ubicación segura.
+
+**Capas.** Geografía física, ciudades y lugares, territorios de las tribus (zonas difusas, reconstrucción aproximada), reinos de Israel y Judá (frontera aproximada en Binyamín), imperios (Egipto, Asiria, Babilonia, Persia, Roma: descripción y capitales, sin fronteras dibujadas) y los grupos de recorridos. Filtro por épocas y buscador por ciudad, región, personaje, libro, acontecimiento o recorrido.
+
+**Moreh.** Responde sobre cada lugar con su nivel de certeza y alternativas, y no da distancias cuando una ubicación no es segura.
+
+**Fuentes y herramientas:** `herramientas/recorridos/`. Pruebas: 27 recorridos completos, 143 fichas, capas, búsqueda y animación en teléfono y escritorio; 400 rutas de la app; 30 respuestas del Moreh; regla del Nombre en 250 pantallas.
