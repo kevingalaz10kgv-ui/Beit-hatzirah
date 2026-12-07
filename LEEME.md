@@ -4,7 +4,7 @@ Biblioteca digital de las Sagradas Escrituras en hebreo y español.
 Proyecto y dirección de contenido: **Moreh Gabriel ben Eliyah**
 Autoridad rabínica: **Rab Eliyah ben Eleazar**
 
-Versión 0.26.2. Incluye el módulo «Yo aprendo hebreo con la Torá».
+Versión 0.27.0. Incluye el módulo «Yo aprendo hebreo con la Torá».
 
 ---
 
@@ -580,3 +580,37 @@ Centro de evaluaciones (`#evaluaciones`, `js/evaluaciones.js`), también desde c
 **Biblia.** La Reina-Valera 1909 tenía versículos desplazados respecto del hebreo en 9 capítulos (1 Shemuel 24, Hoshea 12, Yoná 2, Bamidbar 13 y 30, 1 Divré Hayamim 21, 1 Melajim 22, 2 Divré Hayamim 33 y Shofetim 14): la fuente seguía otra división de versículos y unía o separaba versículos. Se realinearon con el mismo texto de la fuente, sin agregar ni quitar palabras. Se corrigió también 2 Divré Hayamim 33 en la Reina-Valera 1865. Nehemías 7:68 indica ahora que no figura en el Códice de Leningrado.
 
 **Pantallas.** Los selectores largos (por ejemplo, en Besorá rápida) ya no desbordan la pantalla del teléfono.
+
+## 41. Acceso privado y administración de usuarios (versión 0.27.0)
+
+Beit Hatzirah pasa a ser una plataforma privada. Funciona en **Cloudflare Pages** conectado al repositorio de GitHub. Nadie puede registrarse por su cuenta: el administrador principal crea, activa, suspende, bloquea y elimina las cuentas.
+
+**Servidor (`_worker.js`, en la raíz).** Recibe todas las peticiones. Sin una sesión válida solo entrega la pantalla de acceso, el logo, los íconos y las fuentes; la app, la Biblia y los datos responden 401 o redirigen a `/acceso/`. Guarda las cuentas en una base de datos **D1** (enlace `DB`) y crea sus tablas solo la primera vez. `_worker.js` se genera con `herramientas/acceso/construir.py` a partir de `herramientas/acceso/servidor.js` y `herramientas/acceso/pantalla-acceso.html`.
+
+**Seguridad.**
+- Contraseñas con PBKDF2-SHA256 (100.000 iteraciones y sal aleatoria); nunca se guardan ni se registran en texto plano, y nadie puede verlas.
+- Sesiones con un token aleatorio en una cookie `__Host-` HttpOnly, Secure y SameSite=Lax; la base guarda solo su huella.
+- Permisos verificados en el servidor.
+- Límite de intentos fallidos por usuario y por IP.
+- Protección CSRF (encabezado `X-BH` y mismo origen).
+- Cierre por inactividad configurable y duración máxima de la sesión.
+- Verificación en dos pasos (TOTP) para administradores, con códigos de recuperación.
+
+**Roles.**
+- *Administrador principal*: único, protegido; nadie más puede modificarlo, eliminarlo ni ascender a ese rol.
+- *Administrador*: solo los permisos que le asigna el principal (ver usuarios, crear y editar, cambiar estados, restablecer contraseñas, cerrar sesiones, ver el registro). No puede tocar al principal, nombrar administradores ni darse permisos.
+- *Usuario*: los módulos de estudio, que pueden limitarse por cuenta.
+
+**Estados:** activo, pendiente de activación, suspendido (con plazo; se reactiva sola), bloqueado y desactivado. Bloquear, suspender, desactivar, cambiar el rol o restablecer la contraseña cierran de inmediato todas las sesiones de esa persona, aunque tenga la app abierta (la app comprueba la sesión cada minuto y al cambiar de sección).
+
+**Recuperación de contraseña.** «¿Olvidaste tu contraseña?» envía una solicitud al administrador, sin revelar si el usuario existe. El administrador verifica la identidad por un medio conocido y genera una contraseña temporal de un solo uso, que debe cambiarse al ingresar.
+
+**Datos personales.** Favoritos, notas, cuaderno, progreso, evaluaciones, historial del Moreh y preferencias (todas las claves `bh:` del almacenamiento local) se guardan en la cuenta (`js/cuenta.js`). Se recuperan en cualquier dispositivo, no se mezclan si dos personas usan el mismo teléfono y no se borran al bloquear una cuenta. Eliminar una cuenta es una operación aparte, con confirmación y la opción de conservar sus datos.
+
+**Registro de actividad:** inicios y cierres de sesión, intentos fallidos, cambios y restablecimientos de contraseña, bloqueos, desbloqueos, suspensiones, creación y eliminación de cuentas, cambios de permisos, cierres remotos, acciones no autorizadas y ajustes de seguridad.
+
+**Pantallas:** `/acceso/` (inicio de sesión, cambio de contraseña temporal, recuperación y configuración inicial), «Mi cuenta» (`#mi-cuenta`) y «Administración de usuarios» (`#usuarios`, `#usuario-ID`, `#usuarios-nuevo`, `#usuarios-solicitudes`, `#usuarios-registro`, `#usuarios-ajustes`).
+
+**Sin servidor** (vista previa o copia local) la app funciona como antes, sin cuentas.
+
+**Pruebas:** 74 pruebas de extremo a extremo con el simulador oficial de Cloudflare (Wrangler/Miniflare). La guía de puesta en marcha está en `GUIA-acceso-privado.md`.

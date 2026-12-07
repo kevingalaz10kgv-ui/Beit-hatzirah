@@ -1,9 +1,9 @@
 importScripts('js/vdd-core.js');
 /* Service Worker de Beit Hatzirah: funcionamiento sin conexión */
-const VERSION = 'bh-0.26.2';
+const VERSION = 'bh-0.27.0';
 const LIBROS = 'bh-libros-a52dd6600b'; // huella de los datos: herramientas/actualizar-cache.py
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/books.js', 'js/aprender.js', 'js/pealim.js', 'js/audio.js', 'js/besora.js', 'js/tefilot.js', 'js/diccionario.js', 'js/avispa-arte.js', 'js/moreh.js', 'js/moreh-chat.js', 'js/moreh-indice.js', 'js/biblioteca.js', 'js/analizador.js', 'js/academia.js', 'js/vdd-core.js', 'js/versiculo.js', 'js/academia-hebreo.js', 'js/sefarim.js', 'data/sefarim.json', 'js/estudio.js', 'js/betmidrash.js', 'js/arqueologia.js', 'data/betmidrash.json', 'data/arqueologia.json', 'js/tiempos.js', 'js/mundo.js', 'js/evaluaciones.js', 'data/mishkan.json', 'data/genealogias.json', 'data/enciclopedia.json', 'data/recorridos.json', 'data/academia.json', 'data/versiculo.json', 'data/calendario-extra.json', 'data/biblioteca.json', 'img/moreh/body.webp', 'img/moreh/head.webp', 'img/moreh/arm.webp', 'img/moreh/avatar.webp', 'js/imagen.js', 'js/app.js',
+  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/books.js', 'js/aprender.js', 'js/pealim.js', 'js/audio.js', 'js/besora.js', 'js/tefilot.js', 'js/diccionario.js', 'js/avispa-arte.js', 'js/moreh.js', 'js/moreh-chat.js', 'js/moreh-indice.js', 'js/biblioteca.js', 'js/analizador.js', 'js/academia.js', 'js/vdd-core.js', 'js/versiculo.js', 'js/academia-hebreo.js', 'js/sefarim.js', 'data/sefarim.json', 'js/estudio.js', 'js/betmidrash.js', 'js/arqueologia.js', 'data/betmidrash.json', 'data/arqueologia.json', 'js/tiempos.js', 'js/mundo.js', 'js/evaluaciones.js', 'data/mishkan.json', 'data/genealogias.json', 'data/enciclopedia.json', 'data/recorridos.json', 'data/academia.json', 'data/versiculo.json', 'data/calendario-extra.json', 'data/biblioteca.json', 'img/moreh/body.webp', 'img/moreh/head.webp', 'img/moreh/arm.webp', 'img/moreh/avatar.webp', 'js/imagen.js', 'js/cuenta.js', 'js/usuarios.js', 'js/app.js',
   'img/logo.webp', 'img/logo-sm.webp', 'img/logo.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
   'fonts/noto-serif-hebrew-hebrew-700-normal.woff2', 'fonts/spectral-latin-400-normal.woff2', 'fonts/spectral-latin-400-italic.woff2',
   'fonts/spectral-latin-600-normal.woff2', 'fonts/spectral-latin-ext-400-normal.woff2',
@@ -18,6 +18,16 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // Servidor de acceso: la pantalla de acceso y la API nunca se guardan
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/acceso/')) return;
+  // Páginas: primero la red, para que el servidor compruebe la sesión; sin conexión, la copia guardada
+  if (e.request.mode === 'navigate') {
+    e.respondWith(fetch(e.request).then(async res => {
+      if (res.redirected && new URL(res.url).pathname.startsWith('/acceso/')) { const ks = await caches.keys(); await Promise.all(ks.filter(k => k !== VDD_CACHE).map(k => caches.delete(k))); }
+      return res;
+    }).catch(() => caches.match('index.html')));
+    return;
+  }
   // Libros bíblicos: primero la copia guardada, se conservan entre versiones
   if (/\/data\/(b|es|morph|pealim)\//.test(url.pathname) || /\/data\/(lexico|lemas|h2e)\.json$/.test(url.pathname)) {
     e.respondWith(caches.open(LIBROS).then(async c => {
@@ -28,11 +38,11 @@ self.addEventListener('fetch', e => {
   }
   // Contenido editable (mensajes, estudios): red primero, copia guardada si no hay conexión
   if (url.pathname.includes('/data/')) {
-    e.respondWith(fetch(e.request).then(res => { const cp = res.clone(); caches.open(VERSION).then(c => c.put(e.request, cp)); return res; }).catch(() => caches.match(e.request)));
+    e.respondWith(fetch(e.request).then(res => { if (res.ok) { const cp = res.clone(); caches.open(VERSION).then(c => c.put(e.request, cp)); } return res; }).catch(() => caches.match(e.request)));
     return;
   }
   // Aplicación: copia guardada primero
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).catch(() => caches.match('index.html'))));
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => { if (res.ok) { const cp = res.clone(); caches.open(VERSION).then(c => c.put(e.request, cp)); } return res; })));
 });
 
 /* ===== Versículo del día: notificaciones ===== */
