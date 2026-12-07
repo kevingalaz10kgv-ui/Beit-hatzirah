@@ -232,5 +232,5 @@
   });
   ['psem', 'luaj', 'tehilim', 'orar'].forEach(r => { EXT.tabs[r] = ''; });
   EXT.tiempos = { omerDay, omerHe, sunTime, hebParts };
-  window.addEventListener('load', () => setTimeout(() => { if (B) remCheck(); }, 3500));
+  { const f = () => setTimeout(() => { if (B) remCheck(); }, 3500); if (document.readyState === 'complete') f(); else window.addEventListener('load', f); }
 })();
