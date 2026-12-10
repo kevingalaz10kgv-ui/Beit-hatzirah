@@ -23,7 +23,19 @@
     try { d = EXT.mundo && EXT.mundo.load ? await EXT.mundo.load('recorridos.json') : null; } catch (e) { d = null; }
     if (!d || d.v !== 2) d = await B.getJSON('recorridos.json');   // un contenido local antiguo no sirve para el mapa nuevo
     R = d; BYID = {}; R.lugares.forEach(l => { BYID[l.id] = l; });
+    await atlasData();
     return R;
+  }
+  // Atlas bíblico: tribus, ciudades de Yehoshúa, regiones, Jerusalén y biblioteca de mapas (data/atlas.json); cronología enlazada
+  let AT = null, CRN = null;
+  async function atlasData() {
+    if (!AT) {
+      try { AT = await B.getJSON('atlas.json'); } catch (e) { AT = { lugares: [], tribus: [], refugio: [], leviticas: [], regiones: [], jerusalen: { lugares: [], nota: '' }, mapas: [], cats: [], colecciones: [], fuentes: [] }; }
+      try { CRN = await B.getJSON('cronologia.json'); } catch (e) { CRN = { eventos: [], periodos: [] }; }
+    }
+    AT.lugares.forEach(l => { l.personas = l.personas || []; l.refs = l.refs || []; if (!BYID[l.id]) BYID[l.id] = l; });
+    AT.jerusalen.lugares.forEach(l => { l.personas = l.personas || []; l.tipo = 'Jerusalén'; if (!BYID[l.id]) BYID[l.id] = l; });
+    return AT;
   }
   const NIV = { A: 'Identificado arqueológicamente', B: 'Ubicación conocida', C: 'Localización tradicional', D: 'Ubicación discutida', E: 'Reconstrucción hipotética', R: 'Región (sin límites precisos)' };
   const NIV_TXT = {
@@ -98,6 +110,7 @@
   let BASE = null;
   const baseGeo = async () => BASE || (BASE = await B.getJSON('mapa-base.json').catch(() => ({ type: 'FeatureCollection', features: [] })));
   const FC = f => ({ type: 'FeatureCollection', features: f || [] });
+  const SAT = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg';
 
   /* ---------- estado del mapa activo ---------- */
   let MAP = null, MK = [], LBL = [], mode = '', ui = {};
@@ -107,7 +120,7 @@
     MAP = null; MK = []; LBL = []; document.body.classList.remove('rc2-on');
     window.removeEventListener('resize', fit);
   }
-  window.addEventListener('hashchange', () => { if (!/^#recorridos-(mapa|r-)/.test(location.hash)) destroy(); });
+  window.addEventListener('hashchange', () => { if (!/^#(recorridos-(mapa|r-)|atlas-(m-|tribus|lugar|jerusalen))/.test(location.hash)) destroy(); });
   function fit() {
     const w = document.getElementById('rc2'); if (!w) return;
     const h = document.querySelector('#view header.top'); const tb = document.querySelector('.tabbar');
@@ -132,11 +145,12 @@
     document.body.classList.add('rc2-on'); fit(); window.addEventListener('resize', fit);
     const map = MAP = new maplibregl.Map({
       container: 'rc2-map', attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false,
-      minZoom: 3.2, maxZoom: 12.5, maxBounds: [[-14, 13], [62, 48.5]], center: opts.center || [35.25, 31.75], zoom: opts.zoom || 6.4, renderWorldCopies: false, fadeDuration: 150,
+      minZoom: 3.2, maxZoom: opts.maxZoom || 12.5, maxBounds: [[-14, 13], [62, 48.5]], center: opts.center || [35.25, 31.75], zoom: opts.zoom || 6.4, renderWorldCopies: false, fadeDuration: 150,
       style: {
         version: 8,
         sources: {
           relieve: { type: 'raster', tiles: ['bht://{z}/{x}/{y}'], tileSize: 256, minzoom: 3, maxzoom: 8, bounds: [-12, 15, 60, 47] },
+          sat: { type: 'raster', tiles: [SAT], tileSize: 256, minzoom: 3, maxzoom: 16 }, regiones: { type: 'geojson', data: FC() },
           base: { type: 'geojson', data: base },
           tribus: { type: 'geojson', data: FC() }, reinos: { type: 'geojson', data: FC() }, imperio: { type: 'geojson', data: FC() },
           grupos: { type: 'geojson', data: FC() }, ruta: { type: 'geojson', data: FC() }, prog: { type: 'geojson', data: FC() }, alt: { type: 'geojson', data: FC() }
@@ -144,6 +158,8 @@
         layers: [
           { id: 'fondo', type: 'background', paint: { 'background-color': '#34505b' } },
           { id: 'relieve', type: 'raster', source: 'relieve', paint: { 'raster-fade-duration': 180, 'raster-contrast': 0.04 } },
+          { id: 'sat', type: 'raster', source: 'sat', layout: { visibility: opts.sat ? 'visible' : 'none' }, paint: { 'raster-fade-duration': 220, 'raster-saturation': -0.15, 'raster-contrast': 0.05 } },
+          { id: 'regiones', type: 'circle', source: 'regiones', paint: { 'circle-color': ['case', ['==', ['get', 'sel'], 1], '#E4C989', '#C9A55F'], 'circle-opacity': ['case', ['==', ['get', 'sel'], 1], 0.45, 0.26], 'circle-blur': 0.1, 'circle-stroke-width': 1.2, 'circle-stroke-color': 'rgba(255,243,214,.85)', 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 3, ['get', 'r3'], 12, ['*', ['get', 'r3'], 512]] } },
           { id: 'lagos', type: 'fill', source: 'base', filter: ['==', ['get', 'c'], 'lago'], paint: { 'fill-color': '#3a5965', 'fill-opacity': 0.9 } },
           { id: 'rios', type: 'line', source: 'base', filter: ['==', ['get', 'c'], 'rio'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#4b7280', 'line-opacity': 0.85, 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.5, 7, 1.3, 11, 2.6] } },
           { id: 'costa', type: 'line', source: 'base', filter: ['==', ['get', 'c'], 'costa'], paint: { 'line-color': 'rgba(234,213,160,.55)', 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.4, 9, 1.1] } },
@@ -163,7 +179,8 @@
         ]
       }
     });
-    map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Relieve: NASA Blue Marble · Costas y ríos: Natural Earth · Lugares: OpenBible.info (CC BY 4.0) · MapLibre' }), 'bottom-right');
+    map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: (opts.sat ? 'Imagen satelital: Sentinel-2 cloudless — s2maps.eu, EOX IT Services (datos modificados de Copernicus Sentinel 2020) · ' : '') + 'Relieve: NASA Blue Marble · Costas y ríos: Natural Earth · Lugares: OpenBible.info (CC BY 4.0) · MapLibre' }), 'bottom-right');
+    if (opts.sat) { let avis = false; map.on('error', ev => { if (avis || !ev || !ev.sourceId || ev.sourceId !== 'sat') return; avis = true; const w = document.getElementById('rc2'); if (w && !w.querySelector('.at-satoff')) w.insertAdjacentHTML('beforeend', '<p class="at-satoff">' + (navigator.onLine === false ? 'Sin conexión: se muestra el relieve en lugar de la imagen satelital.' : 'La imagen satelital no está disponible ahora; se muestra el relieve.') + '</p>'); }); }
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 90, unit: 'metric' }), 'bottom-left');
     await new Promise(r => map.once('load', r));
     const at = document.querySelector('#rc2 .maplibregl-ctrl-attrib'); if (at) at.classList.remove('maplibregl-compact-show');
@@ -368,6 +385,7 @@
   const heTag = l => l.he ? '<span class="he rc2-he" lang="he">' + esc(l.he) + '</span>' + (l.hes === 'delitzsch' ? '<small class="rc2-hes">en el Brit Hadashá hebreo (Delitzsch)</small>' : '') : '';
   function imgHTML(l) {
     if (!l.img) return '';
+    if (EXT.recursos) return EXT.recursos.figura(l.img.f, { alt: 'Vista del sitio identificado: ' + (l.ident || l.es), cap: 'Sitio identificado: ' + (l.ident || l.es), credito: l.img.c, ph: l.img.ph, w: 720 });
     const src = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(l.img.f) + '?width=640';
     return '<figure class="rc2-img"><img src="' + esc(src) + '" alt="' + esc('Vista del sitio identificado: ' + (l.ident || l.es)) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'figure\').remove()"><figcaption>Sitio identificado: ' + esc(l.ident || l.es) + ' · Foto: ' + esc(l.img.c || 'Wikimedia Commons') + ' · <a href="' + esc(l.img.u) + '" target="_blank" rel="noopener">Wikimedia Commons (licencia en su página)</a></figcaption></figure>';
   }
@@ -382,14 +400,16 @@
     return '<article class="rc2-card">' + imgHTML(l) +
       '<header><p class="rc2-kicker">' + esc(l.region || '') + (l.tipo ? ' · ' + esc(l.tipo) : '') + '</p><h2>' + esc(l.es) + '</h2>' + heTag(l) + badge(l.nivel) + '</header>' +
       '<p class="rc2-niv">' + esc(NIV_TXT[l.nivel]) + (l.ident ? ' <b>Sitio:</b> ' + esc(l.ident) + '.' : '') + '</p>' +
-      '<p class="rc2-desc">' + esc(l.desc) + '</p>' +
+      (l.desc ? '<p class="rc2-desc">' + esc(l.desc) + '</p>' : l.auto ? '<p class="rc2-desc">Lugar nombrado en ' + (l.nrefs || l.refs.length) + ' versículo' + ((l.nrefs || l.refs.length) === 1 ? '' : 's') + ' del Tanaj. ' + (l.he ? 'Nombre en español transliterado del hebreo con el criterio de Beit Hatzirah.' : '') + '</p>' : '') +
+      atlasExtra(l) +
       (l.alt && l.alt.length ? '<section><h3>Otras ubicaciones propuestas</h3><ul class="rc2-alt">' + l.alt.map((a, i) => '<li><button data-act="rc2-alt" data-id="' + l.id + '" data-i="' + i + '">' + esc(a.n) + '</button> ' + badge(a.nivel) + '<span>' + esc(a.nota) + '</span></li>').join('') + '</ul></section>' : '') +
       (ev.length ? '<section><h3>Acontecimientos bíblicos</h3><ul class="rc2-ev">' + ev.slice(0, 12).map(([r, i, p]) => '<li><p>' + esc(p.ev) + '</p><div>' + refBtn(p.ref) + '<a class="rc2-link" href="#recorridos-r-' + r.id + '-' + i + '">' + esc(r.t) + '</a></div></li>').join('') + '</ul></section>' : '') +
       (l.personas && l.personas.length ? '<section><h3>Personajes</h3><div class="rc2-chips">' + l.personas.map(p => '<button class="rc2-chip" data-act="rc2-persona" data-p="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div></section>' : '') +
-      '<section><h3>Referencias de las Escrituras</h3><div class="rc2-chips">' + l.refs.map(refBtn).join('') + '</div></section>' +
+      (l.refs.length ? '<section><h3>Referencias de las Escrituras</h3><div class="rc2-chips">' + l.refs.map(refBtn).join('') + '</div>' + (l.nrefs > l.refs.length ? '<p class="rc2-small">Se muestran ' + l.refs.length + ' de ' + l.nrefs + '.' + (l.k ? ' <a href="#concordancia-' + l.k + '">Ver todas</a>' : '') + '</p>' : '') + '</section>' : '') +
       (rutas.length ? '<section><h3>Recorridos</h3><div class="rc2-chips">' + rutas.map(r => '<a class="rc2-chip" href="#recorridos-r-' + r.id + '">' + esc(r.t) + '</a>').join('') + '</div></section>' : '') +
       '<section class="rc2-tools"><button class="btn solid" data-act="rc2-moreh" data-id="' + l.id + '">Preguntar al Moreh sobre ' + esc(l.es.split(' (')[0]) + '</button><button class="btn" data-act="rc2-medir" data-id="' + l.id + '">Distancia a otro lugar</button>' + mundo + '</section>' +
-      '<p class="rc2-coord">Coordenadas del sitio: ' + l.lat.toFixed(3) + '°, ' + l.lon.toFixed(3) + '° · Fuente de la identificación: OpenBible.info (CC BY 4.0).</p></article>';
+      cercanos(l) +
+      '<p class="rc2-coord">Coordenadas del sitio: ' + l.lat.toFixed(4) + '° N, ' + l.lon.toFixed(4) + '° E · Fuente de la identificación: OpenBible.info (CC BY 4.0).</p></article>';
   }
   function leyenda() {
     return '<div class="rc2-leg"><h3>Certeza de las ubicaciones</h3>' + ['A', 'B', 'C', 'D', 'E', 'R'].map(n => '<p>' + badge(n) + '</p>').join('') +
@@ -452,7 +472,7 @@
     });
     const seen = new Set(); return out.sort((a, b) => b.score - a.score).filter(x => { const k = x.go + x.t; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 30);
   }
-  const resHTML = res => res.length ? '<div class="rc2-res">' + res.map(x => '<button data-act="rc2-go" data-go="' + esc(x.go) + '"><small>' + esc(x.k) + '</small><b>' + esc(x.t) + '</b><span>' + esc(x.sub || '') + '</span></button>').join('') + '</div>' : '<p class="rc2-small" style="padding:8px 4px">Sin resultados.</p>';
+  const resHTML = res => res.length ? '<div class="rc2-res">' + res.map(x => '<button data-act="rc2-go" data-dest="' + esc(x.go) + '"><small>' + esc(x.k) + '</small><b>' + esc(x.t) + '</b><span>' + esc(x.sub || '') + '</span></button>').join('') + '</div>' : '<p class="rc2-small" style="padding:8px 4px">Sin resultados.</p>';
 
   // Explorar lugares bíblicos
   let ERA = '';
@@ -483,7 +503,7 @@
     MK.forEach(x => x.el.classList.toggle('sel', x.l.id === id));
     if (!MK.some(x => x.l.id === id)) { ERA = ''; pintarEra(); MK.forEach(x => x.el.classList.toggle('sel', x.l.id === id)); }
     if (mode === 'mapa') history.replaceState(null, '', '#recorridos-mapa-' + id);
-    openPanel(fichaHTML(l), 'ficha'); mostrarAlt(l);
+    openPanel(fichaHTML(l), 'ficha'); mostrarAlt(l); if (EXT.recursos) EXT.recursos.hidratar(document.getElementById('rc2-panel'));
     const z = Math.max(MAP.getZoom(), l.nivel === 'R' ? 5.5 : DENSO.has(l.id) ? 10 : 7.4);
     MAP.flyTo({ center: [l.lon, l.lat], zoom: volar ? z : z, padding: pad(), duration: volar ? 900 : 0, essential: true });
     zoomVis(); setTimeout(colisiones, volar ? 950 : 50);
@@ -544,7 +564,7 @@
     'rc2-zin': () => MAP && MAP.zoomIn(), 'rc2-zout': () => MAP && MAP.zoomOut(),
     'rc2-home': () => ui.home && ui.home(),
     'rc2-capas': () => { const p = document.getElementById('rc2-capas'); if (p) p.hidden = !p.hidden; },
-    'rc2-cerrar': () => { if (mode === 'ruta') { const p = document.getElementById('rc2-panel'); if (p) p.classList.toggle('min'); } else { closePanel(); history.replaceState(null, '', '#recorridos-mapa'); } },
+    'rc2-cerrar': () => { if (mode === 'ruta') { const p = document.getElementById('rc2-panel'); if (p) p.classList.toggle('min'); } else if (mode === 'atlas') { closePanel(); } else { closePanel(); history.replaceState(null, '', '#recorridos-mapa'); } },
     'rc2-grab': () => { const p = document.getElementById('rc2-panel'); if (p) { p.classList.remove('min'); p.classList.toggle('big'); } setTimeout(() => { if (mode === 'ruta' && MAP) camara(anim.i, 400); }, 260); },
     'rc2-ref': el => verso(el.dataset.r),
     'rc2-alt': el => { const l = BYID[el.dataset.id]; const a = l && l.alt[+el.dataset.i]; if (a && MAP) MAP.fitBounds([[Math.min(l.lon, a.lon), Math.min(l.lat, a.lat)], [Math.max(l.lon, a.lon), Math.max(l.lat, a.lat)]], { padding: pad(), maxZoom: 10, duration: 900 }); },
@@ -553,15 +573,15 @@
     'rc2-medir': el => { ui.medir = el.dataset.id; B.toast('Toca otro lugar en el mapa para ver la distancia.'); ui.onPlace = id2 => { const a = BYID[ui.medir], b = BYID[id2]; ui.medir = null; ui.onPlace = id => abrirLugar(id, true); if (!a || !b || a.id === b.id) return abrirLugar(id2, true); const msg = seguro(a) && seguro(b) ? 'Entre ' + a.es + ' y ' + b.es + ' hay unos ' + Math.round(hav(a, b)) + ' km en línea recta. No es la distancia del camino.' : 'No se muestra la distancia: ' + (seguro(a) ? b.es : a.es) + ' no tiene una ubicación segura (' + NIV[(seguro(a) ? b : a).nivel].toLowerCase() + ').'; B.sheet('<h4>Distancia</h4><p>' + esc(msg) + '</p>'); MAP.getSource('alt').setData(FC([{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[a.lon, a.lat], [b.lon, b.lat]] } }])); }; },
     'rc2-era': el => { ERA = el.dataset.id; document.querySelectorAll('.rc2-eras .rc2-chip').forEach(b => b.classList.toggle('on', b.dataset.id === ERA)); closePanel(); pintarEra(); },
     'rc2-imp': el => { CAPAS.imperio = el.dataset.id; document.querySelectorAll('[data-act="rc2-imp"]').forEach(b => b.classList.toggle('on', b.dataset.id === CAPAS.imperio)); aplicarCapas(); const I = R.capas.imperios.find(x => x.id === CAPAS.imperio); if (I && MAP) MAP.flyTo({ center: [I.lon, I.lat], zoom: 4, padding: pad(), duration: 1000 }); },
-    'rc2-go': el => { const g = el.dataset.go; const s = document.getElementById('rc2-sres'); if (s) s.innerHTML = '';
-      if (g.startsWith('L:')) { if (mode === 'mapa' && MAP) { const q = document.getElementById('rc2-q'); if (q) q.blur(); abrirLugar(g.slice(2), true); } else B.go('recorridos-mapa-' + g.slice(2)); }
+    'rc2-go': el => { const g = el.dataset.dest; const s = document.getElementById('rc2-sres'); if (s) s.innerHTML = '';
+      if (g.startsWith('L:')) { if (mode === 'atlas' && MAP && ui.onPlace) { const q = document.getElementById('rc2-q'); if (q) q.blur(); ui.onPlace(g.slice(2)); } else if (mode === 'mapa' && MAP) { const q = document.getElementById('rc2-q'); if (q) q.blur(); abrirLugar(g.slice(2), true); } else B.go('recorridos-mapa-' + g.slice(2)); }
       else { const [, rid, st] = g.split(':'); B.go('recorridos-r-' + rid + (st ? '-' + st : '')); } },
     'rc2-paso': el => { anim.playing = false; botonPlay(); irA(+el.dataset.i, true); },
     'rc2-prev': () => { anim.playing = false; irA(anim.i - 1, false); },
     'rc2-next': () => { anim.playing = false; irA(anim.i + 1, true); },
     'rc2-first': () => { anim.playing = false; setProg(0, 0); irA(0, false); verTodo(); },
     'rc2-play': () => { anim.playing = !anim.playing; botonPlay(); if (anim.playing) { if (anim.i >= anim.r.pasos.length - 1) { setProg(0, 0); irA(0, false); } else irA(anim.i + 1, true); } else { clearTimeout(anim.t); } },
-    'rc2-ficha': el => { const l = BYID[el.dataset.id]; if (!l) return; anim.playing = false; botonPlay(); clearTimeout(anim.t); B.sheet('<div class="rc2-sheetcard">' + fichaHTML(l) + '</div>'); }
+    'rc2-ficha': el => { const l = BYID[el.dataset.id]; if (!l) return; anim.playing = false; botonPlay(); clearTimeout(anim.t); B.sheet('<div class="rc2-sheetcard">' + fichaHTML(l) + '</div>'); if (EXT.recursos) EXT.recursos.hidratar(document.querySelector('.sheet') || document); }
   });
   function mostrarBusqueda(q) { const s = document.getElementById('rc2-sres'); if (s) s.innerHTML = q && q.trim().length >= 2 ? resHTML(buscar(q)) : ''; }
   let tq = null;
@@ -576,6 +596,226 @@
     if (t.dataset.grupo) { CAPAS.grupos = [...document.querySelectorAll('#rc2-capas [data-grupo]')].filter(x => x.checked).map(x => x.dataset.grupo); aplicarCapas(); }
   });
 
+  /* ================= ATLAS BÍBLICO ================= */
+  const evDeLugar = l => (CRN ? CRN.eventos : []).filter(e => (e.lugares || []).includes(l.id) || (l.rc && (e.lugares || []).includes(l.rc)));
+  function atlasExtra(l) {
+    const out = [];
+    const tr = AT ? AT.tribus.filter(t => t.ciudades.includes(l.id)) : [];
+    if (tr.length) out.push('<section><h3>Heredad tribal</h3><div class="rc2-chips">' + tr.map(t => '<a class="rc2-chip" href="#atlas-tribus-' + t.id + '">' + esc(t.es) + '</a>').join('') + '</div><p class="rc2-small">Ciudad enumerada en ' + tr.map(t => esc(B.refLabel(t.ref).replace(/:\d+$/, ''))).join(' y ') + '.</p></section>');
+    const rf = AT ? AT.refugio.find(x => x.l === l.id) : null; if (rf) out.push('<p class="at-tag">Ciudad de refugio (' + esc(B.refLabel(rf.ref)) + ')</p>');
+    const lv = AT ? AT.leviticas.find(x => x.lugares.includes(l.id)) : null; if (lv) out.push('<p class="at-tag">Ciudad levítica: ' + esc(lv.t) + ' (Yehoshúa 21)</p>');
+    const ev = evDeLugar(l);
+    if (ev.length) out.push('<section><h3>En la cronología</h3><ul class="rc2-ev">' + ev.slice(0, 8).map(e => '<li><p><a href="#cronologia-e-' + e.id + '">' + esc(e.t) + '</a></p><div class="rc2-small">' + esc(e.fecha) + '</div></li>').join('') + '</ul></section>');
+    return out.join('');
+  }
+  function cercanos(l) {
+    if (!l.lat || l.nivel === 'R') return '';
+    const all = Object.values(BYID).filter(x => x.id !== l.id && x.nivel !== 'R' && x.lat && !(x.id || '').startsWith('je-'));
+    const near = all.map(x => [x, hav(l, x)]).filter(([x, d]) => d > 0.3 && d < 30).sort((a, b) => a[1] - b[1]).slice(0, 6);
+    if (!near.length) return '';
+    return '<section><h3>Lugares cercanos</h3><div class="rc2-chips">' + near.map(([x, d]) => '<button class="rc2-chip" data-act="at-lugar" data-id="' + x.id + '">' + esc(x.es.split(' (')[0]) + ' · ' + (d < 10 ? d.toFixed(1) : Math.round(d)) + ' km</button>').join('') + '</div><p class="rc2-small">Distancias en línea recta' + (seguro(l) ? '' : '; la ubicación de este lugar no es segura') + '.</p></section>';
+  }
+  const TCOL2 = { reuven: '#9C3D2E', gad: '#3F6E8C', 'menashe-e': '#4D7A3A', yehuda: '#B8862B', shimon: '#7A4A8C', binyamin: '#2F7F73', dan: '#A35A2A', efrayim: '#5C8A2E', 'menashe-o': '#4D7A3A', isajar: '#8C6D1F', zevulun: '#2E5E9C', asher: '#8C3A5E', naftali: '#6E7A1F' };
+  const r3 = (km, lat) => km * 1000 / (156543.03392 * Math.cos(lat * Math.PI / 180) / 8);
+  function capaTribusAtlas(on, sel) {
+    quitarCapa('tribus'); if (!MAP) return;
+    const f = []; if (on) AT.tribus.filter(t => t.lat).forEach(t => { [t, t.norte].filter(Boolean).forEach(z => f.push({ type: 'Feature', properties: { id: t.id, col: TCOL2[t.id] || '#C6A15B', r3: r3(z.km, z.lat), sel: t.id === sel ? 1 : 0 }, geometry: { type: 'Point', coordinates: [z.lon, z.lat] } })); });
+    MAP.getSource('tribus').setData(FC(f));
+    MAP.setPaintProperty('tribus', 'circle-opacity', ['case', ['==', ['get', 'sel'], 1], 0.55, sel ? 0.14 : 0.38]);
+    MAP.setPaintProperty('tribus', 'circle-blur', 0.12);
+    MAP.setPaintProperty('tribus', 'circle-stroke-width', ['case', ['==', ['get', 'sel'], 1], 2.2, 1.1]);
+    MAP.setPaintProperty('tribus', 'circle-stroke-color', 'rgba(255,248,230,.9)');
+    MAP.setPaintProperty('tribus', 'circle-stroke-opacity', sel ? ['case', ['==', ['get', 'sel'], 1], 1, 0.35] : 0.85);
+    MAP.setPaintProperty('tribus', 'circle-radius', ['interpolate', ['exponential', 2], ['zoom'], 3, ['*', ['get', 'r3'], 1.25], 12, ['*', ['get', 'r3'], 640]]);
+    if (on) addLabels(AT.tribus.filter(t => t.lat).flatMap(t => [t].concat(t.norte ? [Object.assign({}, t.norte, { es: 'Dan (norte)' })] : [])).map(t => ({ t: t.es.replace('Media tribu de ', '½ '), lat: t.lat, lon: t.lon, k: 'f-tribu', z: 6.2, capa: 'tribus' })));
+  }
+  function capaRegiones(on, sel) {
+    quitarCapa('regiones'); if (!MAP) return;
+    MAP.getSource('regiones').setData(FC(on ? AT.regiones.map(g => ({ type: 'Feature', properties: { id: g.id, r3: r3(g.km, g.lat), sel: g.id === sel ? 1 : 0 }, geometry: { type: 'Point', coordinates: [g.lon, g.lat] } })) : []));
+    if (on) addLabels(AT.regiones.map(g => ({ t: g.t, he: g.he, lat: g.lat, lon: g.lon, k: 'f-region', z: 5.8, capa: 'regiones' })));
+  }
+  // marcadores del atlas: se pueden ampliar sin perder los anteriores
+  let ATMK = [];
+  function atlasPlaces(list, opts) { ATMK = list.filter(Boolean); addPlaces(ATMK, Object.assign({ cls: l => 'on' }, opts || {})); aplicarCapasAtlas(); }
+  function aplicarCapasAtlas() {
+    const C = ui.capas || {};
+    capaFisica(!!C.fisica); capaReinos(!!C.reinos); capaImperio(C.imperio || '');
+    capaTribusAtlas(!!C.tribus, ui.selTribu); capaRegiones(!!C.regiones, ui.selRegion);
+  }
+  function abrirLugarAtlas(id, volar) {
+    const l = BYID[id]; if (!l || !MAP) return;
+    if (!ATMK.some(x => x.id === id)) atlasPlaces(ATMK.concat([l]), ui.mkOpts);
+    MK.forEach(x => x.el.classList.toggle('sel', x.l.id === id));
+    openPanel(fichaHTML(l), 'ficha'); mostrarAlt(l);
+    if (EXT.recursos) EXT.recursos.hidratar(document.getElementById('rc2-panel'));
+    const z = Math.max(MAP.getZoom(), l.nivel === 'R' ? 5.5 : 9);
+    MAP.flyTo({ center: [l.lon, l.lat], zoom: volar === false ? MAP.getZoom() : z, padding: pad(), duration: volar === false ? 0 : 900, essential: true });
+    zoomVis(); setTimeout(colisiones, 950);
+  }
+  function rutasEnMapa(ids) {
+    const f = []; ids.forEach(id => { const r = R.rutas.find(x => x.id === id); if (r) segmentos(r).forEach(s => f.push({ type: 'Feature', properties: { t: s.t, col: colorRuta(r) }, geometry: { type: 'LineString', coordinates: s.c } })); });
+    MAP.getSource('grupos').setData(FC(f));
+  }
+  const atlasCtrls = () => '<div class="rc2-ctrl"><button data-act="rc2-zin" aria-label="Acercar">' + IC.plus + '</button><button data-act="rc2-zout" aria-label="Alejar">' + IC.minus + '</button><button data-act="at-info" aria-label="Información del mapa">' + B.ic('info', ' width="20" height="20"') + '</button><button data-act="rc2-home" aria-label="Volver a la vista inicial">' + IC.centro + '</button></div>';
+  function marco(title, back) {
+    return B.top(esc(title), { back: back || 'atlas' }) + '<div id="rc2" class="rc2 at-map"><div id="rc2-map" class="rc2-map" role="application" aria-label="' + esc(title) + '"></div><div class="rc2-vig"></div>' +
+      '<div class="rc2-top"><form class="rc2-search" data-act="rc2-msearch"><span>' + IC.buscar + '</span><input id="rc2-q" type="search" placeholder="Buscar lugar, personaje, libro…" aria-label="Buscar en el atlas" autocomplete="off"></form><div id="rc2-sres"></div></div>' +
+      atlasCtrls() + '<aside id="rc2-panel" class="rc2-panel" hidden></aside><div class="rc2-load" id="rc2-load">Preparando el mapa…</div></div>';
+  }
+  async function abrirMarco(opts) {
+    try { await crearMapa(opts); } catch (e) { const l = document.getElementById('rc2-load'); if (l) l.textContent = 'No se pudo abrir el mapa en este dispositivo. ' + (e.message || ''); return false; }
+    const ld = document.getElementById('rc2-load'); if (ld) ld.remove();
+    MAP.on('click', ev => {
+      const s = document.getElementById('rc2-sres'); if (s) s.innerHTML = '';
+      const hits = MAP.queryRenderedFeatures(ev.point, { layers: ['tribus', 'regiones'] });
+      const t = hits.find(h => h.layer.id === 'tribus'), g = hits.find(h => h.layer.id === 'regiones');
+      if (t && ui.onTribu) ui.onTribu(t.properties.id); else if (g && ui.onRegion) ui.onRegion(g.properties.id);
+    });
+    return true;
+  }
+  const refsChips = rs => rs && rs.length ? '<div class="rc2-chips">' + rs.map(refBtn).join('') + '</div>' : '';
+  const evLinks = ids => { const E = (CRN ? CRN.eventos : []).filter(e => ids.includes(e.id)); return E.length ? '<section><h3>En la cronología</h3><div class="rc2-chips">' + E.map(e => '<a class="rc2-chip" href="#cronologia-e-' + e.id + '">' + esc(e.t) + '</a>').join('') + '</div></section>' : ''; };
+
+  // Portada del atlas
+  async function vAtlas() {
+    destroy(); await data();
+    const card = m => '<a class="at-card" href="#atlas-m-' + m.id + '"><b>' + esc(m.t) + '</b><span>' + esc(m.desc) + '</span>' + (m.nota ? '<small>' + esc(m.nota) + '</small>' : '') + '</a>';
+    B.view().innerHTML = B.top('Atlas bíblico', { back: 'menu' }) + '<div class="wrap at-hub">' +
+      '<a class="at-hero" href="#atlas-m-israel"><img src="img/recorridos-portada.webp" alt="" loading="eager"><div><p class="he" lang="he">אַטְלָס מִקְרָאִי</p><h2>Atlas bíblico interactivo</h2><p>' + (R.lugares.length + AT.lugares.length) + ' lugares con coordenadas y grado de certeza, ' + AT.mapas.length + ' mapas temáticos, las doce tribus con las ciudades de Yehoshúa, recorridos animados, Jerusalén en imagen satelital y mapas históricos con su fuente.</p><span class="btn solid">Abrir el mapa</span></div></a>' +
+      '<form class="rc2-hsearch" data-act="rc2-hsearch"><span>' + IC.buscar + '</span><input id="rc2-hq" type="search" placeholder="Buscar ciudad, región, personaje, libro, acontecimiento o recorrido" aria-label="Buscar en el atlas" autocomplete="off"></form><div id="rc2-hres"></div>' +
+      '<div class="at-dest"><a href="#atlas-tribus"><b>Las doce tribus</b><span>Territorios, ciudades y bendiciones</span></a><a href="#atlas-jerusalen"><b>Jerusalén</b><span>Imagen satelital y lugares antiguos</span></a><a href="#recorridos"><b>Recorridos animados</b><span>' + R.rutas.length + ' recorridos paso a paso</span></a><a href="#atlas-historicos"><b>Mapas históricos</b><span>Cartografía antigua con su fuente</span></a><a href="#cronologia"><b>Cronología</b><span>Acontecimientos enlazados al mapa</span></a></div>' +
+      AT.cats.map(c => { const ms = AT.mapas.filter(m => m.cat === c.id); return ms.length ? '<section class="rc2-cat"><h3><span>' + esc(c.t) + '</span><span class="he" lang="he">' + esc(c.he) + '</span></h3><div class="at-grid">' + ms.map(card).join('') + '</div></section>' : ''; }).join('') +
+      '<details class="rc2-metodo"><summary>Fuentes y criterios del atlas</summary>' + leyenda() + '<ul>' + AT.fuentes.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul><p>Los territorios de las tribus y las regiones se muestran como zonas aproximadas, sin fronteras inventadas. Los mapas históricos externos conservan los rótulos de su autor original. <a href="#recursos">Biblioteca de recursos visuales</a>.</p></details></div>';
+  }
+  // Un mapa de la biblioteca
+  async function vAtlasMapa(id) {
+    await data(); const m = AT.mapas.find(x => x.id === id); if (!m) return B.go('atlas');
+    mode = 'atlas'; B.view().innerHTML = marco(m.t);
+    const sat = m.fondo === 'satelite';
+    if (!await abrirMarco({ center: m.c, zoom: desk() ? m.z : m.z - 0.5, sat, maxZoom: sat ? 16.5 : 12.5 })) return;
+    ui = { capas: m.capas, onPlace: pid => abrirLugarAtlas(pid, true), home: () => MAP.flyTo({ center: m.c, zoom: desk() ? m.z : m.z - 0.5, padding: pad() }), mkOpts: { allLabels: m.capas.jerusalen, cls: l => 'on' } };
+    let list = m.lugares.map(x => BYID[x]);
+    m.rutas.forEach(rid => { const r = R.rutas.find(x => x.id === rid); if (r) r.paradas.forEach(pid => { if (!list.includes(BYID[pid])) list.push(BYID[pid]); }); });
+    if (m.capas.refugio) list = list.concat(AT.refugio.map(x => BYID[x.l]));
+    if (m.capas.leviticas) list = list.concat(AT.leviticas.flatMap(f => f.lugares.map(x => BYID[x])));
+    if (m.capas.jerusalen) list = list.concat(AT.jerusalen.lugares);
+    if (m.capas.regiones) ui.onRegion = gid => panelRegion(gid);
+    if (m.capas.tribus) ui.onTribu = tid => B.go('atlas-tribus-' + tid);
+    const lev = {}; if (m.capas.leviticas) AT.leviticas.forEach((f, i) => f.lugares.forEach(x => { lev[x] = i; }));
+    atlasPlaces([...new Set(list.filter(Boolean))], { allLabels: m.capas.jerusalen, cls: l => 'on' + (lev[l.id] != null ? ' lev' + lev[l.id] : '') + (m.capas.refugio && AT.refugio.some(x => x.l === l.id) ? ' refugio' : '') });
+    if (m.rutas.length) rutasEnMapa(m.rutas);
+    ui.info = () => panelMapa(m); panelMapa(m);
+  }
+  function panelMapa(m) {
+    const R0 = m.rutas.map(id => R.rutas.find(x => x.id === id)).filter(Boolean);
+    let extra = '';
+    if (m.capas.refugio) extra += '<section><h3>Las seis ciudades</h3><ul class="at-list">' + AT.refugio.map(x => '<li><button data-act="at-lugar" data-id="' + x.l + '">' + esc(x.es) + '</button> ' + refBtn(x.ref) + ' <span class="rc2-small">(' + (x.lado === 'este' ? 'al este' : 'al oeste') + ' del Yardén)</span></li>').join('') + '</ul></section>';
+    if (m.capas.leviticas) extra += AT.leviticas.map((f, i) => '<section><h3><i class="at-dot lev' + i + '"></i>' + esc(f.t) + ' <small>' + esc(B.refLabel(f.ref)) + '</small></h3><div class="rc2-chips">' + f.lugares.map(x => BYID[x]).filter(Boolean).map(l => '<button class="rc2-chip" data-act="at-lugar" data-id="' + l.id + '">' + esc(l.es) + '</button>').join('') + '</div></section>').join('') + '<p class="rc2-small">Lugares identificados por OpenBible.info a partir de Yehoshúa 21; algunas ciudades tienen ubicación discutida y otras no tienen identificación.</p>';
+    if (m.capas.jerusalen) extra += '<section><h3>Lugares de Jerusalén</h3><ul class="at-list">' + AT.jerusalen.lugares.map(l => '<li><button data-act="at-lugar" data-id="' + l.id + '">' + esc(l.es) + '</button> ' + badge(l.nivel) + '</li>').join('') + '</ul><p class="rc2-small">' + esc(AT.jerusalen.nota) + ' La imagen es actual: muestra la ciudad de hoy, no una reconstrucción.</p></section>';
+    if (m.capas.regiones) extra += '<section><h3>Regiones</h3><div class="rc2-chips">' + AT.regiones.map(g => '<button class="rc2-chip" data-act="at-region" data-id="' + g.id + '">' + esc(g.t) + '</button>').join('') + '</div></section>';
+    if (m.capas.tribus) extra += '<section><h3>Tribus</h3><div class="rc2-chips">' + AT.tribus.map(t => '<a class="rc2-chip" href="#atlas-tribus-' + t.id + '">' + esc(t.es) + '</a>').join('') + '</div></section>';
+    if (m.capas.imperio) { const I = R.capas.imperios.find(x => x.id === m.capas.imperio); if (I) extra += '<section><h3>' + esc(I.t) + '</h3><p>' + esc(I.desc) + '</p><p class="rc2-small">Extensión aproximada; no se dibujan fronteras.</p></section>'; }
+    openPanel('<article class="rc2-card"><header><p class="rc2-kicker">Atlas bíblico · ' + esc((AT.cats.find(c => c.id === m.cat) || {}).t || '') + '</p><h2>' + esc(m.t) + '</h2></header><p class="rc2-desc">' + esc(m.desc) + '</p>' +
+      (m.nota ? '<p class="at-nota">' + esc(m.nota) + '</p>' : '') + (m.refs.length ? '<section><h3>Referencias</h3>' + refsChips(m.refs) + '</section>' : '') +
+      (R0.length ? '<section><h3>Recorridos</h3><div class="rc2-chips">' + R0.map(r => '<a class="rc2-chip" href="#recorridos-r-' + r.id + '"><i class="rc2-gc" style="background:' + colorRuta(r) + '"></i>' + esc(r.t) + ' · animar</a>').join('') + '</div></section>' : '') +
+      extra + evLinks(m.ev) + (m.fondo === 'satelite' ? '<p class="rc2-small">Imagen satelital Sentinel-2 cloudless (EOX, datos de Copernicus). Necesita conexión; sin ella se muestra el relieve.</p>' : '') +
+      '<section class="rc2-tools"><button class="btn" data-act="at-moreh-mapa" data-id="' + m.id + '">Preguntar al Moreh</button><a class="btn" href="#atlas">Otros mapas</a></section></article>', 'ficha');
+  }
+  function panelRegion(gid) {
+    const g = AT.regiones.find(x => x.id === gid); if (!g) return; ui.selRegion = gid; aplicarCapasAtlas();
+    openPanel('<article class="rc2-card"><header><p class="rc2-kicker">Región · período del Segundo Templo y siglo I</p><h2>' + esc(g.t) + '</h2>' + (g.he ? '<span class="he rc2-he" lang="he">' + esc(g.he) + '</span>' : '') + badge('R') + '</header><p class="rc2-desc">' + esc(g.desc) + '</p><section><h3>Referencias</h3>' + refsChips(g.refs) + '</section><p class="rc2-small">Zona aproximada; los límites de las regiones cambiaron con el tiempo.</p></article>', 'ficha');
+    MAP.flyTo({ center: [g.lon, g.lat], zoom: Math.max(MAP.getZoom(), 7.6), padding: pad(), duration: 800 });
+  }
+  // Las doce tribus
+  async function vTribus(tid) {
+    await data(); mode = 'atlas';
+    if (!MAP || !document.getElementById('rc2') || !document.querySelector('.at-tribus')) {
+      B.view().innerHTML = marco('Las doce tribus de Israel').replace('class="rc2 at-map"', 'class="rc2 at-map at-tribus"');
+      if (!await abrirMarco({ center: [35.35, 32.0], zoom: desk() ? 7.1 : 6.7 })) return;
+    }
+    ui = Object.assign(ui, { capas: { fisica: true, tribus: true }, onTribu: id => { history.replaceState(null, '', '#atlas-tribus-' + id); fichaTribu(id); }, onPlace: pid => abrirLugarAtlas(pid, true), home: () => MAP.flyTo({ center: [35.35, 32.0], zoom: desk() ? 7.1 : 6.7, padding: pad() }), info: () => listaTribus() });
+    if (tid && AT.tribus.some(t => t.id === tid)) fichaTribu(tid); else { ui.selTribu = null; atlasPlaces([]); listaTribus(); }
+  }
+  function listaTribus() {
+    ui.selTribu = null; aplicarCapasAtlas();
+    openPanel('<article class="rc2-card"><header><p class="rc2-kicker">Atlas bíblico · Conquista y asentamiento</p><h2>Las doce tribus</h2><span class="he rc2-he" lang="he">שִׁבְטֵי יִשְׂרָאֵל</span></header>' +
+      '<p class="rc2-desc">Toca un territorio en el mapa o elige una tribu. Cada ficha reúne el territorio de Yehoshúa, las ciudades identificadas, la bendición de Yaakov (Bereshit 49) y la de Moshé (Devarim 33).</p>' +
+      '<div class="at-tribus-list">' + AT.tribus.map(t => '<a href="#atlas-tribus-' + t.id + '" style="--c:' + (TCOL2[t.id] || '#C6A15B') + '"><b>' + esc(t.es) + '</b><span class="he" lang="he">' + esc(t.he) + '</span><small>' + (t.ciudades.length ? t.ciudades.length + ' lugares' : 'Sin territorio') + '</small></a>').join('') + '</div>' +
+      '<p class="at-nota">Zonas aproximadas a partir de Yehoshúa 13–19: el texto da límites y listas de ciudades, pero entre ellas la línea exacta no se conoce, por eso no se dibujan fronteras. Yosef recibe dos porciones (Efráyim y Menashé) y Leví no recibe territorio, de modo que las porciones siguen siendo doce.</p></article>', 'ficha');
+  }
+  async function fichaTribu(id) {
+    const t = AT.tribus.find(x => x.id === id); if (!t) return; ui.selTribu = id;
+    const cs = t.ciudades.map(x => BYID[x]).filter(Boolean);
+    atlasPlaces(cs, { cls: l => 'on', allLabels: false });
+    const verses = async refs => { const out = []; for (const r of refs) { const m = r.match(/^(\w+) (\d+):(\d+)$/); try { const d = await B.getBookV(m[1]); const c = d.c[+m[2] - 1][+m[3] - 1]; out.push('<blockquote class="at-q"><p class="he" lang="he" dir="rtl">' + esc(B.heb(c[1] || '')) + '</p><p>' + esc(B.es(c[0] || '')) + '</p><cite>' + refBtn(r) + '</cite></blockquote>'); } catch (e) { out.push(refBtn(r)); } } return out.join(''); };
+    const [vy, vm] = await Promise.all([verses(t.yaakov), verses(t.moshe)]);
+    const orden = { A: 0, B: 1, C: 2, D: 3, E: 4, R: 5 };
+    openPanel('<article class="rc2-card at-tribu"><header><p class="rc2-kicker"><a href="#atlas-tribus" class="at-back">Las doce tribus</a></p><h2>' + esc(t.es) + '</h2><span class="he rc2-he" lang="he">' + esc(t.he) + '</span>' +
+      '<button class="rc2-chip" data-act="at-say" data-h="' + esc(t.he) + '">Escuchar · ' + esc(EXT.translit ? EXT.translit(t.he) : '') + '</button></header>' +
+      '<dl class="at-dl"><dt>Ubicación aproximada</dt><dd>' + esc(t.ubic) + '</dd><dt>Territorio</dt><dd>' + esc(t.terr) + ' ' + refBtn(t.ref) + '</dd></dl>' +
+      '<section><h3>Bendición de Yaakov</h3>' + vy + '</section>' +
+      '<section><h3>Bendición de Moshé</h3>' + (vm || '<p class="rc2-small">Moshé no nombra a esta tribu en su bendición (Devarim 33).</p>') + '</section>' +
+      '<section><h3>Datos históricos y geográficos</h3><p>' + esc(t.hist) + '</p></section>' +
+      (cs.length ? '<section><h3>Ciudades y lugares (' + cs.length + ')</h3><div class="rc2-chips">' + cs.slice().sort((a, b) => orden[a.nivel] - orden[b.nivel]).map(l => '<button class="rc2-chip n' + l.nivel + '" data-act="at-lugar" data-id="' + l.id + '" title="' + esc(NIV[l.nivel]) + '"><i class="at-cert n' + l.nivel + '"></i>' + esc(l.es) + '</button>').join('') + '</div><p class="rc2-small">Lugares nombrados en ' + esc(B.refLabel(t.ref).replace(/:\d+$/, '')) + ' e identificados por OpenBible.info; el color indica la certeza de la ubicación.</p></section>' : '') +
+      (id === 'levi' ? '<section><h3>Ciudades levíticas</h3><p><a class="btn" href="#atlas-m-leviticas">Ver las ciudades levíticas en el mapa</a></p></section>' : '') +
+      '<section class="rc2-tools"><button class="btn solid" data-act="at-moreh-tribu" data-id="' + t.id + '">Preguntar al Moreh sobre ' + esc(t.es.replace('Media tribu de ', '')) + '</button><a class="btn" href="#cronologia-e-reparto">Ver en la cronología</a></section></article>', 'ficha');
+    if (t.lat) MAP.flyTo({ center: [t.lon, t.lat], zoom: Math.max(desk() ? 7.6 : 7.2, Math.min(MAP.getZoom(), 8.2)), padding: pad(), duration: 800 });
+    else if (cs.length) MAP.flyTo({ center: [35.3, 31.9], zoom: 6.6, padding: pad(), duration: 800 });
+  }
+  // Mapas históricos externos (Wikimedia Commons)
+  async function vHistoricos(cid) {
+    destroy(); await data();
+    B.view().innerHTML = B.top('Mapas históricos', { back: 'atlas' }) + '<div class="wrap at-hist"><div class="reader-head sec-head"><p class="he" lang="he">מַפּוֹת הִיסְטוֹרִיּוֹת</p><h2>Mapas históricos</h2><p class="muted" style="margin:0">Cartografía histórica de Wikimedia Commons (colecciones de bibliotecas, archivos y museos), con autor, fecha, licencia y enlace a la fuente. Son documentos de su época: conservan los rótulos y las ideas geográficas de su autor.</p></div>' +
+      '<div class="rc2-chips at-cols">' + AT.colecciones.map(c => '<a class="rc2-chip' + (c.id === cid ? ' on' : '') + '" href="#atlas-historicos-' + c.id + '">' + esc(c.t) + '</a>').join('') + '</div><div id="at-hres">' + (cid ? '<p class="muted">Consultando Wikimedia Commons…</p>' : '<p class="muted">Elige una colección.</p>') + '</div></div>';
+    const c = AT.colecciones.find(x => x.id === cid); if (!c) return;
+    const box = document.getElementById('at-hres');
+    if (!EXT.recursos) { box.innerHTML = '<p>El módulo de recursos no está disponible.</p>'; return; }
+    try {
+      const L = await EXT.recursos.buscar({ cat: c.cat, q: c.q, rx: c.rx, excluir: AT.col_excluir, min: 1400 });
+      if (!document.getElementById('at-hres')) return;
+      box.innerHTML = L.length ? '<p class="rc2-small">' + L.length + ' mapas con licencia libre y resolución suficiente.</p><div class="at-hgrid">' + L.map((m, i) => '<button class="at-hmap" data-act="at-hver" data-i="' + i + '"><img src="' + esc(m.url) + '" alt="' + esc(m.titulo) + '" loading="lazy" referrerpolicy="no-referrer"><span><small class="at-orig">Título original</small><b>' + esc(m.titulo) + '</b><small>' + esc([m.autor, m.fecha].filter(Boolean).join(' · ')) + '</small><small>' + esc(m.licencia) + ' · ' + m.w + ' × ' + m.h + ' px</small></span></button>').join('') + '</div>' : '<p>No se encontraron mapas que cumplan las condiciones en esta colección.</p>';
+      ui.hist = L;
+    } catch (e) {
+      box.innerHTML = '<div class="rec-alt"><b>' + (navigator.onLine === false ? 'Sin conexión' : 'No se pudo consultar Wikimedia Commons') + '</b><span>Los mapas históricos se consultan en línea, con sus datos de autor y licencia. ' + (navigator.onLine === false ? 'Vuelve a intentarlo con conexión.' : 'Motivo: ' + esc(EXT.recursos.redMsg(e)) + '.') + '</span><button class="btn" data-act="at-hreint" data-c="' + c.id + '">Reintentar</button></div>';
+    }
+  }
+  function verHistorico(m) {
+    let ov = document.getElementById('at-hv'); if (ov) ov.remove();
+    document.body.insertAdjacentHTML('beforeend', '<div id="at-hv" class="at-hv" role="dialog" aria-label="' + esc(m.titulo) + '"><div class="at-hv-top"><b>' + esc(m.titulo) + '</b><button class="icon-btn" data-act="at-hcerrar" aria-label="Cerrar">✕</button></div><div class="at-hv-stage" id="at-hv-stage"><img id="at-hv-img" src="' + esc(m.url) + '" alt="' + esc(m.titulo) + '" referrerpolicy="no-referrer" draggable="false"></div>' +
+      '<div class="at-hv-bot"><span>' + esc([m.autor, m.fecha].filter(Boolean).join(' · ')) + ' · <a href="' + esc(m.licUrl || m.pagina) + '" target="_blank" rel="noopener">' + esc(m.licencia) + '</a> · <a href="' + esc(m.pagina) + '" target="_blank" rel="noopener">Fuente original</a></span><span><button class="btn" data-act="at-hz" data-d="1">＋</button><button class="btn" data-act="at-hz" data-d="-1">－</button><button class="btn" data-act="rec-guardar" data-f="' + esc(m.t) + '">Guardar</button></span></div></div>');
+    const st = document.getElementById('at-hv-stage'), img = document.getElementById('at-hv-img'); const v = { s: 1, x: 0, y: 0 }; ui.hv = v;
+    const ap = () => { img.style.transform = 'translate(' + v.x + 'px,' + v.y + 'px) scale(' + v.s + ')'; }; ui.hvAp = ap;
+    let pts = new Map(), last = null, d0 = 0, s0 = 1;
+    st.addEventListener('pointerdown', e => { st.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; if (pts.size === 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); s0 = v.s; } });
+    st.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; v.s = Math.max(1, Math.min(8, s0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / d0)); } else if (last) { v.x += e.clientX - last[0]; v.y += e.clientY - last[1]; last = [e.clientX, e.clientY]; } ap(); });
+    const up = e => { pts.delete(e.pointerId); last = pts.size ? [...pts.values()][0] : null; }; st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    st.addEventListener('wheel', e => { e.preventDefault(); v.s = Math.max(1, Math.min(8, v.s * (e.deltaY < 0 ? 1.15 : 0.87))); ap(); }, { passive: false });
+    // versión de mayor resolución cuando la pantalla lo permite
+    if (m.full && m.w > 1200 && !/svg/.test(m.mime)) { const hi = new Image(); hi.referrerPolicy = 'no-referrer'; hi.onload = () => { if (document.getElementById('at-hv-img') === img) img.src = hi.src; }; hi.src = m.url.replace(/\/(\d+)px-/, '/2400px-'); }
+  }
+  Object.assign(EXT.act, {
+    'at-lugar': el => { if (MAP && document.getElementById('rc2')) { mode = 'atlas'; abrirLugarAtlas(el.dataset.id, true); } else B.go('atlas-lugar-' + el.dataset.id); },
+    'at-info': () => ui.info && ui.info(),
+    'at-region': el => panelRegion(el.dataset.id),
+    'at-say': el => EXT.sayHe && EXT.sayHe(el.dataset.h, 0.8),
+    'at-moreh-tribu': el => { const t = AT.tribus.find(x => x.id === el.dataset.id); try { sessionStorage.setItem('bh:moreh-pregunta', '¿Qué sabes de la tribu de ' + t.es.replace('Media tribu de ', '').replace(/ \(.*\)/, '') + '?'); } catch (e) { } B.go('moreh'); },
+    'at-moreh-mapa': el => { const m = AT.mapas.find(x => x.id === el.dataset.id); try { sessionStorage.setItem('bh:moreh-pregunta', 'Investiga: ' + m.t); } catch (e) { } B.go('moreh'); },
+    'at-hver': el => { const m = ui.hist && ui.hist[+el.dataset.i]; if (m) verHistorico(m); },
+    'at-hcerrar': () => { const o = document.getElementById('at-hv'); if (o) o.remove(); },
+    'at-hz': el => { if (!ui.hv) return; ui.hv.s = Math.max(1, Math.min(8, ui.hv.s * (+el.dataset.d > 0 ? 1.4 : 0.7))); if (ui.hv.s === 1) { ui.hv.x = 0; ui.hv.y = 0; } ui.hvAp(); },
+    'at-hreint': el => { try { Object.keys(localStorage).filter(k => k.startsWith('bh:rec:q:')).forEach(k => localStorage.removeItem(k)); } catch (e) { } vHistoricos(el.dataset.c); }
+  });
+  window.addEventListener('hashchange', () => { const o = document.getElementById('at-hv'); if (o) o.remove(); });
+  async function atlasRoute(p) {
+    const sub = p[1] || ''; const rest = p.slice(2).join('-');
+    if (sub === 'm') return vAtlasMapa(rest);
+    if (sub === 'tribus') return vTribus(rest);
+    if (sub === 'jerusalen') return vAtlasMapa('m-jerusalen-st');
+    if (sub === 'historicos') return vHistoricos(rest);
+    if (sub === 'lugar') { mode = 'mapa'; return vMapa(rest); }
+    mode = 'atlas'; return vAtlas();
+  }
+
   /* ---------- rutas de la app ---------- */
   EXT.recorridos2 = {
     route: async p => {
@@ -583,6 +823,7 @@
       if (p[1] === 'mapa') { mode = 'mapa'; return vMapa(p.slice(2).join('-')); }
       mode = 'hub'; return vHub();
     },
-    data, buscar, segmentos: r => segmentos(r), NIV
+    data, buscar, segmentos: r => segmentos(r), NIV, mapa: () => MAP, atlas: atlasRoute, atlasData: async () => { await data(); return { AT, CRN, BYID, R }; }
   };
+  Object.assign(EXT.routes, { atlas: atlasRoute }); EXT.tabs.atlas = '';
 })();

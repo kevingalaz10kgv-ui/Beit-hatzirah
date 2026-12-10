@@ -60,6 +60,23 @@
       const GE = await g('genealogias.json'); if (GE) { const kids = {}; GE.personas.forEach(p => [p.padre, p.madre].filter(Boolean).forEach(x => (kids[x] = kids[x] || []).push(p.es))); GE.personas.forEach(p => add('persona', p.id, p.es, [p.es.split(' (')[0], p.he && heb(p.he)], ['genealogía familia padre hijos', p.nota, (kids[p.id] || []).join(' ')].join(' '), 'genealogias-p-' + p.id, Object.assign({ hijos: kids[p.id] || [], by: GE.personas }, p), 0.95)); }
       const EN = await g('enciclopedia.json'); if (EN) EN.entradas.forEach(e => add('elemento', e.id, e.es, [e.he && heb(e.he), e.es.split(/[ ,(]/)[0]], [e.cat, e.ident, e.uso, e.simb].join(' '), 'enciclopedia-e-' + e.id, e, 1.1));
       const RC = await g('recorridos.json'); if (RC) { RC.lugares.forEach(l => add('lugar', l.id, l.es, [l.es.split(' (')[0], l.he && heb(l.he)], [l.nota, 'lugar ubicación'].join(' '), 'recorridos-mapa-' + l.id, l, 0.9)); RC.rutas.forEach(r => add('ruta', r.id, r.t, [], [r.nota, 'recorrido viaje ruta', r.paradas.map(id => (RC.lugares.find(l => l.id === id) || {}).es).join(' ')].join(' '), 'recorridos-r-' + r.id, Object.assign({ lugares: RC.lugares }, r), 1.15)); }
+      // Cronología, Atlas, Laboratorio de raíces y museo del Mishkán (versión 0.32)
+      const CR = await g('cronologia.json');
+      if (CR) {
+        CR.periodos.forEach(p => add('periodo', p.id, p.t, [p.he && heb(p.he), p.t], [p.fecha, p.poder, p.culto, p.rasgos, p.fuentes].join(' '), 'cronologia-p-' + p.id, p, 1.05));
+        CR.eventos.forEach(e => add('evento', e.id, e.t, [e.he && heb(e.he), e.t], [e.fecha, e.desc, e.pol, e.rel, (e.personas || []).join(' '), e.fuentes].join(' '), 'cronologia-e-' + e.id, e, 1.15));
+      }
+      const AT = await g('atlas.json');
+      if (AT) {
+        AT.tribus.forEach(t => add('tribu', t.id, 'Tribu de ' + t.es.replace('Media tribu de ', ''), [t.es, heb(t.he), 'tribu de ' + t.es], [t.ubic, t.terr, t.hist].join(' '), 'atlas-tribus-' + t.id, Object.assign({ refs: [t.ref].concat(t.yaakov, t.moshe), desc: t.terr }, t), 1.15));
+        AT.regiones.forEach(r => add('region', r.id, r.t, [r.t, r.he && heb(r.he)], r.desc, 'atlas-m-m-judea', r, 1));
+        AT.mapas.forEach(m => add('mapa', m.id, 'Mapa: ' + m.t, [m.t], [m.desc, m.nota].join(' '), 'atlas-m-' + m.id, m, 0.8));
+        AT.lugares.forEach(l => add('lugar', l.id, l.es, [l.es, l.he && heb(l.he)], 'lugar ubicación ' + (l.ident || ''), 'atlas-lugar-' + l.id, l, 0.6));
+      }
+      const RL = await g('raices-lab.json');
+      if (RL) RL.raices.forEach(r => add('raiz', r.c || heb(r.r), 'Raíz ' + r.rd, [heb(r.r), r.rd, r.rd.replace(/־/g, '')], [r.sig, r.campo, r.nota, r.pal.map(w => heb(w.he) + ' ' + w.gl).join(' ')].join(' '), 'raices-r-' + heb(r.r), Object.assign({ desc: r.sig, refs: r.vs.map(v => v.ref) }, r), 1.2));
+      const MU = await g('mishkan-museo.json');
+      if (MU) MU.objetos.forEach(o => add('museo', o.id, o.es, [o.he && heb(o.he), o.es.split(' (')[0]], [o.desc, o.funcion, o.mat, o.medidas, o.ctx].join(' '), 'mishkan-obj-' + o.id, o, 1.1));
       Object.entries(LX || {}).forEach(([k, L]) => add('lex', k, (BH_glosa(L)), [heb(L[0]), L[1], EXT.translit ? EXT.translit(L[0]) : ''], '', 'dic-' + k, { k, L }, L[3] ? 0.75 : 0.45));
       // índices invertidos
       const post = new Map(), alias = new Map(), df = new Map();

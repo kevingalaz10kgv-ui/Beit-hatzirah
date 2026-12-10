@@ -2,7 +2,7 @@
    Aplicación principal (JavaScript sin dependencias). */
 (function () {
   'use strict';
-  const VERSION = '0.31.1';
+  const VERSION = '0.32.0';
   const EMBED = window.__BH_EMBED || null;
   const LOGO = (EMBED && EMBED.logo) || 'img/logo.webp';
   const LOGO_SM = (EMBED && (EMBED.logoSm || EMBED.logo)) || 'img/logo-sm.webp';
@@ -366,7 +366,7 @@
         }
         return '<div class="wa-seg"><span class="he" lang="he">' + esc(seg) + '</span><div><span>' + esc(m[0] === 'S' ? decodeSeg(m, lang) : (PREFIX[lm] ? 'prefijo ' + PREFIX[lm] : decodeSeg(m, lang))) + '</span></div></div>';
       }).join('');
-      return '<div class="wa-word"><p class="he wa-full" lang="he">' + esc(ts.join('')) + '</p>' + parts + '</div>';
+      return '<div class="wa-word"><p class="he wa-full" lang="he">' + esc(ts.join('')) + '</p>' + (EXT.raicesLab ? '<button class="wa-an" data-act="rl-analizar" data-id="' + id + '" data-i="' + wi + '">Analizar palabra</button>' : '') + parts + '</div>';
     }).join('');
     sheet('<h4>Palabras de ' + esc(refOfId(id)) + '</h4><p class="muted" style="font-size:.84rem;margin:0 0 6px">Análisis de cada palabra del texto hebreo: prefijos, raíz léxica y forma gramatical.</p>' + (rows || '<p>No hay análisis disponible para este versículo.</p>'));
   }
@@ -412,7 +412,7 @@
       (col ? '<button class="sw-clear" data-act="v-color" data-id="' + id + '" data-c="">Quitar</button>' : '') + '</div>' +
       '<a class="act" href="#mikra-' + id + '" data-act="close-sheet-nav">' + ic('study') + 'Estudiar con Mikra</a>' +
       '<button class="act" data-act="v-note" data-id="' + id + '">📝 ' + (note ? 'Editar mi nota' : 'Agregar nota') + '</button>' +
-      (!BY[b].nt ? '<button class="act" data-act="v-words" data-id="' + id + '">' + ic('alef') + 'Analizar las palabras hebreas</button>' : '') +
+      (!BY[b].nt ? '<button class="act" data-act="rl-analizar" data-id="' + id + '">' + ic('alef') + 'Analizar palabra</button><button class="act" data-act="v-words" data-id="' + id + '">' + ic('alef') + 'Análisis de todas las palabras</button>' : '') +
       '<button class="act" data-act="v-compare" data-id="' + id + '">' + ic('bilingual') + 'Comparar versiones</button>' +
       '<button class="act" data-act="v-xref" data-id="' + id + '">' + ic('book') + 'Referencias cruzadas</button>' +
       '<button class="act" data-act="v-copy" data-id="' + id + '">' + ic('copy') + 'Copiar versículo</button>' +
@@ -482,6 +482,10 @@
     ['tehilim', 'lyre', 'Tehilim', 'Los 150 salmos', 'תְּהִלִּים'],
     ['genealogias', 'family', 'Genealogías', 'Árboles y tribus', 'יוּחֲסִין'],
     ['enciclopedia', 'dict', 'Enciclopedia bíblica', 'Animales, plantas y símbolos', 'אֶנְצִיקְלוֹפֶּדְיָה'],
+    ['atlas', 'map', 'Atlas bíblico', 'Mapas, tribus, lugares y rutas', 'אַטְלָס'],
+    ['cronologia', 'hist', 'Cronología histórica', 'Línea de tiempo bíblica', 'צִיר זְמַנִּים'],
+    ['raices', 'alef', 'Laboratorio de raíces', 'Raíces, binyanim y ejercicios', 'שָׁרָשִׁים'],
+    ['investigar', 'search', 'Investigar un tema', 'Investigación con el Moreh', 'מֶחְקָר'],
     ['recorridos', 'map', 'Recorridos bíblicos', 'Rutas y lugares', 'מַסָּעוֹת'],
     ['diccionario', 'dict', 'Diccionario', 'Hebreo, raíces y conceptos', 'מִלּוֹן'],
     ['academia', 'cap', 'Aprender hebreo', 'Academia con juegos y Torá', 'עִבְרִית'],

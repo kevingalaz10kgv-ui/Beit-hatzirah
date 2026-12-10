@@ -25,7 +25,7 @@
       '<div class="field">' + B.ic('search') + '<input id="arq-q" type="search" placeholder="Buscar: lugar, período, personaje, objeto, manuscrito o referencia" autocomplete="off"></div><div id="arq-res"></div>' +
       '<div class="sf-tools arq-tools">' + [['arqueologia-hallazgos', 'Hallazgos', A.hallazgos.length + ' objetos e inscripciones'], ['arqueologia-manuscritos', 'Manuscritos', A.manuscritos.length + ' manuscritos y colecciones'], ['arqueologia-sitios', 'Lugares arqueológicos', sitios().length + ' sitios'], ['arqueologia-personajes', 'Personajes históricos', A.personajes.length + ' con sus fuentes'], ['arqueologia-evidencia', 'Evidencia y Biblia', 'Qué demuestra cada hallazgo'], ['arqueologia-periodos', 'Historia política y social', periodos().length + ' períodos'], ['historia-biblica', 'Cronología', 'Línea de tiempo interactiva'], ['mapa-biblico', 'Mapa', 'Lugares con niveles de acercamiento']].map(([r, t, s]) => '<a class="pl-tool" href="#' + r + '"><b>' + t + '</b><small>' + s + '</small></a>').join('') + '</div>' +
       '<div class="group-title"><h3>Hallazgos destacados</h3></div><div class="rows">' + ['tel-dan', 'ketef-hinom', 'senaquerib', 'pilato'].map(id => A.hallazgos.find(h => h.id === id)).map(hRow).join('') + '</div>' +
-      '<p class="sf-note">Imágenes: la app todavía no incorpora fotografías de los objetos. Solo se agregarán imágenes con procedencia y licencia conocidas (museos, universidades, organismos arqueológicos), identificadas como fotografía, reconstrucción o ilustración.</p></div>';
+      '<p class="sf-note">Imágenes: cada ficha muestra, cuando hay conexión, una fotografía del objeto de Wikimedia Commons con su autor y su licencia (los objetos con texto en arameo no llevan foto). Solo se usan imágenes con procedencia y licencia conocidas, identificadas como fotografía, reconstrucción o ilustración.</p></div>';
   }
   const hRow = h => '<a class="row" href="#arq-h-' + h.id + '"><span class="t"><b>' + esc(h.t) + '</b><span>' + esc(h.datacion) + ' · ' + esc(EV[h.evidencia][0]) + '</span></span></a>';
   const mRow = m => '<a class="row" href="#arq-m-' + m.id + '"><span class="t"><b>' + esc(m.t) + '</b><span>' + esc(m.datacion) + ' · ' + esc(m.institucion) + '</span></span></a>';
@@ -38,6 +38,15 @@
     if (kind === 'personajes') { title = 'Personajes históricos'; body = '<p style="margin-top:12px">Se distingue entre personajes documentados por fuentes independientes, mencionados indirectamente, conocidos principalmente por el texto bíblico o cuya identificación se discute.</p>' + Object.entries(CAT).map(([k, l]) => { const L = A.personajes.filter(p => p.cat === k); return L.length ? '<h3 class="h-sec" style="margin-top:14px">' + l + '</h3>' + L.map(p => '<div class="sf-sec"><h3>' + esc(p.t) + '</h3><p class="muted">' + esc(p.periodo) + '</p><p><b>Fuentes extrabíblicas:</b> ' + esc(p.fuentes) + '</p><p><b>Fuentes bíblicas:</b> ' + p.refs.map(refA).join(', ') + '</p>' + (p.hallazgos.length ? '<p><b>Hallazgos:</b> ' + p.hallazgos.map(id => { const h = A.hallazgos.find(x => x.id === id); return '<a href="#arq-h-' + id + '">' + esc(h.t) + '</a>'; }).join(', ') + '</p>' : '') + '</div>').join('') : ''; }).join(''); }
     if (kind === 'evidencia') { title = 'Evidencia y Biblia'; body = '<p style="margin-top:12px">Cada relación entre un hallazgo y las Escrituras se clasifica según lo que realmente muestra.</p>' + Object.entries(EV).map(([k, [l, d]]) => { const L = A.hallazgos.filter(h => h.evidencia === k); return L.length ? '<section class="sf-sec"><h3>' + l + '</h3><p class="muted">' + d + '</p>' + L.map(h => '<p><a href="#arq-h-' + h.id + '"><b>' + esc(h.t) + '</b></a>: ' + esc(h.relacion) + ' ' + h.refs.map(refA).join(', ') + '</p>').join('') + '</section>' : ''; }).join(''); }
     B.view().innerHTML = B.top(title, { back: 'arqueologia' }) + '<div class="wrap arq">' + body + '</div>';
+  }
+  // fotografía real del objeto (Wikimedia Commons), con autor y licencia; los objetos con texto en arameo no llevan foto
+  async function fotoObjeto(id) {
+    if (!EXT.recursos) return; const wrap = document.querySelector('#view .wrap.arq'); if (!wrap) return;
+    const box = wrap.querySelector('.arq-img'); if (!box) return;
+    if (['tel-dan', 'caifas'].includes(id)) { box.innerHTML = '<span>Sin fotografía: el texto visible de este objeto está en arameo, y Beit Hatzirah no reproduce textos en ese idioma.</span>'; return; }
+    box.innerHTML = '<span>Buscando una fotografía del objeto en Wikimedia Commons…</span>';
+    const html = await EXT.recursos.hallazgoFig(id); if (!box.isConnected) return;
+    if (html) { box.classList.add('arq-img-ok'); box.innerHTML = html; } else box.innerHTML = '<span>Todavía no hay una fotografía con procedencia y licencia verificadas para este objeto.</span>';
   }
   async function vHallazgo(id) {
     await data(); const h = A.hallazgos.find(x => x.id === id); if (!h) return B.go('arqueologia-hallazgos');
@@ -52,6 +61,7 @@
       (pers.length ? '<section class="sf-sec"><h3>Personajes relacionados</h3><p>' + pers.map(p => esc(p.t)).join(', ') + ' · <a href="#arqueologia-personajes">ver fichas</a></p></section>' : '') +
       '<section class="sf-sec"><h3>Fuentes</h3><p>' + esc(h.fuente) + '</p></section>' +
       '<div class="btns"><button class="btn" data-act="arq-save" data-r="arq-h-' + id + '" data-t="' + esc(h.t) + '">Guardar en el cuaderno</button><button class="btn" data-act="bb-ask" data-q="' + esc('¿Qué es ' + h.t + '?') + '">Preguntar al Moreh</button><button class="btn" data-act="arq-class" data-r="arq-h-' + id + '" data-t="' + esc(h.t) + '">Añadir a una clase</button></div></div>';
+    fotoObjeto(id);
   }
   async function vManuscrito(id) {
     await data(); const m = A.manuscritos.find(x => x.id === id); if (!m) return B.go('arqueologia-manuscritos');
@@ -60,6 +70,7 @@
       '<section class="sf-sec"><dl class="sf-dl"><dt>Datación</dt><dd>' + esc(m.datacion) + '</dd><dt>Procedencia</dt><dd>' + esc(m.procedencia) + '</dd><dt>Lugar de conservación</dt><dd>' + esc(m.conservacion) + '</dd><dt>Institución custodia</dt><dd>' + esc(m.institucion) + '</dd><dt>Estado</dt><dd>' + esc(m.estado) + '</dd></dl></section>' +
       '<section class="sf-sec"><h3>Descripción</h3><p>' + esc(m.desc) + '</p><p><b>Importancia textual:</b> ' + esc(m.importancia) + '</p><p>Pasajes: ' + m.refs.map(refA).join(' · ') + '</p></section>' +
       '<div class="btns"><button class="btn" data-act="arq-save" data-r="arq-m-' + id + '" data-t="' + esc(m.t) + '">Guardar en el cuaderno</button><button class="btn" data-act="bb-ask" data-q="' + esc('¿Qué es el ' + m.t + '?') + '">Preguntar al Moreh</button></div></div>';
+    fotoObjeto(id);
   }
   // buscador
   async function search(q) {

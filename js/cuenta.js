@@ -112,14 +112,14 @@
   const MODULOS = {
     biblia: { n: 'Biblia y lectura', r: ['biblia', 'libro', 'leer', 'buscar', 'buscar-todo', 'interlineal', 'mikra', 'lab', 'laboratorio', 'comparar', 'imagen'] },
     parashiot: { n: 'Parashiot', r: ['parashiot', 'parasha', 'lectura', 'haftara', 'psem', 'parasha-hebreo', 'vocabparasha'] },
-    moreh: { n: 'Moreh', r: ['moreh', 'moreh-ensena', 'moreh-evaluacion', 'moreh-guardadas', 'moreh-memoria', 'estudiemos', 'estado-moreh', 'informe-moreh', 'aprende'] },
-    diccionario: { n: 'Diccionario, raíces y verbos', r: ['dic', 'diccionario', 'dices', 'dicexpr', 'dicletras', 'dicnombres', 'dicraices', 'dictemas', 'lema', 'raiz', 'concordancia', 'propios', 'fundamentales', 'analizador', 'pealim', 'binyanim', 'mis-palabras', 'vocab', 'vocab-temas', 'vocabulario'] },
+    moreh: { n: 'Moreh', r: ['moreh', 'investigar', 'shiur', 'moreh-ensena', 'moreh-evaluacion', 'moreh-guardadas', 'moreh-memoria', 'estudiemos', 'estado-moreh', 'informe-moreh', 'aprende'] },
+    diccionario: { n: 'Diccionario, raíces y verbos', r: ['raices', 'dic', 'diccionario', 'dices', 'dicexpr', 'dicletras', 'dicnombres', 'dicraices', 'dictemas', 'lema', 'raiz', 'concordancia', 'propios', 'fundamentales', 'analizador', 'pealim', 'binyanim', 'mis-palabras', 'vocab', 'vocab-temas', 'vocabulario'] },
     academia: { n: 'Academia y evaluaciones', r: ['academia', 'academia-panel', 'programa', 'intro-hebreo', 'letras-hebreas', 'letra', 'escritura', 'lectura-voz', 'lecturavoz', 'biblioteca-vocab', 'vocabcat', 'repaso-palabras', 'desafio-diario', 'diario', 'moreh-clase', 'morehclase', 'examenes', 'examen', 'certificado', 'academia-admin', 'leccion2', 'entrena', 'juego2', 'aprender', 'leccion', 'prueba', 'prueba-academia', 'prueba-nivel', 'pruebas', 'nivel-hebreo', 'perfil-hebreo', 'raices-academia', 'repaso', 'repaso-errores', 'flashcards', 'juego', 'juegos', 'contrarreloj', 'desafio-dia', 'desafios-tora', 'escucha', 'explora', 'explora-tora', 'logros', 'camino', 'clase', 'bm', 'betmidrash', 'ev', 'evaluaciones', 'ruta'] },
     audio: { n: 'Audio libro', r: ['audio'] },
     tefilot: { n: 'Tefilot y Tehilim', r: ['tefilot', 'orar', 'tehilim'] },
     besora: { n: 'Besorá', r: ['besora'] },
     calendario: { n: 'Calendario y moedim', r: ['calendario', 'luaj', 'mensaje'] },
-    estudios: { n: 'Estudios y biblioteca', r: ['estudios', 'estudio', 'biblioteca', 'bib', 'bibcat', 'fuentes', 'enciclopedia', 'arq', 'arqueologia', 'mishkan', 'genealogias', 'recorridos', 'mapa', 'mapa-biblico', 'historia-biblica', 'personajes-biblicos', 'sefarim', 'sefer', 'cuaderno'] },
+    estudios: { n: 'Estudios y biblioteca', r: ['estudios', 'estudio', 'biblioteca', 'bib', 'bibcat', 'fuentes', 'enciclopedia', 'arq', 'arqueologia', 'mishkan', 'genealogias', 'recorridos', 'mapa', 'mapa-biblico', 'historia-biblica', 'personajes-biblicos', 'sefarim', 'sefer', 'cuaderno', 'atlas', 'cronologia', 'recursos'] },
     gematria: { n: 'Gematría', r: ['gematria'] },
     versiculo: { n: 'Versículo del día', r: ['versiculo', 'versiculo-historial'] }
   };
