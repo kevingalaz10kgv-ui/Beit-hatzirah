@@ -729,3 +729,62 @@ Se conservan todas las fichas, el plano y la sección «Servicio y festividades�
   - el comparador histórico se lee como tarjetas;
   - las pestañas de los planos se ordenan en 2 × 2;
   - las leyendas de las vistas frontal, interior y Santísimo pasan debajo de la imagen, para no tapar los objetos.
+
+## 48. Centro de investigación: Moreh avanzado, Laboratorio de raíces, Atlas y Cronología (versión 0.32.0)
+
+Cuatro herramientas conectadas entre sí y con el contenido existente. No se rehízo nada: el Atlas usa el motor de mapas de Recorridos, el Laboratorio reutiliza el léxico, el índice de raíces BDB, el analizador y PEALIM, y el Moreh consulta el mismo índice de conocimiento ampliado.
+
+**Moreh Gabriel avanzado** (`js/investigar.js`)
+- «Investigar un tema» (`#investigar`): diez secciones (introducción, definición, palabras hebreas, referencias con su texto hebreo y español, contexto histórico, relación con otros pasajes, interpretaciones, evidencia histórica o arqueológica, conclusiones y preguntas).
+- Cada dato lleva su tipo: texto bíblico, traducción, interpretación, tradición, evidencia histórica, evidencia arqueológica o hipótesis académica.
+- Si falta información, la sección lo dice. Las conclusiones solo resumen los datos reunidos.
+- Shiurim de 30, 60 y 90 minutos (`#shiur`), con nivel y opción de estudio para Shabat, y un cuestionario con corrección.
+- Todo se guarda en el cuaderno.
+- En la conversación responde a «Investiga: …», «Prepárame un shiur de 30 minutos sobre…» y a preguntas sobre tribus, regiones, acontecimientos, períodos, raíces y objetos del museo.
+- El índice de conocimiento (`js/moreh-indice.js`) incluye ahora la cronología, el Atlas, el catálogo de raíces y el museo.
+- No es un modelo de lenguaje: recupera y organiza contenido verificado.
+
+**Laboratorio de raíces hebreas** (`#raices`, `js/raices.js`, `data/raices-lab.json`, `herramientas/raices/`)
+- Buscador: hebreo con o sin nikud, transliteración, español, raíz o forma conjugada.
+- Catálogo de 40 raíces con significado, campo semántico y nota lingüística.
+  - Las familias se verifican contra el índice Brown-Driver-Briggs.
+  - Las raíces homónimas se advierten.
+  - Las palabras del hebreo posterior (קְדֻשָּׁה, כְּתִיבָה, שְׁמִירָה, דִּבּוּר, שְׁכִינָה) se marcan como «no aparece en el Tanaj».
+- Ficha lingüística de cada palabra: con y sin nikud, transliteración, raíz, campo, categoría, género, apariciones y usos en distintos versículos.
+- Binyanim con las formas documentadas en el Tanaj, contadas sobre todo el análisis morfológico: frecuencia y primera aparición. No se inventan formas.
+- Nueve ejercicios con corrección.
+- «Analizar palabra» en el lector:
+  - desde la hoja del versículo;
+  - al seleccionar una palabra hebrea, sin salir del pasaje.
+
+**Atlas bíblico** (`#atlas`, en `js/recorridos.js`; `data/atlas.json`, `herramientas/atlas/`)
+- Portada con el mapa como protagonista y 45 mapas temáticos en 8 categorías.
+- Las doce tribus como zonas aproximadas seleccionables (sin fronteras inventadas). Cada ficha trae:
+  - el nombre hebreo;
+  - el territorio de Yehoshúa;
+  - la bendición de Yaakov y la de Moshé, con su texto;
+  - los datos históricos;
+  - las ciudades identificadas por OpenBible a partir de los versículos de Yehoshúa 13–19.
+- Ciudades de refugio y 48 lugares levíticos por familias.
+- Regiones del Segundo Templo y del siglo I.
+- Jerusalén en imagen satelital Sentinel-2 (EOX, Copernicus), con 14 lugares y su certeza. Necesita conexión; sin ella se muestra el relieve.
+- 296 lugares nuevos con coordenadas, certeza, nombre hebreo (lema común a sus versículos, verificado por sus consonantes), referencias, lugares cercanos y foto de Wikimedia cuando existe.
+- Mapas históricos externos (`#atlas-historicos`): colecciones de Wikimedia Commons consultadas desde el dispositivo, con visor con acercamiento.
+
+**Cronología histórica** (`#cronologia`, `js/cronologia.js`, `data/cronologia.json`, `herramientas/cronologia/`)
+- 16 períodos y 95 acontecimientos, con 218 referencias verificadas.
+- Cinco grados de certeza: cronología del texto, debatida, aproximada, firme y tradición. Antes de la monarquía, la posición en la línea es esquemática.
+- Línea de tiempo con acercamiento y desplazamiento horizontal.
+- Filtros por imperio, libro y personaje.
+- Fichas con contexto político y religioso, pasajes, parashiot, lugares del Atlas, recorridos, hallazgos, fuentes históricas y acontecimientos simultáneos.
+- Comparación de dos períodos o acontecimientos.
+- Progreso guardado.
+
+**Recursos visuales externos** (`#recursos`, `js/recursos.js`)
+- Las fotos y los mapas se consultan en la API pública de Wikimedia Commons: existencia, resolución, autor, fecha, licencia y fuente.
+- Solo licencias libres. Se descartan imágenes generadas por IA, duplicadas o de baja resolución.
+- Carga diferida, alternativa sin conexión y créditos accesibles en cada imagen.
+- Verificación de enlaces y licencias desde el dispositivo, y una biblioteca personal de recursos.
+- Los hallazgos de Arqueología muestran la foto del objeto, salvo los que tienen texto en arameo.
+
+**Correcciones:** los resultados de la búsqueda en el mapa de Recorridos no abrían la ficha (error anterior); el panel del mapa no se leía bien en modo oscuro.
